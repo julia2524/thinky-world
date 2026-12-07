@@ -6,3 +6,7 @@ export * from "./panels/WoodenPanel";
 export * from "./panels/TitleBanner";
 export * from "./feedback/StarBadge";
 export * from "./feedback/ProgressBar";
+export * from "./layout/GameLayout";
+export * from "./layout/GameHeader";
+export * from "./game/GameOverlay";
+export * from "./layout/GameActionBar";

@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 import {
   Pressable,
   StyleSheet,
@@ -6,22 +6,23 @@ import {
   View,
   ViewStyle,
   StyleProp,
-} from 'react-native';
+} from "react-native";
 
 import {
   colors,
-  GameColorKey,
+  GameId,
+  gameColors,
   radius,
   shadows,
   spacing,
   typography,
-} from '../../design-system';
+} from "../../design-system";
 
 type GameSelectionCardProps = {
   title: string;
   description: string;
   icon: string;
-  gameColor: GameColorKey;
+  gameColor: GameId;
   progress: number;
   total: number;
   onPress: () => void;
@@ -38,21 +39,23 @@ export default function GameSelectionCard({
   onPress,
   style,
 }: GameSelectionCardProps) {
-  const palette = colors.game[gameColor];
-  const safeProgress = Math.max(0, Math.min(progress, total));
-  const progressRatio = total > 0 ? safeProgress / total : 0;
+  const palette = gameColors[gameColor];
+
+  const safeTotal = Math.max(0, total);
+  const safeProgress = Math.max(0, Math.min(progress, safeTotal));
+  const progressRatio = safeTotal > 0 ? safeProgress / safeTotal : 0;
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${title}, ${safeProgress} / ${total}`}
+      accessibilityLabel={`${title}, ${safeProgress} / ${safeTotal}`}
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,
         {
-          backgroundColor: palette.light,
+          backgroundColor: palette.supporting,
           borderColor: palette.main,
-          borderBottomColor: palette.deep,
+          borderBottomColor: colors.woodDeep,
         },
         pressed && styles.pressed,
         style,
@@ -71,7 +74,7 @@ export default function GameSelectionCard({
       <View style={styles.progressRow}>
         <Text style={styles.star}>★</Text>
         <Text style={styles.progressText}>
-          {safeProgress} / {total}
+          {safeProgress} / {safeTotal}
         </Text>
       </View>
 
@@ -81,7 +84,7 @@ export default function GameSelectionCard({
             styles.progressFill,
             {
               width: `${progressRatio * 100}%`,
-              backgroundColor: palette.deep,
+              backgroundColor: palette.main,
             },
           ]}
         />
@@ -101,9 +104,9 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
     borderWidth: 2,
     borderBottomWidth: 6,
-    borderRadius: radius.card,
-    alignItems: 'center',
-    overflow: 'hidden',
+    borderRadius: radius.xl,
+    alignItems: "center",
+    overflow: "hidden",
     ...shadows.card,
   },
 
@@ -113,30 +116,30 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    width: '100%',
+    width: "100%",
     minHeight: 62,
     borderRadius: radius.lg,
     paddingHorizontal: spacing.xs,
     paddingVertical: spacing.sm,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
 
   title: {
-    ...typography.bodyLarge,
-    color: colors.text.inverse,
-    fontWeight: '900',
-    textAlign: 'center',
+    ...typography.subtitle,
+    color: colors.textInverse,
+    fontWeight: "900",
+    textAlign: "center",
   },
 
   illustrationArea: {
-    width: '100%',
+    width: "100%",
     height: 92,
     marginTop: spacing.sm,
     borderRadius: radius.md,
-    backgroundColor: 'rgba(255,255,255,0.68)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "rgba(255,255,255,0.68)",
+    justifyContent: "center",
+    alignItems: "center",
   },
 
   icon: {
@@ -144,42 +147,42 @@ const styles = StyleSheet.create({
   },
 
   description: {
-    ...typography.caption,
-    color: colors.text.primary,
-    textAlign: 'center',
+    ...typography.small,
+    color: colors.textPrimary,
+    textAlign: "center",
     marginTop: spacing.sm,
     minHeight: 36,
   },
 
   progressRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.xs,
     marginTop: spacing.xs,
   },
 
   star: {
     fontSize: 19,
-    color: colors.gold.deep,
+    color: colors.goldDeep,
   },
 
   progressText: {
-    ...typography.caption,
-    color: colors.text.primary,
-    fontWeight: '800',
+    ...typography.small,
+    color: colors.textPrimary,
+    fontWeight: "800",
   },
 
   progressTrack: {
-    width: '85%',
+    width: "85%",
     height: 6,
     marginTop: spacing.xs,
     borderRadius: radius.round,
-    backgroundColor: 'rgba(100,70,40,0.14)',
-    overflow: 'hidden',
+    backgroundColor: "rgba(100,70,40,0.14)",
+    overflow: "hidden",
   },
 
   progressFill: {
-    height: '100%',
+    height: "100%",
     borderRadius: radius.round,
   },
 
@@ -190,15 +193,15 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
     borderRadius: radius.round,
     borderBottomWidth: 4,
-    borderBottomColor: 'rgba(50,50,50,0.2)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderBottomColor: "rgba(50,50,50,0.2)",
+    alignItems: "center",
+    justifyContent: "center",
     ...shadows.soft,
   },
 
   playText: {
     fontSize: 15,
-    color: colors.text.inverse,
-    fontWeight: '900',
+    color: colors.textInverse,
+    fontWeight: "900",
   },
 });

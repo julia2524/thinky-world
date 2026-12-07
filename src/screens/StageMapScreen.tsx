@@ -12,13 +12,13 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
-import { A } from "../../constants/assets";
-import { colors, gameColors } from "../../design-system";
-import { AssetImage, ratioOf } from "../../components/common/AssetImage";
-import { Float, Twinkle } from "../../components/common/Motion";
-import { games } from "../../data/games";
-import type { RootStackParamList } from "../../navigation/navigationTypes";
-import { IconButton } from "../../components";
+import { A } from "../constants/assets";
+import { colors, gameColors } from "../design-system";
+import { AssetImage, ratioOf } from "../components/common/AssetImage";
+import { Float, Twinkle } from "../components/common/Motion";
+import { games } from "../data/games";
+import type { RootStackParamList } from "../navigation/navigationTypes";
+import { IconButton } from "../components";
 
 type Props = NativeStackScreenProps<RootStackParamList, "StageMap">;
 
@@ -66,7 +66,7 @@ type ChapterPageItem = {
 const clamp = (v: number, lo: number, hi: number) =>
   Math.max(lo, Math.min(hi, v));
 
-import { GameId } from "../../design-system";
+import { GameId } from "../design-system";
 
 // 특정 에셋만 여백 때문에 작아 보일 때 미세 조정 (기본 1)
 const GAME_ICON_SCALE: Partial<Record<GameId, number>> = {
