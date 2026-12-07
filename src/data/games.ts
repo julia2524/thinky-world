@@ -1,56 +1,47 @@
 import { GameId } from "../design-system";
-import { ComponentProps } from "react";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 
 export type Game = {
   id: GameId;
   name: string;
-  icon: ComponentProps<typeof MaterialCommunityIcons>["name"];
   stars: number;
   total: number;
-  /** 메인 월드에서의 위치(화면 비율) */
-  pos: { x: number; y: number };
+  pos: { x: number; y: number }; // 배경 기준 비율. 이미지+명패 덩어리의 중심
 };
 
 export const games: Game[] = [
   {
-    id: "rotateLab",
-    name: "Rotate Lab",
-    icon: "rotate-3d-variant",
-    stars: 1,
-    total: 25,
-    pos: { x: 0.72, y: 0.27 },
-  },
-  {
     id: "blockBuilder",
     name: "Block Builder",
-    icon: "view-grid",
     stars: 3,
     total: 25,
-    pos: { x: 0.3, y: 0.37 },
+    pos: { x: 0.43, y: 0.3 },
   },
   {
-    id: "patternMachine",
-    name: "Pattern Machine",
-    icon: "cog",
-    stars: 0,
+    id: "rotateLab",
+    name: "Rotate Lab",
+    stars: 1,
     total: 25,
-    pos: { x: 0.7, y: 0.5 },
+    pos: { x: 0.74, y: 0.25 },
   },
   {
     id: "secretArchitect",
     name: "Secret Architect",
-    icon: "map-marker-path",
     stars: 0,
     total: 25,
-    pos: { x: 0.3, y: 0.62 },
+    pos: { x: 0.33, y: 0.55 },
+  },
+  {
+    id: "patternMachine",
+    name: "Pattern Machine",
+    stars: 0,
+    total: 25,
+    pos: { x: 0.61, y: 0.71 },
   },
   {
     id: "balanceLab",
     name: "Balance Lab",
-    icon: "scale-balance",
     stars: 0,
     total: 25,
-    pos: { x: 0.7, y: 0.74 },
+    pos: { x: 0.645, y: 0.43 },
   },
 ];

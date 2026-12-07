@@ -7,7 +7,7 @@ import { MainWorldScreen } from "./src/screens/MainWorldScreen";
 export default function App() {
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
+      <StatusBar hidden />
       <MainWorldScreen onSelectGame={(id) => Alert.alert("게임 선택", id)} />
     </SafeAreaProvider>
   );

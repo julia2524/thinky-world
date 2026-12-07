@@ -1,144 +1,376 @@
 import React from "react";
 import {
+  Image,
+  ImageSourcePropType,
   Pressable,
   StyleSheet,
   Text,
   useWindowDimensions,
   View,
 } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import {
-  colors,
-  gameColors,
-  GameId,
-  radius,
-  shadows,
-  spacing,
-  typography,
-} from "../design-system";
-import {
-  IconButton,
-  StarBadge,
-  TitleBanner,
-  WoodenButton,
-} from "../components";
-import { WorldBackground } from "../components/world/WorldBackground";
-import { FoxExplorer } from "../components/world/FoxExplorer";
+import { A } from "../constants/assets";
+import { colors, GameId } from "../design-system";
+import { AssetImage, ratioOf } from "../components/common/AssetImage";
+import { Drift, Fly, Float, Twinkle } from "../components/common/Motion";
 import { Game, games } from "../data/games";
 
-// 일러스트가 준비되면 여기만 바꾸면 됩니다.
-// const WORLD_BG = require('../../assets/backgrounds/main-world.png');
-// const FOX_IMG = require('../../assets/characters/fox-explorer.png');
-const WORLD_BG = undefined;
-const FOX_IMG = undefined;
+// ───────── 조정 포인트 ─────────
+const SHOW_GUIDES = false; // true: 배경 기준 0.1 격자 (pos, DECO 맞출 때만)
+
+// 장식 위치 (배경 기준 비율, 좌상단 기준)
+const DECO = {
+  clouds: [
+    { src: A.deco.cloud1, x: 0.05, y: 0.06, w: 0.13, drift: 26, dur: 9000 },
+    { src: A.deco.cloud2, x: 0.62, y: 0.04, w: 0.15, drift: 34, dur: 12000 },
+    { src: A.deco.cloud3, x: 0.35, y: 0.12, w: 0.1, drift: 20, dur: 10000 },
+  ],
+  bird: { y: 0.16, w: 0.04 },
+  butterfly: { x: 0.22, y: 0.5, w: 0.03 },
+  flowers: [
+    { x: 0.9, y: 0.46, w: 0.035 },
+    { x: 0.68, y: 0.68, w: 0.03 },
+  ],
+  sparkles: [
+    { x: 0.5, y: 0.1, w: 0.025 },
+    { x: 0.72, y: 0.18, w: 0.022 },
+    { x: 0.42, y: 0.2, w: 0.022 },
+  ],
+  splash: { x: 0.4, y: 0.66, w: 0.08 },
+};
+
+const MENU_LABEL = colors.creamLight;
+const MENU_LABEL_ACTIVE = colors.woodDeep;
+// ──────────────────────────────
 
 type Props = { onSelectGame?: (id: GameId) => void };
 
-const MENU = [
-  { key: "home", label: "홈", icon: "home" },
-  { key: "achievements", label: "업적", icon: "trophy" },
-  { key: "map", label: "모험 지도", icon: "map" },
-  { key: "collection", label: "컬렉션", icon: "book-open-page-variant" },
-  { key: "shop", label: "상점", icon: "storefront" },
-] as const;
+const MENU: Array<{ key: string; label: string; icon: ImageSourcePropType }> = [
+  { key: "home", label: "홈", icon: A.icons.home },
+  { key: "achievements", label: "업적", icon: A.icons.trophy },
+  { key: "map", label: "모험 지도", icon: A.icons.map },
+  { key: "collection", label: "컬렉션", icon: A.icons.book },
+  { key: "shop", label: "상점", icon: A.icons.shop },
+];
+
+const clamp = (v: number, lo: number, hi: number) =>
+  Math.max(lo, Math.min(hi, v));
 
 export function MainWorldScreen({ onSelectGame }: Props) {
   const insets = useSafeAreaInsets();
   const { width: W, height: H } = useWindowDimensions();
-  const totalStars = games.reduce((sum, g) => sum + g.stars, 0);
+
+  // ── 단일 스케일 (기준 844×390) ──
+  const s = clamp(Math.min(W / 844, H / 390), 0.75, 1.25);
+
+  // ── stage: 높이를 화면에 맞춘 배경 영역 ──
+  const bgRatio = ratioOf(A.bg);
+  const stageH = H;
+  const stageW = H * bgRatio;
+  const stageLeft = (W - stageW) / 2; // 폰이 더 좁으면 음수(좌우 살짝 잘림)
+  const sx = (r: number) => stageLeft + r * stageW;
+  const sy = (r: number) => r * stageH;
+
+  // ── HUD 영역 ──
+  const gap = Math.round(12 * s);
+  const padL = insets.left + gap;
+  const padR = insets.right + gap;
+  const padB = Math.max(insets.bottom, 8) + Math.round(6 * s);
+  const padT = insets.top + Math.round(8 * s);
+  const safeW = W - padL - padR;
+
+  const totalStars = 120 + games.reduce((sum, g) => sum + g.stars, 0);
+
+  // 하단: barW + gap + missionW <= safeW
+  const barW = Math.min(safeW * 0.58, 540 * s);
+  const barH = barW / ratioOf(A.ui.menuBar);
+  const missionRatio = ratioOf(A.ui.missionCard);
+  let missionW = Math.min(safeW * 0.27, 240 * s);
+  missionW = Math.min(missionW, safeW - barW - gap);
+  missionW = Math.min(missionW, barH * 1.05 * missionRatio);
+  const missionH = missionW / missionRatio;
+
+  // 좌측 세로 예산: 프로필 → 로고 → 여우
+  const pillW = Math.min(safeW * 0.26, 220 * s);
+  const pillH = pillW / ratioOf(A.ui.profilePill);
+
+  const logoRatio = ratioOf(A.logo);
+  const logoTop = padT + pillH + Math.round(4 * s);
+  const logoW = Math.min(W * 0.24, 240 * s, H * 0.3 * logoRatio);
+  const logoH = logoW / logoRatio;
+
+  const foxBottom = padB + barH * 0.78;
+  const foxRoom = H - foxBottom - (logoTop + logoH) - Math.round(4 * s); // 로고 아래~메뉴 위 남는 높이
+  const foxH = clamp(Math.min(stageH * 0.38, 185 * s, foxRoom), 60, 400);
+
+  // 랜드마크 크기
+  const lmH = stageH * 0.2;
+  const plaqueW = lmH * 1.35;
 
   return (
     <View style={styles.root}>
-      <WorldBackground source={WORLD_BG} path={games.map((g) => g.pos)} />
+      {/* 배경: 넓은 폰의 남는 좌우는 같은 그림을 흐리게 깔아서 채움 */}
+      {W > stageW + 1 && (
+        <Image
+          source={A.bg}
+          style={StyleSheet.absoluteFill}
+          resizeMode="stretch"
+          blurRadius={8}
+        />
+      )}
+      <Image
+        source={A.bg}
+        style={{
+          position: "absolute",
+          left: stageLeft,
+          top: 0,
+          width: stageW,
+          height: stageH,
+        }}
+        resizeMode="stretch"
+      />
 
-      {/* 게임 랜드마크 */}
-      {games.map((g) => (
+      {/* 하늘 장식 */}
+      {DECO.clouds.map((c, i) => (
+        <Drift
+          key={i}
+          distance={c.drift * s}
+          duration={c.dur}
+          delay={i * 800}
+          style={{ position: "absolute", left: sx(c.x), top: sy(c.y) }}
+        >
+          <AssetImage source={c.src} width={c.w * stageW} />
+        </Drift>
+      ))}
+      <Fly
+        from={stageLeft - 60}
+        to={stageLeft + stageW + 60}
+        duration={16000}
+        pause={5000}
+        style={{ position: "absolute", top: sy(DECO.bird.y) }}
+      >
+        <AssetImage source={A.deco.bird} width={DECO.bird.w * stageW} />
+      </Fly>
+
+      {/* 물보라 / 꽃 / 나비 */}
+      <Float
+        amplitude={3 * s}
+        duration={1800}
+        style={{
+          position: "absolute",
+          left: sx(DECO.splash.x),
+          top: sy(DECO.splash.y),
+        }}
+      >
+        <AssetImage source={A.deco.splash} width={DECO.splash.w * stageW} />
+      </Float>
+      {DECO.flowers.map((f, i) => (
+        <View
+          key={i}
+          style={{ position: "absolute", left: sx(f.x), top: sy(f.y) }}
+        >
+          <AssetImage source={A.deco.flower} width={f.w * stageW} />
+        </View>
+      ))}
+      <Float
+        amplitude={8 * s}
+        duration={1700}
+        style={{
+          position: "absolute",
+          left: sx(DECO.butterfly.x),
+          top: sy(DECO.butterfly.y),
+        }}
+      >
+        <AssetImage
+          source={A.deco.butterfly}
+          width={DECO.butterfly.w * stageW}
+        />
+      </Float>
+
+      {/* 랜드마크 */}
+      {games.map((g, i) => (
         <Landmark
           key={g.id}
           game={g}
-          cx={g.pos.x * W}
-          cy={g.pos.y * H}
+          cx={sx(g.pos.x)}
+          cy={sy(g.pos.y)}
+          lmH={lmH}
+          plaqueW={plaqueW}
+          s={s}
+          index={i}
           onPress={() => onSelectGame?.(g.id)}
         />
       ))}
 
-      {/* 여우 */}
+      {/* 앞쪽 나뭇잎 */}
       <View
+        pointerEvents="none"
         style={{
           position: "absolute",
-          left: spacing.sm,
-          bottom: 120 + insets.bottom,
+          left: stageLeft,
+          width: stageW,
+          bottom: 0,
+          height: stageH * 0.22,
+          justifyContent: "flex-end",
+          overflow: "hidden",
         }}
       >
-        <FoxExplorer source={FOX_IMG} size={110} />
+        <AssetImage source={A.deco.leaves} width={stageW} />
       </View>
 
-      {/* 상단: 프로필 + 버튼 */}
-      <View style={[styles.topBar, { top: insets.top + spacing.sm }]}>
-        <View style={[styles.profile, shadows.card]}>
-          <View style={styles.avatar}>
-            <MaterialCommunityIcons
-              name="paw"
-              size={22}
-              color={colors.creamLight}
-            />
-          </View>
-          <View>
-            <Text style={[typography.small, styles.profileName]}>
-              Little Explorer
-            </Text>
-            <StarBadge value={120 + totalStars} />
-          </View>
-        </View>
-        <View style={styles.topButtons}>
-          <IconButton icon="settings-sharp" label="설정" size={44} />
-          <IconButton icon="gift" label="선물" size={44} />
-          <IconButton icon="albums" label="컬렉션" size={44} />
-        </View>
-      </View>
+      {/* 반짝임 */}
+      {DECO.sparkles.map((sp, i) => (
+        <Twinkle
+          key={i}
+          delay={i * 400}
+          style={{ position: "absolute", left: sx(sp.x), top: sy(sp.y) }}
+        >
+          <AssetImage source={A.deco.sparkle} width={sp.w * stageW} />
+        </Twinkle>
+      ))}
+
+      {/* 여우: 메뉴바 바로 위 */}
+      <Float
+        amplitude={3 * s}
+        duration={2400}
+        style={{ position: "absolute", left: padL, bottom: foxBottom }}
+      >
+        <AssetImage source={A.fox} height={foxH} />
+      </Float>
 
       {/* 로고 */}
-      <View
-        style={{ position: "absolute", left: spacing.lg, top: insets.top + 84 }}
-      >
-        <TitleBanner title="Thinky World" size="lg" />
+      <View style={{ position: "absolute", left: padL, top: logoTop }}>
+        <AssetImage source={A.logo} width={logoW} />
+      </View>
+
+      {/* 프로필 */}
+      <View style={{ position: "absolute", left: padL, top: padT }}>
+        <AssetImage source={A.ui.profilePill} width={pillW} />
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            styles.pillRow,
+            { paddingLeft: pillW * 0.05 },
+          ]}
+        >
+          <AssetImage source={A.foxAvatar} height={pillH * 0.84} />
+          <View style={{ marginLeft: 8 * s }}>
+            <Text style={[styles.pillName, { fontSize: 11 * s }]}>
+              Little Explorer
+            </Text>
+            <View style={styles.starRow}>
+              <AssetImage source={A.icons.star} height={15 * s} />
+              <Text style={[styles.pillStars, { fontSize: 12 * s }]}>
+                {totalStars}
+              </Text>
+            </View>
+          </View>
+        </View>
+      </View>
+
+      {/* 우측 상단 버튼 */}
+      <View style={[styles.topRight, { top: padT, right: padR, gap: 8 * s }]}>
+        <RoundIconButton icon={A.icons.settings} label="설정" size={46 * s} />
+        <RoundIconButton icon={A.icons.gift} label="선물" size={46 * s} />
+        <RoundIconButton icon={A.icons.album} label="컬렉션" size={46 * s} />
       </View>
 
       {/* 하단 메뉴 */}
-      <LinearGradient
-        colors={[colors.wood, colors.woodDeep]}
-        style={[styles.menuBar, { paddingBottom: insets.bottom + spacing.sm }]}
-      >
-        {MENU.map((m) => (
-          <WoodenButton
-            key={m.key}
-            label={m.label}
-            icon={m.icon}
-            active={m.key === "home"}
-            onPress={() => console.log("menu", m.key)}
-            style={{ flex: 1 }}
+      <View style={{ position: "absolute", left: padL, bottom: padB }}>
+        <AssetImage source={A.ui.menuBar} width={barW} />
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            styles.menuRow,
+            { paddingHorizontal: barW * 0.04 },
+          ]}
+        >
+          {MENU.map((m) => (
+            <MenuButton
+              key={m.key}
+              item={m}
+              active={m.key === "home"}
+              maxW={(barW * 0.92) / MENU.length}
+              maxH={barH * 0.9}
+              s={s}
+            />
+          ))}
+        </View>
+      </View>
+
+      {/* 오늘의 미션 */}
+      <View style={{ position: "absolute", right: padR, bottom: padB }}>
+        <AssetImage source={A.ui.missionCard} width={missionW} />
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            styles.missionRow,
+            {
+              paddingHorizontal: missionW * 0.08,
+              paddingVertical: missionH * 0.12,
+            },
+          ]}
+        >
+          <AssetImage
+            source={A.icons.star}
+            height={Math.min(missionH * 0.4, 30 * s)}
           />
-        ))}
-      </LinearGradient>
+          <View style={{ flex: 1, marginLeft: 8 * s }}>
+            <Text
+              style={[styles.missionTitle, { fontSize: 12 * s }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+            >
+              오늘의 미션
+            </Text>
+            <Text
+              style={[styles.missionBody, { fontSize: 10 * s }]}
+              numberOfLines={2}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+            >
+              퍼즐 한 판을 완성해 보세요!
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      {SHOW_GUIDES && (
+        <Guides stageW={stageW} stageH={stageH} stageLeft={stageLeft} />
+      )}
     </View>
   );
 }
+
+/* ───────── 하위 컴포넌트 ───────── */
 
 function Landmark({
   game,
   cx,
   cy,
+  lmH,
+  plaqueW,
+  s,
+  index,
   onPress,
 }: {
   game: Game;
   cx: number;
   cy: number;
+  lmH: number;
+  plaqueW: number;
+  s: number;
+  index: number;
   onPress: () => void;
 }) {
-  const c = gameColors[game.id];
+  const plaqueH = plaqueW / ratioOf(A.ui.namePlaque);
+  const overlap = lmH * 0.08;
+  const groupH = lmH + plaqueH - overlap; // 이미지 + 명패 전체 높이
+  const lmW = lmH * ratioOf(A.landmarks[game.id]);
+  const groupW = Math.max(plaqueW, lmW);
+
   return (
     <Pressable
       onPress={onPress}
@@ -147,111 +379,236 @@ function Landmark({
       style={({ pressed }) => [
         styles.landmark,
         {
-          left: cx - LM_W / 2,
-          top: cy - 56,
+          width: groupW,
+          left: cx - groupW / 2,
+          top: cy - groupH / 2, // pos = 덩어리 전체의 중심
           transform: [{ scale: pressed ? 0.94 : 1 }],
         },
       ]}
     >
-      <View
-        style={[
-          styles.bubble,
-          { backgroundColor: c.main, borderColor: c.supporting },
-          shadows.raised,
-        ]}
+      <Float
+        amplitude={5 * s}
+        duration={2000 + index * 250}
+        delay={index * 300}
       >
-        <MaterialCommunityIcons name={game.icon} size={34} color="#FFFFFF" />
-      </View>
-      <LinearGradient
-        colors={[colors.woodLight, colors.wood]}
-        style={[styles.plaque, shadows.soft]}
-      >
-        <Text style={[typography.caption, styles.plaqueName]} numberOfLines={1}>
-          {game.name}
-        </Text>
-        <View style={styles.plaqueStars}>
-          <Ionicons name="star" size={12} color={colors.gold} />
-          <Text style={[typography.small, styles.plaqueCount]}>
-            {game.stars} / {game.total}
-          </Text>
+        <AssetImage source={A.landmarks[game.id]} height={lmH} />
+      </Float>
+
+      <View style={{ marginTop: -overlap }}>
+        <AssetImage source={A.ui.namePlaque} width={plaqueW} />
+        <View style={[StyleSheet.absoluteFill, styles.center]}>
+          <View style={{ width: plaqueW * 0.74, alignItems: "center" }}>
+            <Text
+              style={[
+                styles.plaqueName,
+                { fontSize: Math.max(9, plaqueH * 0.28) },
+              ]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+            >
+              {game.name}
+            </Text>
+            <View style={styles.starRow}>
+              <AssetImage
+                source={A.icons.star}
+                height={Math.max(9, plaqueH * 0.22)}
+              />
+              <Text
+                style={[
+                  styles.plaqueCount,
+                  { fontSize: Math.max(8, plaqueH * 0.22) },
+                ]}
+              >
+                {game.stars} / {game.total}
+              </Text>
+            </View>
+          </View>
         </View>
-      </LinearGradient>
+      </View>
     </Pressable>
   );
 }
 
-const LM_W = 150;
+function RoundIconButton({
+  icon,
+  label,
+  onPress,
+  size,
+}: {
+  icon: ImageSourcePropType;
+  label: string;
+  onPress?: () => void;
+  size: number;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={6}
+      style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.92 : 1 }] })}
+    >
+      <AssetImage source={A.ui.roundButton} width={size} />
+      <View style={[StyleSheet.absoluteFill, styles.center]}>
+        <AssetImage source={icon} width={size * 0.5} />
+      </View>
+    </Pressable>
+  );
+}
+
+function MenuButton({
+  item,
+  active,
+  maxW,
+  maxH,
+  s,
+}: {
+  item: { key: string; label: string; icon: ImageSourcePropType };
+  active: boolean;
+  maxW: number;
+  maxH: number;
+  s: number;
+}) {
+  const bg = active ? A.ui.menuButtonActive : A.ui.menuButton;
+  const w = Math.min(maxW - 4, maxH * ratioOf(bg));
+  return (
+    <Pressable
+      onPress={() => console.log("menu", item.key)}
+      accessibilityRole="button"
+      accessibilityLabel={item.label}
+      accessibilityState={{ selected: active }}
+      style={({ pressed }) => ({
+        transform: [{ translateY: pressed ? 2 : 0 }],
+      })}
+    >
+      <AssetImage source={bg} width={w} />
+      <View style={[StyleSheet.absoluteFill, styles.center]}>
+        <AssetImage source={item.icon} width={w * 0.38} />
+        <View style={{ width: w * 0.86, alignItems: "center" }}>
+          <Text
+            style={[
+              styles.menuLabel,
+              {
+                fontSize: 10 * s,
+                color: active ? MENU_LABEL_ACTIVE : MENU_LABEL,
+              },
+            ]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.75}
+          >
+            {item.label}
+          </Text>
+        </View>
+      </View>
+    </Pressable>
+  );
+}
+
+function Guides({
+  stageW,
+  stageH,
+  stageLeft,
+}: {
+  stageW: number;
+  stageH: number;
+  stageLeft: number;
+}) {
+  const ticks = Array.from({ length: 9 }, (_, i) => (i + 1) / 10);
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <View
+        style={{
+          position: "absolute",
+          left: stageLeft,
+          top: 0,
+          width: stageW,
+          height: stageH,
+          borderWidth: 2,
+          borderColor: "rgba(255,0,0,0.8)",
+        }}
+      />
+      {ticks.map((t) => (
+        <React.Fragment key={t}>
+          <View
+            style={{
+              position: "absolute",
+              left: stageLeft + t * stageW,
+              top: 0,
+              height: stageH,
+              width: 1,
+              backgroundColor: "rgba(255,0,0,0.4)",
+            }}
+          />
+          <View
+            style={{
+              position: "absolute",
+              top: t * stageH,
+              left: stageLeft,
+              width: stageW,
+              height: 1,
+              backgroundColor: "rgba(255,0,0,0.4)",
+            }}
+          />
+          <Text
+            style={{
+              position: "absolute",
+              left: stageLeft + t * stageW + 2,
+              top: 2,
+              color: "red",
+              fontSize: 10,
+            }}
+          >
+            {t.toFixed(1)}
+          </Text>
+          <Text
+            style={{
+              position: "absolute",
+              top: t * stageH + 2,
+              left: stageLeft + 2,
+              color: "red",
+              fontSize: 10,
+            }}
+          >
+            {t.toFixed(1)}
+          </Text>
+        </React.Fragment>
+      ))}
+    </View>
+  );
+}
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.skyLight },
-  topBar: {
-    position: "absolute",
-    left: spacing.lg,
-    right: spacing.lg,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+  root: { flex: 1, backgroundColor: colors.skyLight, overflow: "hidden" },
+  center: { alignItems: "center", justifyContent: "center" },
+  landmark: { position: "absolute", alignItems: "center" },
+  plaqueName: {
+    color: colors.creamLight,
+    fontWeight: "800",
+    textShadowColor: colors.woodDeep,
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 1,
   },
-  profile: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    paddingVertical: spacing.xs,
-    paddingLeft: spacing.xs,
-    paddingRight: spacing.md,
-    borderRadius: radius.round,
-    backgroundColor: colors.creamLight,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: colors.creamDeep,
-  },
-  avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#F08A35",
-    borderWidth: 2,
-    borderColor: "#C2621C",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  profileName: { color: colors.textPrimary, fontWeight: "800" },
-  topButtons: { flexDirection: "row", gap: spacing.sm },
-  landmark: { position: "absolute", width: LM_W, alignItems: "center" },
-  bubble: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    borderWidth: 3,
-    borderBottomWidth: 7,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  plaque: {
-    marginTop: spacing.xs,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.md,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: colors.woodDeep,
-    alignItems: "center",
-  },
-  plaqueName: { color: colors.creamLight, fontWeight: "800" },
-  plaqueStars: { flexDirection: "row", alignItems: "center", gap: 3 },
   plaqueCount: { color: colors.goldLight, fontWeight: "700" },
-  menuBar: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
+  starRow: { flexDirection: "row", alignItems: "center", gap: 3 },
+  pillRow: { flexDirection: "row", alignItems: "center" },
+  pillName: { color: colors.textPrimary, fontWeight: "800" },
+  pillStars: { color: colors.textPrimary, fontWeight: "800" },
+  topRight: { position: "absolute", flexDirection: "row" },
+  menuRow: {
     flexDirection: "row",
-    gap: spacing.xs,
-    paddingTop: spacing.sm,
-    paddingHorizontal: spacing.sm,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    borderTopWidth: 3,
-    borderColor: colors.woodDeep,
+    alignItems: "center",
+    justifyContent: "space-between",
   },
+  menuLabel: {
+    fontWeight: "800",
+    marginTop: 1,
+    textShadowColor: "rgba(0,0,0,0.25)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 1,
+  },
+  missionRow: { flexDirection: "row", alignItems: "center" },
+  missionTitle: { color: colors.textPrimary, fontWeight: "800" },
+  missionBody: { color: colors.textSecondary },
 });
