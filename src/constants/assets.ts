@@ -13,6 +13,14 @@ export const A = {
     roundButton: require("../../assets/ui/ui-round-button-wood.png"),
     missionCard: require("../../assets/ui/ui-mission-card.png"),
   },
+
+  stagemap: {
+    stagemap1: require("../../assets/stagemap/stage-bg1.jpg"),
+    stagemap2: require("../../assets/stagemap/stage-bg2.jpg"),
+    stagemap3: require("../../assets/stagemap/stage-bg3.jpg"),
+    stagemap4: require("../../assets/stagemap/stage-bg4.jpg"),
+    stagemap5: require("../../assets/stagemap/stage-bg5.jpg"),
+  },
   landmarks: {
     blockBuilder: require("../../assets/landmarks/landmark-block-builder.png"),
     rotateLab: require("../../assets/landmarks/landmark-rotate-lab.png"),
