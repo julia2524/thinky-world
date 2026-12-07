@@ -1,137 +1,159 @@
-import React from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
-
+import React, { useEffect, useRef } from "react";
 import {
-  colors,
-  gameColors,
-  GameId,
-  radius,
-  typography,
-} from "../../design-system";
+  Animated,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+
+import { colors, GameId, jelly, radius, shadows } from "../../design-system";
 import { games } from "../../data/games";
+import { MAX_STARS } from "../../data/gameGuides";
+import { starIcon } from "../../constants/gameAssets";
+import { useGameScale } from "../../hooks/useGameScale";
 
 import { IconButton } from "../buttons/IconButton";
-import { StarBadge } from "../feedback/StarBadge";
-import { ProgressBar } from "../feedback/ProgressBar";
+import { GameStageLabel } from "../game/GameStageLabel";
 
 type Props = {
   gameId: GameId;
   stageNumber: number;
-  progress: number;
+  /** 지금 획득할 수 있는 별 개수 (0 ~ 3) */
   stars: number;
-  onExit: () => void;
-  onPause: () => void;
+  onBack: () => void;
+  onHelp: () => void;
 };
 
 export function GameHeader({
   gameId,
   stageNumber,
-  progress,
   stars,
-  onExit,
-  onPause,
+  onBack,
+  onHelp,
 }: Props) {
-  const { width, height } = useWindowDimensions();
+  const s = useGameScale();
 
-  // 844 × 390 기준 반응형 스케일
-  const scale = Math.min(width / 844, height / 390);
-  const s = Math.max(0.75, Math.min(scale, 1.25));
-
-  const game = games.find((item) => item.id === gameId);
-  const gameName = game?.name ?? gameId;
-  const themeColor = gameColors[gameId].main;
-
-  const safeProgress = Math.max(0, Math.min(1, progress));
+  const gameIndex = games.findIndex((item) => item.id === gameId);
+  const gameName = games[gameIndex]?.name ?? gameId;
+  const title = gameIndex >= 0 ? `${gameIndex + 1}. ${gameName}` : gameName;
 
   return (
-    <View
-      style={[
-        styles.container,
-        {
-          paddingHorizontal: 10 * s,
-          paddingVertical: 7 * s,
-          borderRadius: radius.xl,
-          gap: 12 * s,
-        },
-      ]}
-    >
-      {/* 왼쪽: 나가기 + 게임 정보 */}
-      <View style={[styles.leftSection, { gap: 10 * s }]}>
+    <View style={[styles.container, { height: 48 * s }]}>
+      {/* 왼쪽: 뒤로가기 + 스테이지 이름 */}
+      <View style={[styles.side, { gap: 8 * s }]}>
         <IconButton
           icon="arrow-back"
-          label="스테이지 맵으로 나가기"
+          label="뒤로 가기"
           variant="cream"
           size={44 * s}
-          onPress={onExit}
+          onPress={onBack}
         />
+        <GameStageLabel gameId={gameId} stageNumber={stageNumber} />
+      </View>
 
-        <View style={styles.gameInfo}>
+      {/* 가운데: 게임 이름 (화면 정중앙 고정) */}
+      <View style={styles.center} pointerEvents="none">
+        <LinearGradient
+          colors={[jelly.purple.light, jelly.purple.main]}
+          style={[
+            styles.titleBanner,
+            shadows.soft,
+            {
+              height: 36 * s,
+              paddingHorizontal: 20 * s,
+            },
+          ]}
+        >
           <Text
             numberOfLines={1}
-            style={[
-              typography.heading3,
-              styles.gameName,
-              { fontSize: 19 * s, lineHeight: 24 * s },
-            ]}
+            style={[styles.titleText, { fontSize: 17 * s, lineHeight: 22 * s }]}
           >
-            {gameName}
+            {title}
           </Text>
+        </LinearGradient>
+      </View>
 
-          <View style={styles.stageRow}>
-            <View style={[styles.stageDot, { backgroundColor: themeColor }]} />
-            <Text
-              style={[typography.small, styles.stageText, { fontSize: 11 * s }]}
+      {/* 오른쪽: 별 + 도움말 */}
+      <View style={[styles.side, styles.sideRight, { gap: 10 * s }]}>
+        <View
+          style={[styles.starRow, { gap: 3 * s }]}
+          accessible
+          accessibilityLabel={`별 ${stars}개`}
+        >
+          {Array.from({ length: MAX_STARS }, (_, i) => (
+            <HeaderStar key={i} filled={i < stars} size={30 * s} />
+          ))}
+        </View>
+
+        <Pressable
+          onPress={onHelp}
+          accessibilityRole="button"
+          accessibilityLabel="도움말"
+          hitSlop={6}
+        >
+          {({ pressed }) => (
+            <LinearGradient
+              colors={[jelly.blue.light, jelly.blue.main]}
+              style={[
+                styles.helpButton,
+                shadows.soft,
+                {
+                  width: 44 * s,
+                  height: 44 * s,
+                  borderRadius: 22 * s,
+                  transform: [{ translateY: pressed ? 2 : 0 }],
+                },
+              ]}
             >
-              STAGE {String(stageNumber).padStart(2, "0")}
-            </Text>
-          </View>
-        </View>
-      </View>
-
-      {/* 가운데: 진행도 */}
-      <View style={[styles.progressSection, { gap: 5 * s }]}>
-        <View style={styles.progressLabelRow}>
-          <Text
-            style={[
-              typography.small,
-              styles.progressLabel,
-              { fontSize: 11 * s },
-            ]}
-          >
-            PUZZLE PROGRESS
-          </Text>
-
-          <Text
-            style={[
-              typography.small,
-              styles.progressPercent,
-              { fontSize: 11 * s },
-            ]}
-          >
-            {Math.round(safeProgress * 100)}%
-          </Text>
-        </View>
-
-        <ProgressBar
-          value={safeProgress}
-          color={themeColor}
-          style={{ height: 13 * s }}
-        />
-      </View>
-
-      {/* 오른쪽: 별 + 일시정지 */}
-      <View style={[styles.rightSection, { gap: 10 * s }]}>
-        <StarBadge value={stars} />
-
-        <IconButton
-          icon="pause"
-          label="일시정지"
-          variant="wood"
-          size={44 * s}
-          onPress={onPause}
-        />
+              <Text
+                style={[
+                  styles.helpText,
+                  { fontSize: 26 * s, lineHeight: 32 * s },
+                ]}
+              >
+                ?
+              </Text>
+            </LinearGradient>
+          )}
+        </Pressable>
       </View>
     </View>
+  );
+}
+
+/** 별 한 개. 획득 가능한 별이 줄어들면 톡 하고 작아졌다가 회색이 됩니다. */
+function HeaderStar({ filled, size }: { filled: boolean; size: number }) {
+  const scale = useRef(new Animated.Value(1)).current;
+  const first = useRef(true);
+
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    scale.setValue(1.35);
+    Animated.spring(scale, {
+      toValue: 1,
+      friction: 4,
+      tension: 140,
+      useNativeDriver: true,
+    }).start();
+  }, [filled, scale]);
+
+  return (
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <Image
+        source={starIcon}
+        resizeMode="contain"
+        style={[
+          { width: size, height: size },
+          !filled && { tintColor: colors.creamDeep, opacity: 0.85 },
+        ]}
+      />
+    </Animated.View>
   );
 }
 
@@ -139,75 +161,55 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
     alignItems: "center",
-    minHeight: 66,
-    backgroundColor: colors.creamLight,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: colors.creamDeep,
-  },
-
-  leftSection: {
-    flexDirection: "row",
-    alignItems: "center",
-    flex: 1.1,
-    minWidth: 0,
-  },
-
-  gameInfo: {
-    flex: 1,
-    minWidth: 0,
-    justifyContent: "center",
-  },
-
-  gameName: {
-    color: colors.textPrimary,
-  },
-
-  stageRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-  },
-
-  stageDot: {
-    width: 7,
-    height: 7,
-    borderRadius: radius.round,
-  },
-
-  stageText: {
-    color: colors.textSecondary,
-    fontWeight: "800",
-    letterSpacing: 0.7,
-  },
-
-  progressSection: {
-    flex: 1,
-    maxWidth: 260,
-    minWidth: 100,
-    justifyContent: "center",
-  },
-
-  progressLabelRow: {
-    flexDirection: "row",
-    alignItems: "center",
     justifyContent: "space-between",
   },
 
-  progressLabel: {
-    color: colors.textSecondary,
-    fontWeight: "800",
-    letterSpacing: 0.6,
-  },
-
-  progressPercent: {
-    color: colors.textPrimary,
-    fontWeight: "800",
-  },
-
-  rightSection: {
+  side: {
     flexDirection: "row",
     alignItems: "center",
+    zIndex: 2,
+  },
+
+  sideRight: {
     justifyContent: "flex-end",
+  },
+
+  center: {
+    ...StyleSheet.absoluteFill,
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 1,
+  },
+
+  titleBanner: {
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: radius.round,
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    borderColor: jelly.purple.edge,
+  },
+
+  titleText: {
+    color: colors.textInverse,
+    fontWeight: "800",
+  },
+
+  starRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+
+  helpButton: {
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 2,
+    borderBottomWidth: 4,
+    borderColor: jelly.blue.edge,
+  },
+
+  helpText: {
+    color: colors.textInverse,
+    fontWeight: "900",
   },
 });

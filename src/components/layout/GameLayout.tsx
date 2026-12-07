@@ -1,98 +1,121 @@
 import React from "react";
 import {
+  Image,
+  ImageSourcePropType,
   StyleProp,
   StyleSheet,
   View,
   ViewStyle,
   useWindowDimensions,
 } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { colors } from "../../design-system";
+import { useGameScale } from "../../hooks/useGameScale";
 
 type Props = {
-  /** 상단 공통 헤더 */
-  header?: React.ReactNode;
+  /** 상단 공통 헤더 (뒤로가기 · 스테이지 · 별 · 도움말) */
+  header: React.ReactNode;
 
-  /** 실제 게임 화면 */
+  /** 중앙 게임 영역: 게임별 GameBoard가 들어갑니다 */
   children: React.ReactNode;
 
-  /** 하단 게임별 조작 영역 */
-  footer?: React.ReactNode;
+  /** 여우 + 말풍선 영역 */
+  guide?: React.ReactNode;
+  /** 여우가 서는 쪽. 게임 보드와 겹치지 않도록 별도 칼럼으로 배치됩니다 */
+  guideSide?: "left" | "right";
 
-  /** 게임별 배경색 */
+  /** 오른쪽 공통 액션 영역 (재시작 · 실행 취소 · 힌트) */
+  actions?: React.ReactNode;
+
+  /** 게임별 배경 이미지 */
+  background?: ImageSourcePropType;
+  /** 배경 이미지가 없거나 로딩 전에 보이는 색 */
   backgroundColor?: string;
 
-  /** 중앙 게임 영역 스타일 */
-  contentStyle?: StyleProp<ViewStyle>;
-
-  /** 전체 화면 스타일 */
   style?: StyleProp<ViewStyle>;
-
-  /** 콘텐츠 영역 내부 여백 */
-  contentPadding?: number;
 };
 
+/**
+ * 16:9 가로형 게임 플레이 화면의 뼈대.
+ *
+ *  ┌──────────────────────────────────────────┐
+ *  │ ← [스테이지]   [게임 이름]    ★★★  ?    │  header
+ *  ├────────┬──────────────────────────┬──────┤
+ *  │ 말풍선 │                          │ 재시작│
+ *  │  🦊    │       GameBoard          │ 취소  │  body
+ *  │        │                          │ 힌트  │
+ *  └────────┴──────────────────────────┴──────┘
+ */
 export function GameLayout({
   header,
   children,
-  footer,
+  guide,
+  guideSide = "left",
+  actions,
+  background,
   backgroundColor = colors.skyLight,
-  contentStyle,
   style,
-  contentPadding = 8,
 }: Props) {
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
+  const s = useGameScale();
 
-  // 844 × 390 기준 반응형 스케일
-  const scale = Math.min(width / 844, height / 390);
-  const s = Math.max(0.75, Math.min(scale, 1.25));
+  const horizontalPadding = Math.max(insets.left, insets.right, 0) + 14 * s;
+  const guideWidth = Math.round(Math.min(width * 0.25, 240));
 
-  const horizontalPadding = Math.max(insets.left, insets.right) + 12 * s;
-  const verticalPadding = 8 * s;
+  const guideNode =
+    guide != null ? (
+      <View style={[styles.guide, { width: guideWidth }]}>{guide}</View>
+    ) : null;
 
   return (
-    <View
-      style={[
-        styles.root,
-        {
-          backgroundColor,
-          paddingLeft: horizontalPadding,
-          paddingRight: horizontalPadding,
-          paddingTop: Math.max(insets.top, verticalPadding),
-          paddingBottom: Math.max(insets.bottom, verticalPadding),
-          gap: 8 * s,
-        },
-        style,
-      ]}
-    >
-      {/* 상단 공통 영역 */}
-      {header != null && (
-        <View style={styles.header}>
-          {header}
-        </View>
+    <View style={[styles.root, { backgroundColor }, style]}>
+      {background != null && (
+        <Image
+          source={background}
+          style={StyleSheet.absoluteFill}
+          resizeMode="cover"
+        />
       )}
 
-      {/* 실제 퍼즐 영역 */}
-      <View
-        style={[
-          styles.content,
-          {
-            padding: contentPadding * s,
-          },
-          contentStyle,
-        ]}
-      >
-        {children}
+      {/* 배경은 풍성하게, 위·아래만 살짝 밝혀서 UI 가독성 확보 */}
+      <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        <LinearGradient
+          colors={[
+            "rgba(255,255,255,0.35)",
+            "rgba(255,255,255,0.05)",
+            "rgba(255,255,255,0.18)",
+          ]}
+          style={StyleSheet.absoluteFill}
+        />
       </View>
 
-      {/* 하단 조작 영역 */}
-      {footer != null && (
-        <View style={styles.footer}>
-          {footer}
+      <View
+        style={[
+          styles.safe,
+          {
+            paddingLeft: horizontalPadding,
+            paddingRight: horizontalPadding,
+            paddingTop: Math.max(insets.top, 8 * s),
+            paddingBottom: Math.max(insets.bottom, 10 * s),
+            gap: 8 * s,
+          },
+        ]}
+      >
+        <View style={styles.header}>{header}</View>
+
+        <View style={[styles.body, { gap: 10 * s }]}>
+          {guideSide === "left" && guideNode}
+
+          <View style={styles.board}>{children}</View>
+
+          {guideSide === "right" && guideNode}
+
+          {actions != null && <View style={styles.actions}>{actions}</View>}
         </View>
-      )}
+      </View>
     </View>
   );
 }
@@ -103,20 +126,36 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
 
-  header: {
-    flexShrink: 0,
-    justifyContent: "center",
+  safe: {
+    flex: 1,
   },
 
-  content: {
+  header: {
+    flexShrink: 0,
+  },
+
+  body: {
     flex: 1,
+    minHeight: 0,
+    flexDirection: "row",
+    alignItems: "stretch",
+  },
+
+  guide: {
+    flexShrink: 0,
+    justifyContent: "flex-end",
+  },
+
+  board: {
+    flex: 1,
+    minWidth: 0,
     minHeight: 0,
     justifyContent: "center",
     alignItems: "center",
   },
 
-  footer: {
+  actions: {
     flexShrink: 0,
-    justifyContent: "center",
+    justifyContent: "flex-end",
   },
 });

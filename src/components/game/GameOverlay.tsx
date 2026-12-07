@@ -1,203 +1,212 @@
 import React from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 
-import { colors, radius, spacing, typography } from "../../design-system";
+import {
+  colors,
+  GameId,
+  radius,
+  spacing,
+  typography,
+} from "../../design-system";
+import { gameGuides } from "../../data/gameGuides";
+import { useGameScale } from "../../hooks/useGameScale";
 
 import { CreamPanel } from "../panels/CreamPanel";
 import { JellyButton } from "../buttons/JellyButton";
 import { WoodenButton } from "../buttons/WoodenButton";
-import { StarBadge } from "../feedback/StarBadge";
 
-export type GameOverlayType = "pause" | "success" | "failure" | null;
+/**
+ * 게임 도중 잠깐 멈추는 View 기반 오버레이 (React Native Modal 미사용)
+ * - pause          : 앱이 백그라운드로 갔다가 돌아왔을 때
+ * - help           : 물음표 버튼 → 게임 방법
+ * - restartConfirm : 재시작 확인
+ * - exitConfirm    : 뒤로 가기(나가기) 확인
+ * 성공 화면은 GameSuccessScreen으로 분리되어 있습니다.
+ */
+export type GameOverlayType =
+  | "pause"
+  | "help"
+  | "restartConfirm"
+  | "exitConfirm"
+  | null;
 
 type Props = {
   type: GameOverlayType;
-  stars?: number;
-
+  gameId: GameId;
   onResume: () => void;
+  onRestart: () => void;
   onExit: () => void;
-  onNextStage: () => void;
-  onRetry: () => void;
-  onHint: () => void;
 };
 
-const CONTENT = {
+type IconName = React.ComponentProps<typeof MaterialCommunityIcons>["name"];
+
+const CONTENT: Record<
+  Exclude<GameOverlayType, null>,
+  { icon: IconName; title: string; description: string }
+> = {
   pause: {
-    icon: "pause-circle-outline" as const,
+    icon: "pause-circle-outline",
     title: "잠깐 쉬어갈까?",
     description: "준비되면 다시 모험을 시작하자!",
-    primary: "계속하기",
-    secondary: "스테이지 맵으로",
   },
-  success: {
-    icon: "trophy-outline" as const,
-    title: "멋지게 해냈어!",
-    description: "퍼즐을 완성했어! 정말 대단해!",
-    primary: "다음 스테이지",
-    secondary: "스테이지 맵으로",
+  help: {
+    icon: "help-circle-outline",
+    title: "이렇게 해봐!",
+    description: "",
   },
-  failure: {
-    icon: "refresh-circle-outline" as const,
-    title: "한 번 더 도전해 볼까?",
-    description: "괜찮아! 다시 해보면 할 수 있어.",
-    primary: "다시 도전하기",
-    secondary: "힌트 보기",
+  restartConfirm: {
+    icon: "restart",
+    title: "처음부터 다시 할까?",
+    description: "지금까지 한 것이 모두 사라져.",
+  },
+  exitConfirm: {
+    icon: "map-outline",
+    title: "스테이지 맵으로 나갈까?",
+    description: "지금 풀던 퍼즐은 저장되지 않아.",
   },
 };
 
 export function GameOverlay({
   type,
-  stars = 0,
+  gameId,
   onResume,
+  onRestart,
   onExit,
-  onNextStage,
-  onRetry,
-  onHint,
 }: Props) {
-  const { width, height } = useWindowDimensions();
-
-  const scale = Math.min(width / 844, height / 390);
-  const s = Math.max(0.75, Math.min(scale, 1.25));
+  const { width } = useWindowDimensions();
+  const s = useGameScale();
 
   if (!type) return null;
 
   const content = CONTENT[type];
-
-  const handlePrimary = () => {
-    switch (type) {
-      case "pause":
-        onResume();
-        break;
-      case "success":
-        onNextStage();
-        break;
-      case "failure":
-        onRetry();
-        break;
-    }
-  };
-
-  const handleSecondary = () => {
-    switch (type) {
-      case "pause":
-      case "success":
-        onExit();
-        break;
-      case "failure":
-        onHint();
-        break;
-    }
-  };
+  const description =
+    type === "help" ? gameGuides[gameId].howTo : content.description;
 
   return (
-    <View style={styles.overlay} pointerEvents="box-none">
-      <View style={styles.backdrop} />
+    <View style={styles.overlay}>
+      {/* 배경을 누르면 닫히는 건 가벼운 안내(pause/help)에만 허용 */}
+      <Pressable
+        style={styles.backdrop}
+        onPress={type === "pause" || type === "help" ? onResume : undefined}
+        accessibilityLabel="닫기"
+      />
 
-      <View style={styles.contentContainer} pointerEvents="box-none">
+      <View style={styles.center} pointerEvents="box-none">
         <CreamPanel
-          style={[
-            styles.panel,
-            {
-              width: Math.min(width * 0.72, 520),
-              padding: 24 * s,
-              borderRadius: radius.xxl,
-              gap: 12 * s,
-            },
-          ]}
+          style={{
+            width: Math.min(width * 0.7, 560),
+            padding: 18 * s,
+            borderRadius: radius.xxl,
+            gap: 14 * s,
+          }}
         >
-          {/* 상단 아이콘 */}
-          <View
-            style={[
-              styles.iconCircle,
-              {
-                width: 66 * s,
-                height: 66 * s,
-                borderRadius: radius.round,
-              },
-              type === "success" && styles.successIcon,
-              type === "failure" && styles.failureIcon,
-            ]}
-          >
-            <Ionicons
-              name={content.icon}
-              size={36 * s}
-              color={
-                type === "success"
-                  ? colors.goldDeep
-                  : type === "failure"
-                    ? colors.woodDeep
-                    : colors.skyDeep
-              }
-            />
-          </View>
-
-          {/* 제목과 설명 */}
-          <View style={styles.textGroup}>
-            <Text
+          {/* 아이콘 + 제목/설명 */}
+          <View style={[styles.headRow, { gap: 14 * s }]}>
+            <View
               style={[
-                typography.heading2,
-                styles.title,
-                {
-                  fontSize: 25 * s,
-                  lineHeight: 34 * s,
-                },
+                styles.iconCircle,
+                { width: 58 * s, height: 58 * s, borderRadius: 29 * s },
               ]}
             >
-              {content.title}
-            </Text>
-
-            <Text
-              style={[
-                typography.body,
-                styles.description,
-                { fontSize: 14 * s },
-              ]}
-            >
-              {content.description}
-            </Text>
-          </View>
-
-          {/* 성공 보상 */}
-          {type === "success" && (
-            <View style={styles.reward}>
-              <View style={styles.stars}>
-                {[1, 2, 3].map((star) => (
-                  <Ionicons
-                    key={star}
-                    name="star"
-                    size={27 * s}
-                    color={star <= stars ? colors.gold : colors.creamDeep}
-                  />
-                ))}
-              </View>
-
-              <StarBadge value={stars} />
+              <MaterialCommunityIcons
+                name={content.icon}
+                size={34 * s}
+                color={colors.skyDeep}
+              />
             </View>
-          )}
 
-          {/* 주요 행동 */}
-          <View
-            style={[
-              styles.buttonGroup,
-              {
-                gap: 9 * s,
-                marginTop: 4 * s,
-              },
-            ]}
-          >
-            <JellyButton
-              label={content.primary}
-              onPress={handlePrimary}
-              style={styles.primaryButton}
-            />
+            <View style={styles.textGroup}>
+              <Text
+                style={[
+                  typography.heading3,
+                  styles.title,
+                  { fontSize: 22 * s, lineHeight: 30 * s },
+                ]}
+              >
+                {content.title}
+              </Text>
+              <Text
+                style={[
+                  typography.body,
+                  styles.description,
+                  { fontSize: 14 * s, lineHeight: 21 * s },
+                ]}
+              >
+                {description}
+              </Text>
+            </View>
+          </View>
 
-            <WoodenButton
-              label={content.secondary}
-              icon={type === "failure" ? "lightbulb-outline" : "map-outline"}
-              onPress={handleSecondary}
-              style={styles.secondaryButton}
-            />
+          {/* 버튼 */}
+          <View style={[styles.buttonRow, { gap: 10 * s }]}>
+            {type === "pause" && (
+              <>
+                <JellyButton
+                  label="계속하기"
+                  onPress={onResume}
+                  style={styles.primary}
+                />
+                <WoodenButton
+                  label="다시 시작"
+                  icon="restart"
+                  onPress={onRestart}
+                  style={styles.secondary}
+                />
+                <WoodenButton
+                  label="나가기"
+                  icon="map-outline"
+                  onPress={onExit}
+                  style={styles.secondary}
+                />
+              </>
+            )}
+
+            {type === "help" && (
+              <JellyButton
+                label="알겠어!"
+                onPress={onResume}
+                style={styles.primary}
+              />
+            )}
+
+            {type === "restartConfirm" && (
+              <>
+                <JellyButton
+                  label="계속 풀기"
+                  onPress={onResume}
+                  style={styles.primary}
+                />
+                <WoodenButton
+                  label="다시 시작"
+                  icon="restart"
+                  onPress={onRestart}
+                  style={styles.secondary}
+                />
+              </>
+            )}
+
+            {type === "exitConfirm" && (
+              <>
+                <JellyButton
+                  label="계속 풀기"
+                  onPress={onResume}
+                  style={styles.primary}
+                />
+                <WoodenButton
+                  label="나가기"
+                  icon="map-outline"
+                  onPress={onExit}
+                  style={styles.secondary}
+                />
+              </>
+            )}
           </View>
         </CreamPanel>
       </View>
@@ -210,8 +219,6 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     zIndex: 9999,
     elevation: 9999,
-    justifyContent: "center",
-    alignItems: "center",
   },
 
   backdrop: {
@@ -219,17 +226,16 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(31, 48, 63, 0.58)",
   },
 
-  contentContainer: {
+  center: {
     flex: 1,
-    width: "100%",
-    justifyContent: "center",
     alignItems: "center",
+    justifyContent: "center",
     padding: spacing.lg,
   },
 
-  panel: {
+  headRow: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
   },
 
   iconCircle: {
@@ -240,53 +246,29 @@ const styles = StyleSheet.create({
     borderColor: colors.skyDeep,
   },
 
-  successIcon: {
-    backgroundColor: colors.goldLight,
-    borderColor: colors.goldDeep,
-  },
-
-  failureIcon: {
-    backgroundColor: colors.cream,
-    borderColor: colors.wood,
-  },
-
   textGroup: {
-    alignItems: "center",
-    gap: spacing.xs,
+    flex: 1,
+    gap: spacing.xxs,
   },
 
   title: {
     color: colors.textPrimary,
-    textAlign: "center",
   },
 
   description: {
     color: colors.textSecondary,
-    textAlign: "center",
   },
 
-  reward: {
-    alignItems: "center",
-    gap: spacing.sm,
-    paddingVertical: spacing.xs,
-  },
-
-  stars: {
+  buttonRow: {
     flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
+    alignItems: "flex-end",
   },
 
-  buttonGroup: {
-    width: "100%",
-    alignItems: "stretch",
+  primary: {
+    flex: 1.5,
   },
 
-  primaryButton: {
-    width: "100%",
-  },
-
-  secondaryButton: {
-    width: "100%",
+  secondary: {
+    flex: 1,
   },
 });
