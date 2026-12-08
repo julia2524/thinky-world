@@ -14,14 +14,15 @@ export const games: Game[] = [
     name: "Block Builder",
     stars: 3,
     total: 25,
-    pos: { x: 0.43, y: 0.3 },
+    pos: { x: 0.43, y: 0.2 },
   },
   {
     id: "rotateLab",
+
     name: "Rotate Lab",
     stars: 1,
     total: 25,
-    pos: { x: 0.74, y: 0.25 },
+    pos: { x: 0.74, y: 0.2 },
   },
   {
     id: "secretArchitect",
@@ -35,13 +36,13 @@ export const games: Game[] = [
     name: "Pattern Machine",
     stars: 0,
     total: 25,
-    pos: { x: 0.61, y: 0.71 },
+    pos: { x: 0.62, y: 0.68 },
   },
   {
     id: "balanceLab",
     name: "Balance Lab",
     stars: 0,
     total: 25,
-    pos: { x: 0.645, y: 0.43 },
+    pos: { x: 0.66, y: 0.4 },
   },
 ];
