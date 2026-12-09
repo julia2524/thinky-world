@@ -847,9 +847,10 @@ export function MainWorldScreen({ onSelectGame }: Props) {
   const padB = Math.max(insets.bottom, 8) + Math.round(6 * s);
   const padT = insets.top + Math.round(8 * s);
   const safeW = W - padL - padR;
-
-  const totalStars = 120 + games.reduce((sum, g) => sum + g.stars, 0);
-
+  const totalStars = games.reduce(
+    (sum, game) => sum + (progressByGame[game.id]?.totalStars ?? 0),
+    0,
+  );
   // 하단: 메뉴바와 미션 카드를 조금 더 큼직하게 확보
   const barW = Math.min(safeW * 0.62, 580 * s);
   const barH = barW / ratioOf(A.ui.menuBar);
@@ -961,6 +962,7 @@ export function MainWorldScreen({ onSelectGame }: Props) {
         <Landmark
           key={g.id}
           game={g}
+          currentLevel={progressByGame[g.id]?.unlockedLevel ?? 1}
           cx={sx(g.pos.x)}
           cy={sy(g.pos.y)}
           lmH={lmH}
@@ -1129,6 +1131,7 @@ export function MainWorldScreen({ onSelectGame }: Props) {
 
 function Landmark({
   game,
+  currentLevel,
   cx,
   cy,
   lmH,
@@ -1138,6 +1141,7 @@ function Landmark({
   onPress,
 }: {
   game: Game;
+  currentLevel: number;
   cx: number;
   cy: number;
   lmH: number;
@@ -1201,7 +1205,7 @@ function Landmark({
                   { fontSize: Math.max(11, plaqueH * 0.25) },
                 ]}
               >
-                {game.stars} / {game.total}
+                {currentLevel} / {game.total}
               </Text>
             </View>
           </View>
