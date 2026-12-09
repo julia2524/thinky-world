@@ -1010,7 +1010,7 @@ export function StageMapScreen({ navigation, route }: Props) {
       >
         <AssetImage source={A.icons.star} height={22 * s} />
         <Text style={[styles.starCount, { fontSize: 16 * s }]}>
-          {totalStars} / {TOTAL_STAGES}
+          {totalStars}
         </Text>
       </View>
 
