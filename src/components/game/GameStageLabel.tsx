@@ -14,7 +14,7 @@ type Props = {
 export function GameStageLabel({ gameId, stageNumber }: Props) {
   const s = useGameScale();
   //   const label = `${gameGuides[gameId].areaName} · ${getChapterLabel(stageNumber)}`;
-  const label = `STAGE ${getChapterLabel(stageNumber)}`;
+  const label = `ROUND ${getChapterLabel(stageNumber)}`;
   return (
     <View
       style={[

@@ -1,214 +1,3 @@
-// import React, { useCallback, useEffect, useRef, useState } from "react";
-// import { AppState, BackHandler, StyleSheet, View } from "react-native";
-
-// import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-
-// import type { RootStackParamList } from "../navigation/navigationTypes";
-// import { colors } from "../design-system";
-// import { gameBackgrounds } from "../constants/gameAssets";
-// import { calcStars, gameGuides, TOTAL_STAGES } from "../data/gameGuides";
-// import { getGameBoard } from "../features/gameRegistry";
-// import type { GameBoardHandle } from "../features/gameBoardTypes";
-
-// import {
-//   GameLayout,
-//   GameHeader,
-//   GameActionBar,
-//   GameHintSystem,
-//   GameOverlay,
-//   GameSuccessScreen,
-// } from "../components";
-// import type { GameOverlayType } from "../components";
-// import type { FoxMessageKind } from "../components/game/GameHintSystem";
-
-// type Props = NativeStackScreenProps<RootStackParamList, "Game">;
-
-// type FoxMessage = { kind: FoxMessageKind; text: string; key: number };
-
-// /**
-//  * 다섯 게임이 함께 쓰는 공통 플레이 화면.
-//  * 공통 UI를 조립하고 진행 상태(일시정지/힌트/성공/이동)만 관리합니다.
-//  * 퍼즐 규칙과 조작은 게임별 GameBoard가 담당합니다. (features/gameRegistry.ts)
-//  */
-// export function GameScreen({ navigation, route }: Props) {
-//   const { gameId, stageNumber } = route.params;
-
-//   const guide = gameGuides[gameId];
-//   const Board = getGameBoard(gameId);
-//   const boardRef = useRef<GameBoardHandle>(null);
-
-//   const [overlay, setOverlay] = useState<GameOverlayType>(null);
-//   const [solved, setSolved] = useState(false);
-//   const [resetKey, setResetKey] = useState(0);
-//   const [canUndo, setCanUndo] = useState(false);
-//   const [hintsUsed, setHintsUsed] = useState(0);
-//   const [foxMessage, setFoxMessage] = useState<FoxMessage>({
-//     kind: "intro",
-//     text: guide.intro,
-//     key: 0,
-//   });
-
-//   // 힌트를 쓸수록 획득 가능한 별이 줄어듭니다. (재시작해도 유지)
-//   const stars = calcStars(hintsUsed);
-//   const isLastStage = stageNumber >= TOTAL_STAGES;
-//   const inputLocked = solved || overlay !== null;
-
-//   /* ───────── 이동 ───────── */
-
-//   const handleExit = useCallback(() => {
-//     setOverlay(null);
-//     navigation.goBack();
-//   }, [navigation]);
-
-//   const handleNextStage = () => {
-//     if (isLastStage) {
-//       handleExit();
-//       return;
-//     }
-//     navigation.replace("Game", { gameId, stageNumber: stageNumber + 1 });
-//   };
-
-//   /* ───────── 게임 진행 ───────── */
-
-//   const restartPuzzle = () => {
-//     setResetKey((k) => k + 1); // GameBoard를 새로 마운트
-//     setCanUndo(false);
-//     setSolved(false);
-//     setOverlay(null);
-//     setFoxMessage((prev) => ({
-//       kind: "intro",
-//       text: guide.intro,
-//       key: prev.key + 1,
-//     }));
-//   };
-
-//   const handleHint = () => {
-//     if (inputLocked) return;
-
-//     const next = hintsUsed + 1;
-//     setHintsUsed(next);
-
-//     const text = guide.hints[Math.min(next, guide.hints.length) - 1];
-//     setFoxMessage({ kind: "hint", text, key: next });
-
-//     // 화면 위 시각적 힌트는 GameBoard가 직접 표시
-//     boardRef.current?.showHint(next);
-//   };
-
-//   const handleUndo = () => {
-//     if (inputLocked) return;
-//     boardRef.current?.undo();
-//   };
-
-//   const handleSolved = useCallback(() => {
-//     setSolved(true);
-//     setOverlay(null);
-//     // TODO: stars와 stageNumber를 진행도 저장소에 기록 (다음 스테이지 해금)
-//   }, []);
-
-//   /* ───────── 시스템 이벤트 ───────── */
-
-//   // 안드로이드 뒤로 가기: 오버레이가 있으면 닫고, 없으면 나가기 확인
-//   useEffect(() => {
-//     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-//       if (solved) {
-//         handleExit();
-//       } else if (overlay) {
-//         setOverlay(null);
-//       } else {
-//         setOverlay("exitConfirm");
-//       }
-//       return true;
-//     });
-//     return () => sub.remove();
-//   }, [overlay, solved, handleExit]);
-
-//   // 앱이 백그라운드로 가면 자동 일시정지
-//   const solvedRef = useRef(solved);
-//   solvedRef.current = solved;
-
-//   useEffect(() => {
-//     const sub = AppState.addEventListener("change", (state) => {
-//       if (state !== "active" && !solvedRef.current) {
-//         setOverlay((prev) => prev ?? "pause");
-//       }
-//     });
-//     return () => sub.remove();
-//   }, []);
-
-//   /* ───────── 화면 ───────── */
-
-//   return (
-//     <View style={styles.root}>
-//       <GameLayout
-//         background={gameBackgrounds[gameId]}
-//         backgroundColor={colors.skyLight}
-//         guideSide={guide.foxSide}
-//         header={
-//           <GameHeader
-//             gameId={gameId}
-//             stageNumber={stageNumber}
-//             stars={stars}
-//             onBack={() => setOverlay("exitConfirm")}
-//             onHelp={() => setOverlay("help")}
-//           />
-//         }
-//         guide={
-//           <GameHintSystem
-//             message={foxMessage.text}
-//             messageKey={foxMessage.key}
-//             kind={foxMessage.kind}
-//             side={guide.foxSide}
-//           />
-//         }
-//         actions={
-//           <GameActionBar
-//             onRestart={() => setOverlay("restartConfirm")}
-//             onUndo={handleUndo}
-//             onHint={handleHint}
-//             undoDisabled={!guide.supportsUndo || !canUndo || inputLocked}
-//             hintDisabled={inputLocked}
-//           />
-//         }
-//       >
-//         <Board
-//           key={resetKey}
-//           ref={boardRef}
-//           gameId={gameId}
-//           stageNumber={stageNumber}
-//           onSolved={handleSolved}
-//           onUndoAvailableChange={setCanUndo}
-//         />
-//       </GameLayout>
-
-//       <GameOverlay
-//         type={overlay}
-//         gameId={gameId}
-//         onResume={() => setOverlay(null)}
-//         onRestart={restartPuzzle}
-//         onExit={handleExit}
-//       />
-
-//       {solved && (
-//         <GameSuccessScreen
-//           stars={stars}
-//           isLastStage={isLastStage}
-//           onNextStage={handleNextStage}
-//           onRetry={restartPuzzle}
-//           onExit={handleExit}
-//         />
-//       )}
-//     </View>
-//   );
-// }
-
-// const styles = StyleSheet.create({
-//   root: {
-//     flex: 1,
-//     backgroundColor: colors.skyLight,
-//   },
-// });
-
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, BackHandler, StyleSheet, View } from "react-native";
 
@@ -242,7 +31,7 @@ type FoxMessage = { kind: FoxMessageKind; text: string; key: number };
  * 퍼즐 규칙과 조작은 게임별 GameBoard가 담당합니다. (features/gameRegistry.ts)
  */
 export function GameScreen({ navigation, route }: Props) {
-  const { gameId, stageNumber } = route.params;
+  const { gameId, stageNumber, levelNumber } = route.params;
 
   const guide = gameGuides[gameId];
   const Board = getGameBoard(gameId);
@@ -278,7 +67,11 @@ export function GameScreen({ navigation, route }: Props) {
       handleExit();
       return;
     }
-    navigation.replace("Game", { gameId, stageNumber: stageNumber + 1 });
+    navigation.replace("Game", {
+      gameId,
+      levelNumber,
+      stageNumber: stageNumber + 1,
+    });
   };
 
   /* ───────── 게임 진행 ───────── */
@@ -368,6 +161,7 @@ export function GameScreen({ navigation, route }: Props) {
         header={
           <GameHeader
             gameId={gameId}
+            levelNumber={levelNumber}
             stageNumber={stageNumber}
             stars={stars}
             onBack={() => setOverlay("exitConfirm")}

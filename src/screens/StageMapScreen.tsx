@@ -170,9 +170,14 @@ export function StageMapScreen({ navigation, route }: Props) {
     );
   }
 
-  const handleStagePress = (stageNumber: number) => {
-    if (stageNumber > UNLOCKED_STAGES) return;
-    navigation.navigate("Game", { gameId, stageNumber });
+  const handleStagePress = (levelNumber: number) => {
+    if (levelNumber > UNLOCKED_STAGES) return;
+
+    navigation.navigate("Game", {
+      gameId,
+      levelNumber,
+      stageNumber: 1,
+    });
   };
 
   const renderChapterPage = ({ item }: { item: ChapterPageItem }) => {

@@ -9,6 +9,7 @@ export type RootStackParamList = {
 
   Game: {
     gameId: GameId;
+    levelNumber: number;
     stageNumber: number;
   };
 };

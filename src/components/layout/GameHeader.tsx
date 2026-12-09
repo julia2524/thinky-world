@@ -21,6 +21,7 @@ import { GameStageLabel } from "../game/GameStageLabel";
 type Props = {
   gameId: GameId;
   stageNumber: number;
+  levelNumber: number;
   /** 지금 획득할 수 있는 별 개수 (0 ~ 3) */
   stars: number;
   onBack: () => void;
@@ -30,6 +31,7 @@ type Props = {
 export function GameHeader({
   gameId,
   stageNumber,
+  levelNumber,
   stars,
   onBack,
   onHelp,
@@ -38,7 +40,7 @@ export function GameHeader({
 
   const gameIndex = games.findIndex((item) => item.id === gameId);
   const gameName = games[gameIndex]?.name ?? gameId;
-  const title = gameIndex >= 0 ? `${gameIndex + 1}. ${gameName}` : gameName;
+  // const title = gameIndex >= 0 ? `${gameIndex + 1}. ${gameName}` : gameName;
 
   return (
     <View style={[styles.container, { height: 48 * s }]}>
@@ -51,11 +53,11 @@ export function GameHeader({
           size={44 * s}
           onPress={onBack}
         />
-        <GameStageLabel gameId={gameId} stageNumber={stageNumber} />
+        {/* <GameStageLabel gameId={gameId} stageNumber={stageNumber} /> */}
       </View>
 
       {/* 가운데: 게임 이름 (화면 정중앙 고정) */}
-      {/* <View style={styles.center} pointerEvents="none">
+      <View style={styles.center} pointerEvents="none">
         <LinearGradient
           colors={[jelly.purple.light, jelly.purple.main]}
           style={[
@@ -71,10 +73,10 @@ export function GameHeader({
             numberOfLines={1}
             style={[styles.titleText, { fontSize: 17 * s, lineHeight: 22 * s }]}
           >
-            {title}
+            {gameName} · LEVEL {stageNumber}
           </Text>
         </LinearGradient>
-      </View> */}
+      </View>
 
       {/* 오른쪽: 별 + 도움말 */}
       <View style={[styles.side, styles.sideRight, { gap: 10 * s }]}>
