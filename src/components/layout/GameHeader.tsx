@@ -73,7 +73,7 @@ export function GameHeader({
             numberOfLines={1}
             style={[styles.titleText, { fontSize: 17 * s, lineHeight: 22 * s }]}
           >
-            {gameName} · LEVEL {stageNumber}
+            {gameName} · LEVEL {levelNumber}
           </Text>
         </LinearGradient>
       </View>

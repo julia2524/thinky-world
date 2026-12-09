@@ -18,6 +18,15 @@
 //    * 호출하지 않으면 계속 false로 취급됩니다.
 //    */
 //   onUndoAvailableChange?: (canUndo: boolean) => void;
+
+//   /**
+//    * 아이가 "실제 퍼즐 조작"을 시작하는 순간 호출 (여우 말풍선이 사라짐).
+//    * 예) Block Builder: 조각을 잡는 순간 / Rotate Lab: 답안·도형을 터치하는 순간
+//    *     Secret Architect: 움직일 수 있는 타일을 누른 순간 / Balance Lab: 물체를 집는 순간
+//    * 화면 아무 곳이나 터치했다고 호출하지 말고, 의미 있는 게임 상호작용에서만 호출하세요.
+//    * 여러 번 호출해도 안전합니다.
+//    */
+//   onInteractionStart?: () => void;
 // };
 
 // /** GameScreen이 ref로 GameBoard에 내리는 명령 */
@@ -49,6 +58,7 @@ export type GameBoardProps = {
 
   /** 퍼즐을 성공적으로 완성했을 때 호출 */
   onSolved: () => void;
+  onRoundChange?: (round: number) => void;
 
   /**
    * 실행 취소 가능 여부가 바뀔 때 호출 (되돌릴 동작이 있으면 true).
@@ -75,6 +85,8 @@ export type GameBoardHandle = {
    * level은 1부터 시작하며 힌트를 쓸 때마다 1씩 커집니다.
    */
   showHint: (level: number) => void;
+  /** 개발자 테스트용 Round 강제 변경 */
+  setTestRound?: (round: number) => void;
 };
 
 export type GameBoardComponent = ForwardRefExoticComponent<
