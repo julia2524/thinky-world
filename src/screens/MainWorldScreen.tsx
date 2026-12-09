@@ -1021,7 +1021,7 @@ export function MainWorldScreen({ onSelectGame }: Props) {
           />
           <View style={{ flex: 1, marginLeft: 8 * s }}>
             <Text
-              style={[styles.missionTitle, { fontSize: 13 * s }]}
+              style={[styles.missionTitle, { fontSize: 15 * s }]}
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.8}
@@ -1031,9 +1031,9 @@ export function MainWorldScreen({ onSelectGame }: Props) {
             <Text
               style={[
                 styles.missionBody,
-                { fontSize: 11.5 * s, lineHeight: 15 * s, marginTop: 2 * s },
+                { fontSize: 13 * s, lineHeight: 15 * s, marginTop: 2 * s },
               ]}
-              numberOfLines={2}
+              numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.8}
             >

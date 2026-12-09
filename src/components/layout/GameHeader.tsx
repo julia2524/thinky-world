@@ -55,7 +55,7 @@ export function GameHeader({
       </View>
 
       {/* 가운데: 게임 이름 (화면 정중앙 고정) */}
-      <View style={styles.center} pointerEvents="none">
+      {/* <View style={styles.center} pointerEvents="none">
         <LinearGradient
           colors={[jelly.purple.light, jelly.purple.main]}
           style={[
@@ -74,7 +74,7 @@ export function GameHeader({
             {title}
           </Text>
         </LinearGradient>
-      </View>
+      </View> */}
 
       {/* 오른쪽: 별 + 도움말 */}
       <View style={[styles.side, styles.sideRight, { gap: 10 * s }]}>

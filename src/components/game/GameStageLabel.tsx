@@ -13,8 +13,8 @@ type Props = {
 /** "푸른 숲 · 1-1" 형태의 크림색 이름표 */
 export function GameStageLabel({ gameId, stageNumber }: Props) {
   const s = useGameScale();
-  const label = `${gameGuides[gameId].areaName} · ${getChapterLabel(stageNumber)}`;
-
+  //   const label = `${gameGuides[gameId].areaName} · ${getChapterLabel(stageNumber)}`;
+  const label = `STAGE ${getChapterLabel(stageNumber)}`;
   return (
     <View
       style={[
