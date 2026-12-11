@@ -16,10 +16,10 @@ export const A = {
 
   stagemap: {
     stagemap1: require("../../assets/stagemap/stage-1.png"),
-    stagemap2: require("../../assets/stagemap/stage-bg2.png"),
-    stagemap3: require("../../assets/stagemap/stage-bg3.jpg"),
-    stagemap4: require("../../assets/stagemap/stage-bg4.jpg"),
-    stagemap5: require("../../assets/stagemap/stage-bg5.jpg"),
+    stagemap2: require("../../assets/stagemap/stage-2.png"),
+    stagemap3: require("../../assets/stagemap/stage-3.png"),
+    stagemap4: require("../../assets/stagemap/stage-4.png"),
+    stagemap5: require("../../assets/stagemap/stage-5.png"),
   },
   landmarks: {
     blockBuilder: require("../../assets/landmarks/landmark-block-builder.png"),
