@@ -39,7 +39,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "Game">;
 
 type FoxMessage = { kind: FoxMessageKind; text: string; key: number };
 
-const SHOW_TEST_CONTROLS = true;
+const SHOW_TEST_CONTROLS = false;
 
 /**
  * 다섯 게임이 함께 쓰는 공통 플레이 화면.
