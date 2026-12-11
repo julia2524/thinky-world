@@ -1,5 +1,6 @@
 export const A = {
   bg: require("../../assets/backgrounds/main-world-bg.png"),
+  blockBuilderBg: require("../../assets/backgrounds/block-builder-bg.png"),
   fox: require("../../assets/characters/fox-explorer.png"),
   foxAvatar: require("../../assets/characters/fox-avatar.png"),
   logo: require("../../assets/ui/logo-thinky-world.png"),

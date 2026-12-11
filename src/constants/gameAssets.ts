@@ -13,7 +13,7 @@ import { A } from "./assets";
 
 /** 게임별 플레이 배경 (가로형 16:9, 퍼즐 영역이 되는 중앙은 너무 복잡하지 않게) */
 export const gameBackgrounds: Record<GameId, ImageSourcePropType> = {
-  blockBuilder: A.stagemap.stagemap1,
+  blockBuilder: A.blockBuilderBg,
   rotateLab: A.stagemap.stagemap2,
   secretArchitect: A.stagemap.stagemap3,
   patternMachine: A.stagemap.stagemap4,
