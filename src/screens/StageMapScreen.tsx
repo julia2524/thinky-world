@@ -1,4 +1,11 @@
-// import React, { useMemo } from "react";
+// import React, {
+//   useCallback,
+//   useEffect,
+//   useMemo,
+//   useRef,
+//   useState,
+// } from "react";
+
 // import {
 //   FlatList,
 //   Image,
@@ -9,66 +16,91 @@
 //   useWindowDimensions,
 //   View,
 // } from "react-native";
+
 // import { useSafeAreaInsets } from "react-native-safe-area-context";
 // import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+// import { useFocusEffect } from "@react-navigation/native";
 
 // import { A } from "../constants/assets";
-// import { colors, gameColors } from "../design-system";
+// import { colors, gameColors, GameId } from "../design-system";
 // import { AssetImage, ratioOf } from "../components/common/AssetImage";
 // import { Float, Twinkle } from "../components/common/Motion";
 // import { games } from "../data/games";
 // import type { RootStackParamList } from "../navigation/navigationTypes";
 // import { IconButton } from "../components";
 
+// import {
+//   getGameProgress,
+//   type GameProgress,
+// } from "../features/progress/progressStorage";
+
 // type Props = NativeStackScreenProps<RootStackParamList, "StageMap">;
 
-// // ───────── 조정 포인트 ─────────
-// const SHOW_GUIDES = false; // true로 켜면 0.1 간격 격자가 떠서 길 위 좌표를 맞추기 쉬워요
+// // ─────────────────────────────────────
+// // 1. 월드맵 설정
+// // ─────────────────────────────────────
 
-// // 나중에 stage-world-bg 에셋이 생기면 여기만 교체하세요!
-// // const STAGE_MAP_BG: ImageSourcePropType = A.bg;
+// const SHOW_GUIDES = false;
 
-// // 챕터별 스테이지 맵 배경
-// const STAGE_MAP_BACKGROUNDS = [
+// // 배경 이미지 5장
+// // 이미지 한 장이 화면 너비 하나를 차지함
+// const STAGE_MAP_BACKGROUNDS: readonly ImageSourcePropType[] = [
 //   A.stagemap.stagemap1,
 //   A.stagemap.stagemap2,
 //   A.stagemap.stagemap3,
 //   A.stagemap.stagemap4,
 //   A.stagemap.stagemap5,
-// ] as const;
-
-// const TOTAL_STAGES = 25;
-// const STAGES_PER_CHAPTER = 5;
-// const UNLOCKED_STAGES = 3; // 추후 진행도 상태와 연결
-
-// // 한 챕터(화면 1폭) 기준 5개 발판 좌표 (0~1 비율)
-// const CHAPTER_NODE_POS: Array<{ x: number; y: number }> = [
-//   { x: 0.18, y: 0.76 }, // *-1
-//   { x: 0.35, y: 0.68 }, // *-2
-//   { x: 0.5, y: 0.54 }, // *-3
-//   { x: 0.68, y: 0.55 }, // *-4
-//   { x: 0.82, y: 0.4 }, // *-5
 // ];
-// // ──────────────────────────────
+
+// // 배경 하나당 레벨 5개
+// const LEVELS_PER_BACKGROUND = 5;
+
+// // 전체 레벨 수 (배경 이미지 수에 따라 자동 계산)
+// const TOTAL_STAGES = STAGE_MAP_BACKGROUNDS.length * LEVELS_PER_BACKGROUND;
+
+// // 배경 한 장 안에서 레벨 노드의 위치
+// // x, y 모두 0~1 비율
+// const BACKGROUND_NODE_POS: Array<{ x: number; y: number }> = [
+//   { x: 0.1, y: 0.92 }, // LEVEL 1
+//   { x: 0.33, y: 0.93 }, // LEVEL 2
+//   { x: 0.56, y: 0.81 }, // LEVEL 3
+//   { x: 0.65, y: 0.7 }, // LEVEL 4
+//   { x: 0.78, y: 0.8 }, // LEVEL 5
+// ];
+
+// // 6~25번은 배경 경계에서 자연스럽게 이어지도록
+// // 각 배경의 첫 번째 노드를 왼쪽에 조금 더 가깝게 배치
+// const CONTINUOUS_NODE_POS: Array<{ x: number; y: number }> = [
+//   { x: 0.08, y: 0.52 },
+//   { x: 0.25, y: 0.38 },
+//   { x: 0.43, y: 0.48 },
+//   { x: 0.61, y: 0.65 },
+//   { x: 0.82, y: 0.53 },
+// ];
+
+// // ─────────────────────────────────────
+// // 2. 타입 및 공통 함수
+// // ─────────────────────────────────────
 
 // type StageNodeItem = {
 //   stageNumber: number;
 //   label: string;
-//   rx: number;
-//   ry: number;
+//   positionIndex: number;
 // };
 
-// type ChapterPageItem = {
-//   chapterIndex: number;
-//   nodes: StageNodeItem[];
+// type WorldSection = {
+//   id: string;
+//   background: ImageSourcePropType;
+//   stages: StageNodeItem[];
 // };
 
 // const clamp = (v: number, lo: number, hi: number) =>
 //   Math.max(lo, Math.min(hi, v));
 
-// import { GameId } from "../design-system";
+// // ─────────────────────────────────────
+// // 3. 게임 아이콘 크기 조정
+// // ─────────────────────────────────────
 
-// // 특정 에셋만 여백 때문에 작아 보일 때 미세 조정 (기본 1)
 // const GAME_ICON_SCALE: Partial<Record<GameId, number>> = {
 //   blockBuilder: 0.8,
 //   rotateLab: 1.1,
@@ -82,6 +114,7 @@
 //     patternMachine: { dx: 3, dy: -3 },
 //     balanceLab: { dx: 0, dy: -13 },
 //   };
+
 // function FittedGameIcon({
 //   source,
 //   boxSize,
@@ -112,57 +145,106 @@
 //   );
 // }
 
+// // ─────────────────────────────────────
+// // 4. 월드맵 화면
+// // ─────────────────────────────────────
+
 // export function StageMapScreen({ navigation, route }: Props) {
 //   const { gameId } = route.params;
+
+//   const [progress, setProgress] = useState<GameProgress | null>(null);
+
+//   const listRef = useRef<FlatList<WorldSection>>(null);
+
 //   const insets = useSafeAreaInsets();
 //   const { width: W, height: H } = useWindowDimensions();
+
+//   // 게임 진행도 불러오기
+//   useFocusEffect(
+//     useCallback(() => {
+//       let active = true;
+
+//       setProgress(null);
+
+//       getGameProgress(gameId)
+//         .then((result) => {
+//           if (active) {
+//             setProgress(result);
+//           }
+//         })
+//         .catch((error) => {
+//           console.error("[STAGE MAP PROGRESS ERROR]", error);
+//         });
+
+//       return () => {
+//         active = false;
+//       };
+//     }, [gameId]),
+//   );
+
+//   const unlockedLevel = progress?.unlockedLevel ?? 1;
+//   const totalStars = progress?.totalStars ?? 0;
 
 //   const game = games.find((item) => item.id === gameId);
 //   const palette = gameColors[gameId];
 
-//   const totalChapters = Math.ceil(TOTAL_STAGES / STAGES_PER_CHAPTER);
-//   const initialChapterIndex = Math.min(
-//     totalChapters - 1,
-//     Math.max(
-//       0,
-//       Math.floor((Math.max(UNLOCKED_STAGES, 1) - 1) / STAGES_PER_CHAPTER),
-//     ),
-//   );
+//   // ─────────────────────────────────────
+//   // 반응형 스케일 (기준 844 × 390)
+//   // ─────────────────────────────────────
 
-//   // ── 가로형 반응형 스케일 (기준 844×390) ──
 //   const s = clamp(Math.min(W / 844, H / 390), 0.75, 1.25);
 
-//   // ── Safe Area 여백 ──
 //   const padL = insets.left + Math.round(14 * s);
 //   const padR = insets.right + Math.round(14 * s);
 //   const padT = insets.top + Math.round(10 * s);
 //   const padB = Math.max(insets.bottom, 8) + Math.round(8 * s);
 
-//   const segmentW = W;
+//   // ─────────────────────────────────────
+//   // 배경 이미지별 레벨 데이터 생성
+//   // ─────────────────────────────────────
 
-//   const chapters = useMemo<ChapterPageItem[]>(() => {
-//     return Array.from({ length: totalChapters }, (_, chapterIndex) => {
-//       const start = chapterIndex * STAGES_PER_CHAPTER;
-//       const nodes: StageNodeItem[] = [];
+//   const worldSections = useMemo<WorldSection[]>(() => {
+//     return STAGE_MAP_BACKGROUNDS.map((background, backgroundIndex) => {
+//       const stages = Array.from(
+//         { length: LEVELS_PER_BACKGROUND },
+//         (_, positionIndex) => {
+//           const stageNumber =
+//             backgroundIndex * LEVELS_PER_BACKGROUND + positionIndex + 1;
 
-//       for (let slotIdx = 0; slotIdx < STAGES_PER_CHAPTER; slotIdx++) {
-//         const stageNumber = start + slotIdx + 1;
-//         if (stageNumber > TOTAL_STAGES) break;
-//         const basePos = CHAPTER_NODE_POS[slotIdx] ?? { x: 0.5, y: 0.5 };
-//         nodes.push({
-//           stageNumber,
-//           //   label: `${chapterIndex + 1}-${slotIdx + 1}`,
-//           label: `${slotIdx + 1}`,
-//           rx: basePos.x,
-//           ry: basePos.y,
-//         });
-//       }
+//           return {
+//             stageNumber,
+//             label: String(stageNumber),
+//             positionIndex,
+//           };
+//         },
+//       );
 
-//       return { chapterIndex, nodes };
+//       return {
+//         id: `world-${backgroundIndex + 1}`,
+//         background,
+//         stages,
+//       };
 //     });
-//   }, [totalChapters]);
+//   }, []);
 
-//   if (!game) {
+//   // 진행 중인 레벨이 포함된 배경으로 이동
+//   useEffect(() => {
+//     if (!progress || worldSections.length === 0) return;
+
+//     const currentLevel = clamp(unlockedLevel, 1, TOTAL_STAGES);
+
+//     const targetSectionIndex = Math.floor(
+//       (currentLevel - 1) / LEVELS_PER_BACKGROUND,
+//     );
+
+//     listRef.current?.scrollToOffset({
+//       offset: targetSectionIndex * W,
+//       animated: false,
+//     });
+//   }, [progress, unlockedLevel, W, worldSections.length]);
+
+//   // 게임 정보 확인
+//   if (!game || !palette) {
 //     return (
 //       <View style={[styles.root, styles.center]}>
 //         <Text style={styles.errorText}>게임 정보를 찾을 수 없습니다.</Text>
@@ -170,8 +252,12 @@
 //     );
 //   }
 
+//   // ─────────────────────────────────────
+//   // 레벨 선택
+//   // ─────────────────────────────────────
+
 //   const handleStagePress = (levelNumber: number) => {
-//     if (levelNumber > UNLOCKED_STAGES) return;
+//     if (levelNumber > unlockedLevel) return;
 
 //     navigation.navigate("Game", {
 //       gameId,
@@ -180,101 +266,146 @@
 //     });
 //   };
 
-//   const renderChapterPage = ({ item }: { item: ChapterPageItem }) => {
-//     // 현재 챕터에 해당하는 배경 선택
-//     const stageMapBg =
-//       STAGE_MAP_BACKGROUNDS[item.chapterIndex] ?? STAGE_MAP_BACKGROUNDS[0];
+//   // ─────────────────────────────────────
+//   // 레벨 노드 렌더링
+//   // ─────────────────────────────────────
 
-//     // 배경 이미지 비율에 맞춰 화면 전체를 채우도록 계산
-//     const bgRatio = ratioOf(stageMapBg);
-//     const segBgW = Math.max(segmentW, H * bgRatio);
-//     const bgLeft = (segmentW - segBgW) / 2;
+//   // const renderStage = (node: StageNodeItem, sectionWidth: number) => {
+//   //   const position = BACKGROUND_NODE_POS[node.positionIndex];
+
+//   //   const isUnlocked = node.stageNumber <= unlockedLevel;
+
+//   //   const clearedStars = progress?.clearedLevels[String(node.stageNumber)] ?? 0;
+
+//   //   const isCurrent = node.stageNumber === unlockedLevel && clearedStars === 0;
+
+//   //   return (
+//   //     <StageNode
+//   //       key={node.stageNumber}
+//   //       label={node.label}
+//   //       cx={position.x * sectionWidth}
+//   //       cy={position.y * H}
+//   //       isUnlocked={isUnlocked}
+//   //       isCurrent={isCurrent}
+//   //       accentColor={palette.main}
+//   //       s={s}
+//   //       onPress={() => handleStagePress(node.stageNumber)}
+//   //       clearedStars={clearedStars}
+//   //     />
+//   //   );
+//   // };
+
+//   const renderStage = (node: StageNodeItem, sectionWidth: number) => {
+//     // 1~5번은 기존 좌표 그대로
+//     // 6~25번은 새로운 연속형 좌표 사용
+//     const position =
+//       node.stageNumber <= 6
+//         ? BACKGROUND_NODE_POS[node.positionIndex]
+//         : CONTINUOUS_NODE_POS[node.positionIndex];
+
+//     const isUnlocked = node.stageNumber <= unlockedLevel;
+
+//     const clearedStars = progress?.clearedLevels[String(node.stageNumber)] ?? 0;
+
+//     const isCurrent = node.stageNumber === unlockedLevel && clearedStars === 0;
 
 //     return (
-//       <View
-//         style={{
-//           width: segmentW,
-//           height: H,
-//           overflow: "hidden",
-//         }}
-//       >
-//         {/* 배경이 화면보다 좁을 때 양옆을 흐릿하게 채우기 */}
-//         {segmentW > segBgW + 1 && (
-//           <Image
-//             source={stageMapBg}
-//             style={StyleSheet.absoluteFill}
-//             resizeMode="stretch"
-//             blurRadius={8}
-//           />
-//         )}
-
-//         {/* 챕터별 실제 배경 */}
-//         <Image
-//           source={stageMapBg}
-//           style={{
-//             position: "absolute",
-//             left: bgLeft,
-//             top: 0,
-//             width: segBgW,
-//             height: H,
-//           }}
-//           resizeMode="stretch"
-//         />
-
-//         {/* 스테이지 발판 */}
-//         {item.nodes.map((node) => {
-//           const isUnlocked = node.stageNumber <= UNLOCKED_STAGES;
-//           const isCurrent = node.stageNumber === UNLOCKED_STAGES;
-
-//           return (
-//             <StageNode
-//               key={node.stageNumber}
-//               label={node.label}
-//               cx={node.rx * segmentW}
-//               cy={node.ry * H}
-//               isUnlocked={isUnlocked}
-//               isCurrent={isCurrent}
-//               accentColor={palette.main}
-//               s={s}
-//               onPress={() => handleStagePress(node.stageNumber)}
-//             />
-//           );
-//         })}
-
-//         {/* 좌표 확인용 격자 */}
-//         {SHOW_GUIDES && <Guides segmentW={segmentW} H={H} />}
-//       </View>
+//       <StageNode
+//         key={node.stageNumber}
+//         label={node.label}
+//         cx={position.x * sectionWidth}
+//         cy={position.y * H}
+//         isUnlocked={isUnlocked}
+//         isCurrent={isCurrent}
+//         accentColor={palette.main}
+//         s={s}
+//         onPress={() => handleStagePress(node.stageNumber)}
+//         clearedStars={clearedStars}
+//       />
 //     );
 //   };
+//   // 게임 아이콘 위치
 //   const iconOffset = GAME_ICON_OFFSET[gameId];
+
 //   const iconLeft = (-4 + (iconOffset?.dx ?? 0)) * s;
 //   const iconTop = (-5 + (iconOffset?.dy ?? 0)) * s;
+
+//   // ─────────────────────────────────────
+//   // 화면
+//   // ─────────────────────────────────────
+
 //   return (
 //     <View style={styles.root}>
-//       {/* 1. 가로 가상화 스크롤 맵 */}
+//       {/* =================================
+//           1. 연속형 월드맵
+//           ================================= */}
+
 //       <FlatList
-//         data={chapters}
-//         keyExtractor={(item) => `chapter-${item.chapterIndex}`}
-//         renderItem={renderChapterPage}
+//         ref={listRef}
+//         data={worldSections}
 //         horizontal
+//         keyExtractor={(item) => item.id}
 //         bounces={false}
 //         showsHorizontalScrollIndicator={false}
-//         initialScrollIndex={initialChapterIndex}
+//         initialNumToRender={2}
+//         windowSize={3}
 //         getItemLayout={(_, index) => ({
-//           length: segmentW,
-//           offset: segmentW * index,
+//           length: W,
+//           offset: W * index,
 //           index,
 //         })}
+//         renderItem={({ item }) => (
+//           <View
+//             style={{
+//               width: W,
+//               height: H,
+//               overflow: "hidden",
+//             }}
+//           >
+//             {/* 배경 이미지 */}
+//             <Image
+//               source={item.background}
+//               style={{
+//                 position: "absolute",
+//                 width: W,
+//                 height: H,
+//                 left: 0,
+//                 top: 0,
+//               }}
+//               resizeMode="cover"
+//               pointerEvents="none"
+//             />
+//             {/* 해당 배경에 속한 레벨 5개 */}
+//             {item.stages.map((node) => renderStage(node, W))}
+
+//             {/* 좌표 확인용 격자 */}
+//             {SHOW_GUIDES && <Guides segmentW={W} H={H} />}
+//           </View>
+//         )}
 //       />
 
-//       <View style={[styles.topLeft, { top: padT, left: padL, gap: 10 * s }]}>
+//       {/* =================================
+//           2. 고정 상단 좌측
+//           ================================= */}
+
+//       <View
+//         style={[
+//           styles.topLeft,
+//           {
+//             top: padT,
+//             left: padL,
+//             gap: 10 * s,
+//           },
+//         ]}
+//       >
 //         <IconButton
-//           icon="arrow-back" // 또는 "arrow-back"
+//           icon="arrow-back"
 //           label="뒤로 가기"
 //           variant="cream"
 //           size={44 * s}
 //           onPress={() => navigation.goBack()}
 //         />
+
 //         <View
 //           style={[
 //             styles.titlePill,
@@ -286,21 +417,20 @@
 //             },
 //           ]}
 //         >
-//           {/* <View style={{ position: "absolute", left: -4 * s, top: -5 * s }}>
-//             <FittedGameIcon
-//               source={A.landmarks[gameId]}
-//               boxSize={50 * s}
-//               scale={GAME_ICON_SCALE[gameId] ?? 1}
-//             />
-//           </View> */}
-
-//           <View style={{ position: "absolute", left: iconLeft, top: iconTop }}>
+//           <View
+//             style={{
+//               position: "absolute",
+//               left: iconLeft,
+//               top: iconTop,
+//             }}
+//           >
 //             <FittedGameIcon
 //               source={A.landmarks[gameId]}
 //               boxSize={50 * s}
 //               scale={GAME_ICON_SCALE[gameId] ?? 1}
 //             />
 //           </View>
+
 //           <Text
 //             style={[styles.gameTitle, { fontSize: 18 * s }]}
 //             numberOfLines={1}
@@ -310,7 +440,10 @@
 //         </View>
 //       </View>
 
-//       {/* 3. 고정 상단 우측: 별 진행도 뱃지 (★ 3 / 25) */}
+//       {/* =================================
+//           3. 고정 상단 우측 별 진행도
+//           ================================= */}
+
 //       <View
 //         style={[
 //           styles.starPill,
@@ -325,12 +458,16 @@
 //         ]}
 //       >
 //         <AssetImage source={A.icons.star} height={22 * s} />
+
 //         <Text style={[styles.starCount, { fontSize: 16 * s }]}>
-//           {game.stars} / {TOTAL_STAGES}
+//           {totalStars}
 //         </Text>
 //       </View>
 
-//       {/* 4. 고정 하단 우측: 나무 받침대 + 선물 상자 */}
+//       {/* =================================
+//           4. 고정 하단 우측 선물 상자
+//           ================================= */}
+
 //       <Pressable
 //         onPress={() => console.log("stage reward gift")}
 //         accessibilityRole="button"
@@ -358,7 +495,10 @@
 //   );
 // }
 
-// /* ───────── 스테이지 원통형 발판 노드 ───────── */
+// // ─────────────────────────────────────
+// // 5. 스테이지 노드
+// // 기존 디자인 유지
+// // ─────────────────────────────────────
 
 // function StageNode({
 //   label,
@@ -369,6 +509,7 @@
 //   accentColor,
 //   s,
 //   onPress,
+//   clearedStars,
 // }: {
 //   label: string;
 //   cx: number;
@@ -378,19 +519,20 @@
 //   accentColor: string;
 //   s: number;
 //   onPress: () => void;
+//   clearedStars: number;
 // }) {
 //   const discW = (isCurrent ? 74 : 64) * s;
 //   const discH = (isCurrent ? 44 : 38) * s;
-//   const badgeW = 54 * s;
-//   const badgeH = 22 * s;
 //   const avatarSize = 54 * s;
 
 //   const discBg = isCurrent ? "#FFD54F" : isUnlocked ? "#FFF3D6" : "#EFE8DC";
+
 //   const discBorder = isCurrent
 //     ? "#F59E0B"
 //     : isUnlocked
 //       ? accentColor
 //       : "#C7BBA8";
+
 //   const discDepth = isCurrent ? "#D97706" : isUnlocked ? "#C7B59B" : "#A89C8A";
 
 //   return (
@@ -405,10 +547,15 @@
 //           left: cx - discW / 2,
 //           top: cy - discH / 2,
 //           width: discW,
-//           transform: [{ scale: pressed && isUnlocked ? 0.93 : 1 }],
+//           transform: [
+//             {
+//               scale: pressed && isUnlocked ? 0.93 : 1,
+//             },
+//           ],
 //         },
 //       ]}
 //     >
+//       {/* 현재 진행 중인 레벨 여우 및 반짝임 */}
 //       {isCurrent && (
 //         <>
 //           <Twinkle
@@ -422,6 +569,7 @@
 //           >
 //             <AssetImage source={A.deco.sparkle} width={22 * s} />
 //           </Twinkle>
+
 //           <Twinkle
 //             delay={550}
 //             style={{
@@ -460,6 +608,7 @@
 //         </>
 //       )}
 
+//       {/* 레벨 발판 */}
 //       <View
 //         style={[
 //           styles.disc,
@@ -488,43 +637,43 @@
 //         </Text>
 //       </View>
 
-//       {isCurrent && (
+//       {/* 클리어한 레벨 별점 */}
+//       {clearedStars > 0 && (
 //         <View
 //           style={{
+//             flexDirection: "row",
 //             position: "absolute",
-//             left: -3 * s,
+//             justifyContent: "center",
+//             gap: 3 * s,
+//             marginTop: 2 * s,
 //             top: discH * 0.6,
 //             zIndex: 3,
 //           }}
 //         >
-//           <AssetImage source={A.icons.star} height={24 * s} />
+//           {Array.from({ length: clearedStars }, (_, index) => (
+//             <AssetImage key={index} source={A.icons.star} height={20 * s} />
+//           ))}
 //         </View>
 //       )}
-
-//       {/* <View
-//         style={[
-//           styles.subPill,
-//           {
-//             marginTop: 4 * s,
-//             width: badgeW,
-//             height: badgeH,
-//             borderRadius: badgeH / 2,
-//             backgroundColor: isCurrent ? "#2B7A78" : "rgba(62, 68, 76, 0.88)",
-//             borderWidth: 1.5 * s,
-//             borderColor: isCurrent ? "#A7F3D0" : "rgba(255,255,255,0.45)",
-//           },
-//         ]}
-//       >
-//         <Text style={[styles.subPillText, { fontSize: 12 * s }]}>{label}</Text>
-//       </View> */}
 //     </Pressable>
 //   );
 // }
 
+// // ─────────────────────────────────────
+// // 6. 좌표 확인용 격자
+// // ─────────────────────────────────────
+
 // function Guides({ segmentW, H }: { segmentW: number; H: number }) {
 //   const ticks = Array.from({ length: 9 }, (_, i) => (i + 1) / 10);
+
 //   return (
-//     <View style={{ width: segmentW, height: H }} pointerEvents="none">
+//     <View
+//       style={{
+//         width: segmentW,
+//         height: H,
+//       }}
+//       pointerEvents="none"
+//     >
 //       {ticks.map((t) => (
 //         <React.Fragment key={t}>
 //           <View
@@ -537,6 +686,7 @@
 //               backgroundColor: "rgba(255,0,0,0.35)",
 //             }}
 //           />
+
 //           <View
 //             style={{
 //               position: "absolute",
@@ -553,51 +703,52 @@
 //   );
 // }
 
+// // ─────────────────────────────────────
+// // 7. 스타일
+// // ─────────────────────────────────────
+
 // const styles = StyleSheet.create({
 //   root: {
 //     flex: 1,
 //     backgroundColor: colors.skyLight,
 //     overflow: "hidden",
 //   },
+
 //   center: {
 //     alignItems: "center",
 //     justifyContent: "center",
 //   },
+
 //   errorText: {
 //     color: colors.textPrimary,
 //     fontSize: 16,
 //     fontWeight: "700",
 //   },
+
 //   topLeft: {
 //     position: "absolute",
 //     flexDirection: "row",
 //     alignItems: "center",
 //   },
-//   backCircle: {
-//     backgroundColor: "#FFF3D6",
-//     borderWidth: 2,
-//     borderColor: "#E5C687",
-//     borderBottomColor: "#C59B56",
-//     alignItems: "center",
-//     justifyContent: "center",
-//   },
-//   backArrow: {
-//     color: colors.woodDeep,
-//     fontWeight: "900",
-//   },
+
 //   titlePill: {
 //     backgroundColor: "rgba(44, 62, 76, 0.86)",
 //     borderWidth: 2,
 //     borderColor: "rgba(255,255,255,0.45)",
 //     justifyContent: "center",
 //   },
+
 //   gameTitle: {
 //     color: "#FFFFFF",
 //     fontWeight: "900",
 //     textShadowColor: "rgba(0,0,0,0.35)",
-//     textShadowOffset: { width: 0, height: 1 },
+//     textShadowOffset: {
+//       width: 0,
+//       height: 1,
+//     },
 //     textShadowRadius: 2,
 //   },
+
 //   starPill: {
 //     position: "absolute",
 //     flexDirection: "row",
@@ -606,14 +757,17 @@
 //     borderWidth: 2,
 //     borderColor: "rgba(255,255,255,0.45)",
 //   },
+
 //   starCount: {
 //     color: "#FFFFFF",
 //     fontWeight: "900",
 //   },
+
 //   nodeWrap: {
 //     position: "absolute",
 //     alignItems: "center",
 //   },
+
 //   avatarRing: {
 //     backgroundColor: "#FFF8E7",
 //     borderColor: "#F59E0B",
@@ -621,21 +775,16 @@
 //     justifyContent: "center",
 //     overflow: "hidden",
 //   },
+
 //   disc: {
 //     alignItems: "center",
 //     justifyContent: "center",
 //   },
+
 //   discText: {
 //     fontWeight: "900",
 //   },
-//   subPill: {
-//     alignItems: "center",
-//     justifyContent: "center",
-//   },
-//   subPillText: {
-//     color: "#FFFFFF",
-//     fontWeight: "900",
-//   },
+
 //   giftTray: {
 //     position: "absolute",
 //     backgroundColor: "#B7793E",
@@ -647,7 +796,14 @@
 //   },
 // });
 
-import React, { useCallback, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+
 import {
   FlatList,
   Image,
@@ -658,11 +814,13 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { useFocusEffect } from "@react-navigation/native";
 
 import { A } from "../constants/assets";
-import { colors, gameColors } from "../design-system";
+import { colors, gameColors, GameId } from "../design-system";
 import { AssetImage, ratioOf } from "../components/common/AssetImage";
 import { Float, Twinkle } from "../components/common/Motion";
 import { games } from "../data/games";
@@ -676,53 +834,76 @@ import {
 
 type Props = NativeStackScreenProps<RootStackParamList, "StageMap">;
 
-// ───────── 조정 포인트 ─────────
-const SHOW_GUIDES = false; // true로 켜면 0.1 간격 격자가 떠서 길 위 좌표를 맞추기 쉬워요
+// ─────────────────────────────────────
+// 1. 월드맵 설정
+// ─────────────────────────────────────
 
-// 나중에 stage-world-bg 에셋이 생기면 여기만 교체하세요!
-// const STAGE_MAP_BG: ImageSourcePropType = A.bg;
+const SHOW_GUIDES = false;
 
-// 챕터별 스테이지 맵 배경
-const STAGE_MAP_BACKGROUNDS = [
+// 배경 이미지 5장
+// 이미지 한 장이 화면 너비 하나를 차지함
+const STAGE_MAP_BACKGROUNDS: readonly ImageSourcePropType[] = [
   A.stagemap.stagemap1,
   A.stagemap.stagemap2,
   A.stagemap.stagemap3,
   A.stagemap.stagemap4,
   A.stagemap.stagemap5,
-] as const;
-
-const TOTAL_STAGES = 25;
-const STAGES_PER_CHAPTER = 5;
-
-// 한 챕터(화면 1폭) 기준 5개 발판 좌표 (0~1 비율)
-const CHAPTER_NODE_POS: Array<{ x: number; y: number }> = [
-  { x: 0.18, y: 0.76 }, // *-1
-  { x: 0.35, y: 0.68 }, // *-2
-  { x: 0.5, y: 0.54 }, // *-3
-  { x: 0.68, y: 0.55 }, // *-4
-  { x: 0.82, y: 0.4 }, // *-5
 ];
-// ──────────────────────────────
+
+// 배경 하나당 레벨 5개
+// 첫 번째 배경은 6개, 나머지는 5개
+const LEVELS_PER_BACKGROUND = [6, 5, 5, 5, 4];
+
+// 전체 레벨 수 (배경 이미지 수에 따라 자동 계산)
+const TOTAL_STAGES = LEVELS_PER_BACKGROUND.reduce(
+  (total, count) => total + count,
+  0,
+);
+
+// 배경 한 장 안에서 레벨 노드의 위치
+// x, y 모두 0~1 비율
+const BACKGROUND_NODE_POS: Array<{ x: number; y: number }> = [
+  { x: 0.1, y: 0.92 }, // LEVEL 1
+  { x: 0.33, y: 0.93 }, // LEVEL 2
+  { x: 0.56, y: 0.81 }, // LEVEL 3
+  { x: 0.65, y: 0.7 }, // LEVEL 4
+  { x: 0.78, y: 0.8 }, // LEVEL 5
+  { x: 0.95, y: 0.77 }, // LEVEL 6
+];
+
+// 6~25번은 배경 경계에서 자연스럽게 이어지도록
+// 각 배경의 첫 번째 노드를 왼쪽에 조금 더 가깝게 배치
+const CONTINUOUS_NODE_POS: Array<{ x: number; y: number }> = [
+  { x: 0.08, y: 0.52 },
+  { x: 0.25, y: 0.38 },
+  { x: 0.43, y: 0.48 },
+  { x: 0.61, y: 0.65 },
+  { x: 0.82, y: 0.53 },
+];
+
+// ─────────────────────────────────────
+// 2. 타입 및 공통 함수
+// ─────────────────────────────────────
 
 type StageNodeItem = {
   stageNumber: number;
   label: string;
-  rx: number;
-  ry: number;
+  positionIndex: number;
 };
 
-type ChapterPageItem = {
-  chapterIndex: number;
-  nodes: StageNodeItem[];
+type WorldSection = {
+  id: string;
+  background: ImageSourcePropType;
+  stages: StageNodeItem[];
 };
 
 const clamp = (v: number, lo: number, hi: number) =>
   Math.max(lo, Math.min(hi, v));
 
-import { GameId } from "../design-system";
-import { useFocusEffect } from "@react-navigation/native";
+// ─────────────────────────────────────
+// 3. 게임 아이콘 크기 조정
+// ─────────────────────────────────────
 
-// 특정 에셋만 여백 때문에 작아 보일 때 미세 조정 (기본 1)
 const GAME_ICON_SCALE: Partial<Record<GameId, number>> = {
   blockBuilder: 0.8,
   rotateLab: 1.1,
@@ -736,6 +917,7 @@ const GAME_ICON_OFFSET: Partial<Record<GameId, { dx?: number; dy?: number }>> =
     patternMachine: { dx: 3, dy: -3 },
     balanceLab: { dx: 0, dy: -13 },
   };
+
 function FittedGameIcon({
   source,
   boxSize,
@@ -766,14 +948,26 @@ function FittedGameIcon({
   );
 }
 
+// ─────────────────────────────────────
+// 4. 월드맵 화면
+// ─────────────────────────────────────
+
 export function StageMapScreen({ navigation, route }: Props) {
   const { gameId } = route.params;
 
   const [progress, setProgress] = useState<GameProgress | null>(null);
 
+  const listRef = useRef<FlatList<WorldSection>>(null);
+
+  const insets = useSafeAreaInsets();
+  const { width: W, height: H } = useWindowDimensions();
+
+  // 게임 진행도 불러오기
   useFocusEffect(
     useCallback(() => {
       let active = true;
+
+      setProgress(null);
 
       getGameProgress(gameId)
         .then((result) => {
@@ -793,61 +987,84 @@ export function StageMapScreen({ navigation, route }: Props) {
 
   const unlockedLevel = progress?.unlockedLevel ?? 1;
   const totalStars = progress?.totalStars ?? 0;
-  const insets = useSafeAreaInsets();
-  const { width: W, height: H } = useWindowDimensions();
 
   const game = games.find((item) => item.id === gameId);
   const palette = gameColors[gameId];
 
-  const totalChapters = Math.ceil(TOTAL_STAGES / STAGES_PER_CHAPTER);
-  const initialChapterIndex = Math.min(
-    totalChapters - 1,
-    Math.max(
-      0,
-      Math.floor((Math.max(unlockedLevel, 1) - 1) / STAGES_PER_CHAPTER),
-    ),
-  );
+  // ─────────────────────────────────────
+  // 반응형 스케일 (기준 844 × 390)
+  // ─────────────────────────────────────
 
-  // ── 가로형 반응형 스케일 (기준 844×390) ──
   const s = clamp(Math.min(W / 844, H / 390), 0.75, 1.25);
 
-  // ── Safe Area 여백 ──
   const padL = insets.left + Math.round(14 * s);
   const padR = insets.right + Math.round(14 * s);
   const padT = insets.top + Math.round(10 * s);
   const padB = Math.max(insets.bottom, 8) + Math.round(8 * s);
 
-  const segmentW = W;
+  // ─────────────────────────────────────
+  // 배경 이미지별 레벨 데이터 생성
+  // ─────────────────────────────────────
 
-  const chapters = useMemo<ChapterPageItem[]>(() => {
-    return Array.from({ length: totalChapters }, (_, chapterIndex) => {
-      const start = chapterIndex * STAGES_PER_CHAPTER;
-      const nodes: StageNodeItem[] = [];
+  const worldSections = useMemo<WorldSection[]>(() => {
+    let nextStageNumber = 1;
 
-      for (let slotIdx = 0; slotIdx < STAGES_PER_CHAPTER; slotIdx++) {
-        const stageNumber = start + slotIdx + 1;
-        if (stageNumber > TOTAL_STAGES) break;
-        const basePos = CHAPTER_NODE_POS[slotIdx] ?? { x: 0.5, y: 0.5 };
-        nodes.push({
+    return STAGE_MAP_BACKGROUNDS.map((background, backgroundIndex) => {
+      const stageCount = LEVELS_PER_BACKGROUND[backgroundIndex];
+
+      const stages = Array.from({ length: stageCount }, (_, positionIndex) => {
+        const stageNumber = nextStageNumber++;
+
+        return {
           stageNumber,
-          //   label: `${chapterIndex + 1}-${slotIdx + 1}`,
-          label: `${slotIdx + 1}`,
-          rx: basePos.x,
-          ry: basePos.y,
-        });
-      }
+          label: String(stageNumber),
+          positionIndex,
+        };
+      });
 
-      return { chapterIndex, nodes };
+      return {
+        id: `world-${backgroundIndex + 1}`,
+        background,
+        stages,
+      };
     });
-  }, [totalChapters]);
+  }, []);
 
-  if (!game) {
+  // 진행 중인 레벨이 포함된 배경으로 이동
+  useEffect(() => {
+    if (!progress || worldSections.length === 0) return;
+
+    const currentLevel = clamp(unlockedLevel, 1, TOTAL_STAGES);
+
+    let targetSectionIndex = 0;
+    let accumulatedStages = 0;
+
+    for (let i = 0; i < LEVELS_PER_BACKGROUND.length; i++) {
+      accumulatedStages += LEVELS_PER_BACKGROUND[i];
+
+      if (currentLevel <= accumulatedStages) {
+        targetSectionIndex = i;
+        break;
+      }
+    }
+
+    listRef.current?.scrollToOffset({
+      offset: targetSectionIndex * W,
+      animated: false,
+    });
+  }, [progress, unlockedLevel, W, worldSections.length]);
+  // 게임 정보 확인
+  if (!game || !palette) {
     return (
       <View style={[styles.root, styles.center]}>
         <Text style={styles.errorText}>게임 정보를 찾을 수 없습니다.</Text>
       </View>
     );
   }
+
+  // ─────────────────────────────────────
+  // 레벨 선택
+  // ─────────────────────────────────────
 
   const handleStagePress = (levelNumber: number) => {
     if (levelNumber > unlockedLevel) return;
@@ -859,106 +1076,146 @@ export function StageMapScreen({ navigation, route }: Props) {
     });
   };
 
-  const renderChapterPage = ({ item }: { item: ChapterPageItem }) => {
-    // 현재 챕터에 해당하는 배경 선택
-    const stageMapBg =
-      STAGE_MAP_BACKGROUNDS[item.chapterIndex] ?? STAGE_MAP_BACKGROUNDS[0];
+  // ─────────────────────────────────────
+  // 레벨 노드 렌더링
+  // ─────────────────────────────────────
 
-    // 배경 이미지 비율에 맞춰 화면 전체를 채우도록 계산
-    const bgRatio = ratioOf(stageMapBg);
-    const segBgW = Math.max(segmentW, H * bgRatio);
-    const bgLeft = (segmentW - segBgW) / 2;
+  // const renderStage = (node: StageNodeItem, sectionWidth: number) => {
+  //   const position = BACKGROUND_NODE_POS[node.positionIndex];
+
+  //   const isUnlocked = node.stageNumber <= unlockedLevel;
+
+  //   const clearedStars = progress?.clearedLevels[String(node.stageNumber)] ?? 0;
+
+  //   const isCurrent = node.stageNumber === unlockedLevel && clearedStars === 0;
+
+  //   return (
+  //     <StageNode
+  //       key={node.stageNumber}
+  //       label={node.label}
+  //       cx={position.x * sectionWidth}
+  //       cy={position.y * H}
+  //       isUnlocked={isUnlocked}
+  //       isCurrent={isCurrent}
+  //       accentColor={palette.main}
+  //       s={s}
+  //       onPress={() => handleStagePress(node.stageNumber)}
+  //       clearedStars={clearedStars}
+  //     />
+  //   );
+  // };
+
+  const renderStage = (node: StageNodeItem, sectionWidth: number) => {
+    // 1~5번은 기존 좌표 그대로
+    // 6~25번은 새로운 연속형 좌표 사용
+    const position =
+      node.stageNumber <= 6
+        ? BACKGROUND_NODE_POS[node.positionIndex]
+        : CONTINUOUS_NODE_POS[node.positionIndex];
+
+    const isUnlocked = node.stageNumber <= unlockedLevel;
+
+    const clearedStars = progress?.clearedLevels[String(node.stageNumber)] ?? 0;
+
+    const isCurrent = node.stageNumber === unlockedLevel && clearedStars === 0;
 
     return (
-      <View
-        style={{
-          width: segmentW,
-          height: H,
-          overflow: "hidden",
-        }}
-      >
-        {/* 배경이 화면보다 좁을 때 양옆을 흐릿하게 채우기 */}
-        {segmentW > segBgW + 1 && (
-          <Image
-            source={stageMapBg}
-            style={StyleSheet.absoluteFill}
-            resizeMode="stretch"
-            blurRadius={8}
-          />
-        )}
-
-        {/* 챕터별 실제 배경 */}
-        <Image
-          source={stageMapBg}
-          style={{
-            position: "absolute",
-            left: bgLeft,
-            top: 0,
-            width: segBgW,
-            height: H,
-          }}
-          resizeMode="stretch"
-        />
-
-        {/* 스테이지 발판 */}
-        {item.nodes.map((node) => {
-          const isUnlocked = node.stageNumber <= unlockedLevel;
-          const clearedStars =
-            progress?.clearedLevels[String(node.stageNumber)] ?? 0;
-
-          const isCurrent =
-            node.stageNumber === unlockedLevel && clearedStars === 0;
-
-          return (
-            <StageNode
-              key={node.stageNumber}
-              label={node.label}
-              cx={node.rx * segmentW}
-              cy={node.ry * H}
-              isUnlocked={isUnlocked}
-              isCurrent={isCurrent}
-              accentColor={palette.main}
-              s={s}
-              onPress={() => handleStagePress(node.stageNumber)}
-              clearedStars={clearedStars}
-            />
-          );
-        })}
-
-        {/* 좌표 확인용 격자 */}
-        {SHOW_GUIDES && <Guides segmentW={segmentW} H={H} />}
-      </View>
+      <StageNode
+        key={node.stageNumber}
+        label={node.label}
+        cx={position.x * sectionWidth}
+        cy={position.y * H}
+        isUnlocked={isUnlocked}
+        isCurrent={isCurrent}
+        accentColor={palette.main}
+        s={s}
+        onPress={() => handleStagePress(node.stageNumber)}
+        clearedStars={clearedStars}
+      />
     );
   };
+  // 게임 아이콘 위치
   const iconOffset = GAME_ICON_OFFSET[gameId];
+
   const iconLeft = (-4 + (iconOffset?.dx ?? 0)) * s;
   const iconTop = (-5 + (iconOffset?.dy ?? 0)) * s;
+
+  // ─────────────────────────────────────
+  // 화면
+  // ─────────────────────────────────────
+
   return (
     <View style={styles.root}>
-      {/* 1. 가로 가상화 스크롤 맵 */}
+      {/* =================================
+          1. 연속형 월드맵
+          ================================= */}
+
       <FlatList
-        data={chapters}
-        keyExtractor={(item) => `chapter-${item.chapterIndex}`}
-        renderItem={renderChapterPage}
+        ref={listRef}
+        data={worldSections}
         horizontal
+        keyExtractor={(item) => item.id}
         bounces={false}
         showsHorizontalScrollIndicator={false}
-        initialScrollIndex={initialChapterIndex}
+        initialNumToRender={2}
+        windowSize={3}
         getItemLayout={(_, index) => ({
-          length: segmentW,
-          offset: segmentW * index,
+          length: W,
+          offset: W * index,
           index,
         })}
+        renderItem={({ item }) => (
+          <View
+            style={{
+              width: W,
+              height: H,
+              overflow: "hidden",
+            }}
+          >
+            {/* 배경 이미지 */}
+            <Image
+              source={item.background}
+              style={{
+                position: "absolute",
+                width: W,
+                height: H,
+                left: 0,
+                top: 0,
+              }}
+              resizeMode="cover"
+              pointerEvents="none"
+            />
+            {/* 해당 배경에 속한 레벨 5개 */}
+            {item.stages.map((node) => renderStage(node, W))}
+
+            {/* 좌표 확인용 격자 */}
+            {SHOW_GUIDES && <Guides segmentW={W} H={H} />}
+          </View>
+        )}
       />
 
-      <View style={[styles.topLeft, { top: padT, left: padL, gap: 10 * s }]}>
+      {/* =================================
+          2. 고정 상단 좌측
+          ================================= */}
+
+      <View
+        style={[
+          styles.topLeft,
+          {
+            top: padT,
+            left: padL,
+            gap: 10 * s,
+          },
+        ]}
+      >
         <IconButton
-          icon="arrow-back" // 또는 "arrow-back"
+          icon="arrow-back"
           label="뒤로 가기"
           variant="cream"
           size={44 * s}
           onPress={() => navigation.goBack()}
         />
+
         <View
           style={[
             styles.titlePill,
@@ -970,21 +1227,20 @@ export function StageMapScreen({ navigation, route }: Props) {
             },
           ]}
         >
-          {/* <View style={{ position: "absolute", left: -4 * s, top: -5 * s }}>
-            <FittedGameIcon
-              source={A.landmarks[gameId]}
-              boxSize={50 * s}
-              scale={GAME_ICON_SCALE[gameId] ?? 1}
-            />
-          </View> */}
-
-          <View style={{ position: "absolute", left: iconLeft, top: iconTop }}>
+          <View
+            style={{
+              position: "absolute",
+              left: iconLeft,
+              top: iconTop,
+            }}
+          >
             <FittedGameIcon
               source={A.landmarks[gameId]}
               boxSize={50 * s}
               scale={GAME_ICON_SCALE[gameId] ?? 1}
             />
           </View>
+
           <Text
             style={[styles.gameTitle, { fontSize: 18 * s }]}
             numberOfLines={1}
@@ -994,7 +1250,10 @@ export function StageMapScreen({ navigation, route }: Props) {
         </View>
       </View>
 
-      {/* 3. 고정 상단 우측: 별 진행도 뱃지 (★ 3 / 25) */}
+      {/* =================================
+          3. 고정 상단 우측 별 진행도
+          ================================= */}
+
       <View
         style={[
           styles.starPill,
@@ -1009,12 +1268,16 @@ export function StageMapScreen({ navigation, route }: Props) {
         ]}
       >
         <AssetImage source={A.icons.star} height={22 * s} />
+
         <Text style={[styles.starCount, { fontSize: 16 * s }]}>
           {totalStars}
         </Text>
       </View>
 
-      {/* 4. 고정 하단 우측: 나무 받침대 + 선물 상자 */}
+      {/* =================================
+          4. 고정 하단 우측 선물 상자
+          ================================= */}
+
       <Pressable
         onPress={() => console.log("stage reward gift")}
         accessibilityRole="button"
@@ -1042,7 +1305,10 @@ export function StageMapScreen({ navigation, route }: Props) {
   );
 }
 
-/* ───────── 스테이지 원통형 발판 노드 ───────── */
+// ─────────────────────────────────────
+// 5. 스테이지 노드
+// 기존 디자인 유지
+// ─────────────────────────────────────
 
 function StageNode({
   label,
@@ -1067,16 +1333,16 @@ function StageNode({
 }) {
   const discW = (isCurrent ? 74 : 64) * s;
   const discH = (isCurrent ? 44 : 38) * s;
-  const badgeW = 54 * s;
-  const badgeH = 22 * s;
   const avatarSize = 54 * s;
 
   const discBg = isCurrent ? "#FFD54F" : isUnlocked ? "#FFF3D6" : "#EFE8DC";
+
   const discBorder = isCurrent
     ? "#F59E0B"
     : isUnlocked
       ? accentColor
       : "#C7BBA8";
+
   const discDepth = isCurrent ? "#D97706" : isUnlocked ? "#C7B59B" : "#A89C8A";
 
   return (
@@ -1091,10 +1357,15 @@ function StageNode({
           left: cx - discW / 2,
           top: cy - discH / 2,
           width: discW,
-          transform: [{ scale: pressed && isUnlocked ? 0.93 : 1 }],
+          transform: [
+            {
+              scale: pressed && isUnlocked ? 0.93 : 1,
+            },
+          ],
         },
       ]}
     >
+      {/* 현재 진행 중인 레벨 여우 및 반짝임 */}
       {isCurrent && (
         <>
           <Twinkle
@@ -1108,6 +1379,7 @@ function StageNode({
           >
             <AssetImage source={A.deco.sparkle} width={22 * s} />
           </Twinkle>
+
           <Twinkle
             delay={550}
             style={{
@@ -1146,6 +1418,7 @@ function StageNode({
         </>
       )}
 
+      {/* 레벨 발판 */}
       <View
         style={[
           styles.disc,
@@ -1173,7 +1446,8 @@ function StageNode({
           {label}
         </Text>
       </View>
-      {/* 클리어한 스테이지 별점 */}
+
+      {/* 클리어한 레벨 별점 */}
       {clearedStars > 0 && (
         <View
           style={{
@@ -1195,10 +1469,21 @@ function StageNode({
   );
 }
 
+// ─────────────────────────────────────
+// 6. 좌표 확인용 격자
+// ─────────────────────────────────────
+
 function Guides({ segmentW, H }: { segmentW: number; H: number }) {
   const ticks = Array.from({ length: 9 }, (_, i) => (i + 1) / 10);
+
   return (
-    <View style={{ width: segmentW, height: H }} pointerEvents="none">
+    <View
+      style={{
+        width: segmentW,
+        height: H,
+      }}
+      pointerEvents="none"
+    >
       {ticks.map((t) => (
         <React.Fragment key={t}>
           <View
@@ -1211,6 +1496,7 @@ function Guides({ segmentW, H }: { segmentW: number; H: number }) {
               backgroundColor: "rgba(255,0,0,0.35)",
             }}
           />
+
           <View
             style={{
               position: "absolute",
@@ -1227,51 +1513,52 @@ function Guides({ segmentW, H }: { segmentW: number; H: number }) {
   );
 }
 
+// ─────────────────────────────────────
+// 7. 스타일
+// ─────────────────────────────────────
+
 const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: colors.skyLight,
     overflow: "hidden",
   },
+
   center: {
     alignItems: "center",
     justifyContent: "center",
   },
+
   errorText: {
     color: colors.textPrimary,
     fontSize: 16,
     fontWeight: "700",
   },
+
   topLeft: {
     position: "absolute",
     flexDirection: "row",
     alignItems: "center",
   },
-  backCircle: {
-    backgroundColor: "#FFF3D6",
-    borderWidth: 2,
-    borderColor: "#E5C687",
-    borderBottomColor: "#C59B56",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  backArrow: {
-    color: colors.woodDeep,
-    fontWeight: "900",
-  },
+
   titlePill: {
     backgroundColor: "rgba(44, 62, 76, 0.86)",
     borderWidth: 2,
     borderColor: "rgba(255,255,255,0.45)",
     justifyContent: "center",
   },
+
   gameTitle: {
     color: "#FFFFFF",
     fontWeight: "900",
     textShadowColor: "rgba(0,0,0,0.35)",
-    textShadowOffset: { width: 0, height: 1 },
+    textShadowOffset: {
+      width: 0,
+      height: 1,
+    },
     textShadowRadius: 2,
   },
+
   starPill: {
     position: "absolute",
     flexDirection: "row",
@@ -1280,14 +1567,17 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: "rgba(255,255,255,0.45)",
   },
+
   starCount: {
     color: "#FFFFFF",
     fontWeight: "900",
   },
+
   nodeWrap: {
     position: "absolute",
     alignItems: "center",
   },
+
   avatarRing: {
     backgroundColor: "#FFF8E7",
     borderColor: "#F59E0B",
@@ -1295,21 +1585,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     overflow: "hidden",
   },
+
   disc: {
     alignItems: "center",
     justifyContent: "center",
   },
+
   discText: {
     fontWeight: "900",
   },
-  subPill: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  subPillText: {
-    color: "#FFFFFF",
-    fontWeight: "900",
-  },
+
   giftTray: {
     position: "absolute",
     backgroundColor: "#B7793E",

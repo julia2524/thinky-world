@@ -15,8 +15,8 @@ export const A = {
   },
 
   stagemap: {
-    stagemap1: require("../../assets/stagemap/stage-bg1.jpg"),
-    stagemap2: require("../../assets/stagemap/stage-bg2.jpg"),
+    stagemap1: require("../../assets/stagemap/stage-1.png"),
+    stagemap2: require("../../assets/stagemap/stage-bg2.png"),
     stagemap3: require("../../assets/stagemap/stage-bg3.jpg"),
     stagemap4: require("../../assets/stagemap/stage-bg4.jpg"),
     stagemap5: require("../../assets/stagemap/stage-bg5.jpg"),
