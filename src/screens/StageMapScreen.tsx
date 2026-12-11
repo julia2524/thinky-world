@@ -232,30 +232,6 @@ export function StageMapScreen({ navigation, route }: Props) {
   // 배경 이미지별 레벨 데이터 생성
   // ─────────────────────────────────────
 
-  // const worldSections = useMemo<WorldSection[]>(() => {
-  //   let nextStageNumber = 1;
-
-  //   return STAGE_MAP_BACKGROUNDS.map((background, backgroundIndex) => {
-  //     const stageCount = LEVELS_PER_BACKGROUND[backgroundIndex];
-
-  //     const stages = Array.from({ length: stageCount }, (_, positionIndex) => {
-  //       const stageNumber = nextStageNumber++;
-
-  //       return {
-  //         stageNumber,
-  //         label: String(stageNumber),
-  //         positionIndex,
-  //       };
-  //     });
-
-  //     return {
-  //       id: `world-${backgroundIndex + 1}`,
-  //       background,
-  //       stages,
-  //     };
-  //   });
-  // }, []);
-
   const worldSections = useMemo<WorldSection[]>(() => {
     let nextStageNumber = 1;
 
@@ -279,29 +255,6 @@ export function StageMapScreen({ navigation, route }: Props) {
       };
     });
   }, []);
-  // 진행 중인 레벨이 포함된 배경으로 이동
-  // useEffect(() => {
-  //   if (!progress || worldSections.length === 0) return;
-
-  //   const currentLevel = clamp(unlockedLevel, 1, TOTAL_STAGES);
-
-  //   let targetSectionIndex = 0;
-  //   let accumulatedStages = 0;
-
-  //   for (let i = 0; i < LEVELS_PER_BACKGROUND.length; i++) {
-  //     accumulatedStages += LEVELS_PER_BACKGROUND[i];
-
-  //     if (currentLevel <= accumulatedStages) {
-  //       targetSectionIndex = i;
-  //       break;
-  //     }
-  //   }
-
-  //   listRef.current?.scrollToOffset({
-  //     offset: targetSectionIndex * W,
-  //     animated: false,
-  //   });
-  // }, [progress, unlockedLevel, W, worldSections.length]);
 
   useEffect(() => {
     if (!progress || worldSections.length === 0) return;
@@ -372,7 +325,7 @@ export function StageMapScreen({ navigation, route }: Props) {
         cy={position.y * H}
         isUnlocked={isUnlocked}
         isCurrent={isCurrent}
-        accentColor={palette.main}
+        // accentColor={palette.main}
         s={s}
         onPress={() => handleStagePress(node.stageNumber)}
         clearedStars={clearedStars}
@@ -531,23 +484,21 @@ export function StageMapScreen({ navigation, route }: Props) {
         accessibilityRole="button"
         accessibilityLabel="스테이지 선물"
         style={({ pressed }) => [
-          styles.giftTray,
           {
-            right: padR,
-            bottom: padB,
-            width: 84 * s,
-            height: 46 * s,
-            borderRadius: 20 * s,
-            borderBottomWidth: 5 * s,
+            position: "absolute",
+            right: padR - 30,
+            bottom: padB - 20,
+            width: 150 * s,
+            height: 100 * s,
             transform: [{ scale: pressed ? 0.94 : 1 }],
           },
         ]}
       >
-        <Float amplitude={2.5 * s} duration={2200}>
-          <View style={{ marginTop: -24 * s }}>
-            <AssetImage source={A.icons.gift} height={58 * s} />
-          </View>
-        </Float>
+        <AssetImage
+          source={A.icons.giftTray}
+          width={150 * s}
+          height={100 * s}
+        />
       </Pressable>
     </View>
   );
@@ -579,26 +530,28 @@ export function StageMapScreen({ navigation, route }: Props) {
 //   onPress: () => void;
 //   clearedStars: number;
 // }) {
+//   const isCleared = clearedStars > 0;
+
 //   const discW = (isCurrent ? 74 : 64) * s;
 //   const discH = (isCurrent ? 44 : 38) * s;
 //   const avatarSize = 54 * s;
 
-//   const discBg = isCurrent ? "#FFD54F" : isUnlocked ? "#FFF3D6" : "#EFE8DC";
+//   const discBg = isCurrent ? "#FFD54F" : isCleared ? "#FFF3D6" : "#D8D1C5";
 
 //   const discBorder = isCurrent
 //     ? "#F59E0B"
-//     : isUnlocked
+//     : isCleared
 //       ? accentColor
-//       : "#C7BBA8";
+//       : "#A89C8A";
 
-//   const discDepth = isCurrent ? "#D97706" : isUnlocked ? "#C7B59B" : "#A89C8A";
+//   const discDepth = isCurrent ? "#D97706" : isCleared ? "#C7B59B" : "#918575";
 
 //   return (
 //     <Pressable
 //       onPress={onPress}
 //       disabled={!isUnlocked}
 //       accessibilityRole="button"
-//       accessibilityLabel={`스테이지 ${label}${isUnlocked ? "" : ", 잠김"}`}
+//       accessibilityLabel={`스테이지 ${label}${!isUnlocked ? ", 잠김" : isCleared ? ", 클리어" : ", 도전 가능"}`}
 //       style={({ pressed }) => [
 //         styles.nodeWrap,
 //         {
@@ -682,21 +635,33 @@ export function StageMapScreen({ navigation, route }: Props) {
 //           },
 //         ]}
 //       >
-//         <Text
-//           style={[
-//             styles.discText,
-//             {
-//               fontSize: (isCurrent ? 16 : 15) * s,
-//               color: isUnlocked ? colors.woodDeep : "#6E6559",
-//             },
-//           ]}
-//         >
-//           {label}
-//         </Text>
+//         {isUnlocked ? (
+//           <Text
+//             style={[
+//               styles.discText,
+//               {
+//                 fontSize: (isCurrent ? 16 : 15) * s,
+//                 color: colors.woodDeep,
+//               },
+//             ]}
+//           >
+//             {label}
+//           </Text>
+//         ) : (
+//           <Text
+//             style={{
+//               fontSize: 19 * s,
+//               color: "#776B5B",
+//               fontWeight: "900",
+//             }}
+//           >
+//             🔒
+//           </Text>
+//         )}
 //       </View>
 
 //       {/* 클리어한 레벨 별점 */}
-//       {clearedStars > 0 && (
+//       {isCleared && (
 //         <View
 //           style={{
 //             flexDirection: "row",
@@ -723,7 +688,6 @@ function StageNode({
   cy,
   isUnlocked,
   isCurrent,
-  accentColor,
   s,
   onPress,
   clearedStars,
@@ -733,39 +697,38 @@ function StageNode({
   cy: number;
   isUnlocked: boolean;
   isCurrent: boolean;
-  accentColor: string;
   s: number;
   onPress: () => void;
   clearedStars: number;
 }) {
   const isCleared = clearedStars > 0;
 
-  const discW = (isCurrent ? 74 : 64) * s;
-  const discH = (isCurrent ? 44 : 38) * s;
-  const avatarSize = 54 * s;
-
-  const discBg = isCurrent ? "#FFD54F" : isCleared ? "#FFF3D6" : "#D8D1C5";
-
-  const discBorder = isCurrent
-    ? "#F59E0B"
+  // 현재 진행 중 > 클리어 완료 > 잠김 순서
+  const nodeSource = isCurrent
+    ? A.icons.unlockNode
     : isCleared
-      ? accentColor
-      : "#A89C8A";
+      ? A.icons.unlockNode
+      : A.icons.lockNode;
 
-  const discDepth = isCurrent ? "#D97706" : isCleared ? "#C7B59B" : "#918575";
+  const nodeW = 70 * s;
+  const nodeH = 50 * s;
+
+  const avatarSize = 54 * s;
 
   return (
     <Pressable
       onPress={onPress}
       disabled={!isUnlocked}
       accessibilityRole="button"
-      accessibilityLabel={`스테이지 ${label}${!isUnlocked ? ", 잠김" : isCleared ? ", 클리어" : ", 도전 가능"}`}
+      accessibilityLabel={`스테이지 ${label}${
+        !isUnlocked ? ", 잠김" : isCleared ? ", 클리어" : ", 도전 가능"
+      }`}
       style={({ pressed }) => [
         styles.nodeWrap,
         {
-          left: cx - discW / 2,
-          top: cy - discH / 2,
-          width: discW,
+          left: cx - nodeW / 2,
+          top: cy - nodeH / 2,
+          width: nodeW,
           transform: [
             {
               scale: pressed && isUnlocked ? 0.93 : 1,
@@ -806,7 +769,7 @@ function StageNode({
             duration={1800}
             style={{
               position: "absolute",
-              top: -avatarSize * 0.88,
+              top: -avatarSize * 0.75,
               zIndex: 4,
             }}
           >
@@ -827,43 +790,28 @@ function StageNode({
         </>
       )}
 
-      {/* 레벨 발판 */}
+      {/* 에셋 발판 */}
       <View
-        style={[
-          styles.disc,
-          {
-            width: discW,
-            height: discH,
-            borderRadius: discW / 2,
-            backgroundColor: discBg,
-            borderColor: discBorder,
-            borderWidth: 2.5 * s,
-            borderBottomWidth: 7 * s,
-            borderBottomColor: discDepth,
-          },
-        ]}
+        style={{
+          width: nodeW,
+          height: nodeH,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
       >
-        {isUnlocked ? (
-          <Text
-            style={[
-              styles.discText,
-              {
-                fontSize: (isCurrent ? 16 : 15) * s,
-                color: colors.woodDeep,
-              },
-            ]}
-          >
-            {label}
-          </Text>
-        ) : (
+        <AssetImage source={nodeSource} width={nodeW} height={nodeH} />
+
+        {/* 클리어한 스테이지 번호 */}
+        {(isCleared || isCurrent) && (
           <Text
             style={{
-              fontSize: 19 * s,
-              color: "#776B5B",
+              position: "absolute",
+              fontSize: 16 * s,
               fontWeight: "900",
+              color: colors.woodDeep,
             }}
           >
-            🔒
+            {label}
           </Text>
         )}
       </View>
@@ -877,7 +825,7 @@ function StageNode({
             justifyContent: "center",
             gap: 3 * s,
             marginTop: 2 * s,
-            top: discH * 0.6,
+            top: nodeH * 0.6,
             zIndex: 3,
           }}
         >

@@ -38,6 +38,10 @@ export const A = {
     settings: require("../../assets/icons/icon-settings.png"),
     gift: require("../../assets/icons/icon-gift.png"),
     album: require("../../assets/icons/icon-album.png"),
+    giftTray: require("../../assets/icons/icon-giftTray.png"),
+    unlockNode: require("../../assets/icons/icon-unlock-node.png"),
+    lockNode: require("../../assets/icons/icon-lock-node.png"),
+    currnetNode: require("../../assets/icons/icon-current-node.png"),
   },
   deco: {
     cloud1: require("../../assets/decorations/decoration-cloud-01.png"),
