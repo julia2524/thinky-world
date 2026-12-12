@@ -50,6 +50,7 @@ export const A = {
     currnetNode: require("../../assets/icons/icon-current-node.png"),
     arrowBack: require("../../assets/icons/icon-arrow-back.png"),
     questionMark: require("../../assets/icons/icon-quesion-mark.png"),
+    reload: require("../../assets/icons/icon-reload.png"),
   },
   deco: {
     cloud1: require("../../assets/decorations/decoration-cloud-01.png"),

@@ -7,7 +7,15 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Animated,
+  Easing,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import { colors, radius, typography } from "../../../design-system";
@@ -21,7 +29,11 @@ import {
   computeLayout,
   trayPieceTopLeft,
 } from "../logic/layout";
-import { hintOrientationCells, pickHintTarget, type HintTarget } from "../logic/hint";
+import {
+  hintOrientationCells,
+  pickHintTarget,
+  type HintTarget,
+} from "../logic/hint";
 import { useBlockBuilderGame } from "../hooks/useBlockBuilderGame";
 import { useBlockBuilderGestures } from "../hooks/useBlockBuilderGestures";
 import { BlockBuilderBoardPlate } from "../components/BlockBuilderBoardPlate";
@@ -33,6 +45,7 @@ import {
   PIECE_COLOR_ORDER,
   type PieceColorKey,
 } from "../theme/blockBuilderTheme";
+import { A } from "../../../constants/assets";
 
 /** 회전 보조 버튼 (설계서 §3.3 / §13). 두 손가락 회전이 어려운 아이를 위한 보조 수단 */
 const SHOW_ROTATE_ASSIST_BUTTON = true;
@@ -62,7 +75,16 @@ type HintState = { level: number; target: HintTarget; key: number };
  */
 export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
   function BlockBuilderRound(
-    { puzzle, round, totalRounds, width, height, onRoundCleared, onUndoAvailableChange, onInteractionStart },
+    {
+      puzzle,
+      round,
+      totalRounds,
+      width,
+      height,
+      onRoundCleared,
+      onUndoAvailableChange,
+      onInteractionStart,
+    },
     ref,
   ) {
     const s = useGameScale();
@@ -134,8 +156,18 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
       pulse.setValue(0);
       const loop = Animated.loop(
         Animated.sequence([
-          Animated.timing(pulse, { toValue: 1, duration: 520, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
-          Animated.timing(pulse, { toValue: 0, duration: 520, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
+          Animated.timing(pulse, {
+            toValue: 1,
+            duration: 520,
+            easing: Easing.inOut(Easing.quad),
+            useNativeDriver: false,
+          }),
+          Animated.timing(pulse, {
+            toValue: 0,
+            duration: 520,
+            easing: Easing.inOut(Easing.quad),
+            useNativeDriver: false,
+          }),
         ]),
       );
       loop.start();
@@ -157,10 +189,23 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
       clearHint();
       Animated.parallel([
         Animated.sequence([
-          Animated.timing(glow, { toValue: 1, duration: 260, useNativeDriver: false }),
-          Animated.timing(glow, { toValue: 0.35, duration: 500, useNativeDriver: false }),
+          Animated.timing(glow, {
+            toValue: 1,
+            duration: 260,
+            useNativeDriver: false,
+          }),
+          Animated.timing(glow, {
+            toValue: 0.35,
+            duration: 500,
+            useNativeDriver: false,
+          }),
         ]),
-        Animated.spring(banner, { toValue: 1, useNativeDriver: false, friction: 6, tension: 120 }),
+        Animated.spring(banner, {
+          toValue: 1,
+          useNativeDriver: false,
+          friction: 6,
+          tension: 120,
+        }),
       ]).start();
       const t = setTimeout(onRoundCleared, isLastRound ? 750 : 1250);
       return () => clearTimeout(t);
@@ -174,10 +219,17 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
     const panelRadius = radius.xl;
     const liftPx = layout.cellSize * DRAG_LIFT_CELLS;
     const liftY = useMemo(
-      () => anim.lift.interpolate({ inputRange: [0, 1], outputRange: [0, -liftPx] }),
+      () =>
+        anim.lift.interpolate({
+          inputRange: [0, 1],
+          outputRange: [0, -liftPx],
+        }),
       [anim.lift, liftPx],
     );
-    const pulseOpacity = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.25, 0.95] });
+    const pulseOpacity = pulse.interpolate({
+      inputRange: [0, 1],
+      outputRange: [0.25, 0.95],
+    });
 
     const selectedSlot = game.selectedId
       ? game.pieces.findIndex((p) => p.id === game.selectedId)
@@ -194,11 +246,22 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
 
     return (
       <View style={{ width, height }}>
-        <BlockBuilderBoardPlate layout={layout} targetCells={puzzle.targetCells} radius={panelRadius} />
-        <BlockBuilderTray layout={layout} radius={panelRadius} selectedSlot={selectedSlot >= 0 ? selectedSlot : null} />
+        <BlockBuilderBoardPlate
+          layout={layout}
+          targetCells={puzzle.targetCells}
+          radius={panelRadius}
+        />
+        <BlockBuilderTray
+          layout={layout}
+          radius={panelRadius}
+          selectedSlot={selectedSlot >= 0 ? selectedSlot : null}
+        />
 
         {/* 라운드 표시 (● ○ ○) */}
-        <View pointerEvents="none" style={[styles.dots, { left: 14 * s, top: 10 * s, gap: 5 * s }]}>
+        <View
+          pointerEvents="none"
+          style={[styles.dots, { left: 14 * s, top: 10 * s, gap: 5 * s }]}
+        >
           {Array.from({ length: totalRounds }, (_, i) => (
             <View
               key={i}
@@ -208,7 +271,12 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
                   width: 10 * s,
                   height: 10 * s,
                   borderRadius: 5 * s,
-                  backgroundColor: i < round - 1 || (i === round - 1 && game.solved) ? colors.gold : i === round - 1 ? colors.woodLight : "transparent",
+                  backgroundColor:
+                    i < round - 1 || (i === round - 1 && game.solved)
+                      ? colors.gold
+                      : i === round - 1
+                        ? colors.woodLight
+                        : "transparent",
                   borderColor: i === round - 1 ? colors.woodDeep : colors.wood,
                 },
               ]}
@@ -218,11 +286,22 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
 
         {/* 힌트 2단계: 이 조각이 들어갈 칸 깜빡임 */}
         {hint && hint.level >= 2 && (
-          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: pulseOpacity }]}>
+          <Animated.View
+            pointerEvents="none"
+            style={[StyleSheet.absoluteFill, { opacity: pulseOpacity }]}
+          >
             {hint.target.cells.map((c) => (
               <View
                 key={`h${c.x},${c.y}`}
-                style={[cellStyle(c), { backgroundColor: boardTheme.hintGlow, borderRadius: layout.cellSize * 0.12, borderWidth: 2, borderColor: boardTheme.hintEdge }]}
+                style={[
+                  cellStyle(c),
+                  {
+                    backgroundColor: boardTheme.hintGlow,
+                    borderRadius: layout.cellSize * 0.12,
+                    borderWidth: 2,
+                    borderColor: boardTheme.hintEdge,
+                  },
+                ]}
               />
             ))}
           </Animated.View>
@@ -239,19 +318,39 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
             if (dragging) return null;
             const tl = boardPieceTopLeft(layout, p.placement.x, p.placement.y);
             return (
-              <View key={p.id} pointerEvents="none" style={{ position: "absolute", left: tl.x, top: tl.y }}>
-                <BlockBuilderPiece cells={cells} cellSize={layout.cellSize} colorKey={color} selected={game.selectedId === p.id} />
+              <View
+                key={p.id}
+                pointerEvents="none"
+                style={{ position: "absolute", left: tl.x, top: tl.y }}
+              >
+                <BlockBuilderPiece
+                  cells={cells}
+                  cellSize={layout.cellSize}
+                  colorKey={color}
+                  selected={game.selectedId === p.id}
+                />
               </View>
             );
           }
           const tl = trayPieceTopLeft(layout, i, b);
           return (
-            <View key={p.id} pointerEvents="none" style={{ position: "absolute", left: tl.x, top: tl.y }}>
+            <View
+              key={p.id}
+              pointerEvents="none"
+              style={{ position: "absolute", left: tl.x, top: tl.y }}
+            >
               <BlockBuilderPiece
                 cells={cells}
                 cellSize={layout.trayCell}
                 colorKey={color}
-                silhouette={dragging ? { fill: boardTheme.traySlotEmpty, border: boardTheme.traySlotEmpty } : undefined}
+                silhouette={
+                  dragging
+                    ? {
+                        fill: boardTheme.traySlotEmpty,
+                        border: boardTheme.traySlotEmpty,
+                      }
+                    : undefined
+                }
               />
             </View>
           );
@@ -259,7 +358,10 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
 
         {/* 힌트: 트레이 슬롯 강조(1단계~) + 정답 방향 외곽선(3단계~) */}
         {hint && (
-          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: pulseOpacity }]}>
+          <Animated.View
+            pointerEvents="none"
+            style={[StyleSheet.absoluteFill, { opacity: pulseOpacity }]}
+          >
             {(() => {
               const r = layout.slots[hint.target.slotIndex];
               return (
@@ -282,15 +384,26 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
               <View
                 style={{
                   position: "absolute",
-                  left: boardPieceTopLeft(layout, hint.target.placement.x, hint.target.placement.y).x,
-                  top: boardPieceTopLeft(layout, hint.target.placement.x, hint.target.placement.y).y,
+                  left: boardPieceTopLeft(
+                    layout,
+                    hint.target.placement.x,
+                    hint.target.placement.y,
+                  ).x,
+                  top: boardPieceTopLeft(
+                    layout,
+                    hint.target.placement.x,
+                    hint.target.placement.y,
+                  ).y,
                 }}
               >
                 <BlockBuilderPiece
                   cells={hintOrientationCells(hint.target)}
                   cellSize={layout.cellSize}
                   colorKey="yellow"
-                  silhouette={{ fill: "rgba(255, 224, 102, 0.5)", border: boardTheme.hintEdge }}
+                  silhouette={{
+                    fill: "rgba(255, 224, 102, 0.5)",
+                    border: boardTheme.hintEdge,
+                  }}
                 />
               </View>
             )}
@@ -303,7 +416,15 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
             <View
               key={`g${c.x},${c.y}`}
               pointerEvents="none"
-              style={[cellStyle(c), { backgroundColor: boardTheme.ghostFill, borderRadius: layout.cellSize * 0.12, borderWidth: 2, borderColor: boardTheme.ghostEdge }]}
+              style={[
+                cellStyle(c),
+                {
+                  backgroundColor: boardTheme.ghostFill,
+                  borderRadius: layout.cellSize * 0.12,
+                  borderWidth: 2,
+                  borderColor: boardTheme.ghostEdge,
+                },
+              ]}
             />
           ))}
 
@@ -322,7 +443,12 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
               },
             ]}
           >
-            <BlockBuilderPiece cells={dragView.cells} cellSize={layout.cellSize} colorKey={colorOf(dragView.slotIndex)} selected />
+            <BlockBuilderPiece
+              cells={dragView.cells}
+              cellSize={layout.cellSize}
+              colorKey={colorOf(dragView.slotIndex)}
+              selected
+            />
           </Animated.View>
         )}
 
@@ -339,7 +465,10 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
                 height: layout.boardPanel.h,
                 borderRadius: panelRadius,
                 backgroundColor: "#FFF6B8",
-                opacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0, 0.55] }),
+                opacity: glow.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [0, 0.55],
+                }),
               }}
             />
             <Animated.View
@@ -353,12 +482,21 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
                   height: 56 * s,
                   borderRadius: radius.xl,
                   opacity: banner,
-                  transform: [{ scale: banner.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }],
+                  transform: [
+                    {
+                      scale: banner.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [0.6, 1],
+                      }),
+                    },
+                  ],
                 },
               ]}
             >
               <Text style={[typography.subtitle, styles.bannerText]}>
-                {isLastRound ? "딱 맞았어요!" : `딱 맞았어요! (${round}/${totalRounds})`}
+                {isLastRound
+                  ? "딱 맞았어요!"
+                  : `딱 맞았어요! (${round}/${totalRounds})`}
               </Text>
             </Animated.View>
           </>
@@ -389,7 +527,11 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
               pressed && { transform: [{ translateY: 2 }] },
             ]}
           >
-            <Ionicons name="reload" size={buttonSize * 0.52} color={colors.woodDeep} />
+            <Image
+              source={A.icons.reload}
+              style={{ width: buttonSize * 0.9, height: buttonSize * 0.9 }}
+              resizeMode="contain"
+            />
           </Pressable>
         )}
       </View>
@@ -424,9 +566,9 @@ const styles = StyleSheet.create({
     position: "absolute",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.goldLight,
-    borderWidth: 2,
-    borderBottomWidth: 5,
-    borderColor: colors.goldDeep,
+    // backgroundColor: colors.goldLight,
+    // borderWidth: 2,
+    // borderBottomWidth: 5,
+    // borderColor: colors.goldDeep,
   },
 });
