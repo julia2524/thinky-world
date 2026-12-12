@@ -84,12 +84,17 @@ export type BlockBuilderAssets = {
 
 export const blockBuilderAssets: BlockBuilderAssets = {
   boardPlate: null,
-  targetCell: null,
+  targetCell: require("../../../../assets/pieceCells/wood-block1.png"),
   trayPlate: null,
   pieceCells: {
-    // blue: require("../../../../assets/block-builder/piece-cell-blue.png"),
-    // orange: require("../../../../assets/block-builder/piece-cell-orange.png"),
-    // green: require("../../../../assets/block-builder/piece-cell-green.png"),
+    blue: require("../../../../assets/pieceCells/wood-blue.png"),
+    orange: require("../../../../assets/pieceCells/wood-orange.png"),
+    green: require("../../../../assets/pieceCells/wood-green.png"),
+    purple: require("../../../../assets/pieceCells/wood-purple.png"),
+    pink: require("../../../../assets/pieceCells/wood-pink.png"),
+    teal: require("../../../../assets/pieceCells/wood-teal.png"),
+    yellow: require("../../../../assets/pieceCells/wood-yellow.png"),
+    red: require("../../../../assets/pieceCells/wood-red.png"),
   },
 };
 

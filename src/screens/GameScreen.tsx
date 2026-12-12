@@ -246,11 +246,11 @@ export function GameScreen({ navigation, route }: Props) {
     return () => sub.remove();
   }, []);
 
-  console.log("[LEVEL TEST]", {
-    routeLevelNumber: levelNumber,
-    routeStageNumber: stageNumber,
-    boardLevel: isBlockBuilder ? levelNumber : stageNumber,
-  });
+  // console.log("[LEVEL TEST]", {
+  //   routeLevelNumber: levelNumber,
+  //   routeStageNumber: stageNumber,
+  //   boardLevel: isBlockBuilder ? levelNumber : stageNumber,
+  // });
   /* ───────── 화면 ───────── */
 
   return (

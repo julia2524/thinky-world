@@ -1,8 +1,9 @@
 import React, { memo } from "react";
-import { ImageBackground, StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 
 import type { BoardLayout } from "../logic/layout";
-import { blockBuilderAssets, boardTheme } from "../theme/blockBuilderTheme";
+import { boardTheme } from "../theme/blockBuilderTheme";
+import { A } from "../../../constants/assets";
 
 type Props = {
   layout: BoardLayout;
@@ -18,22 +19,44 @@ export const BlockBuilderTray = memo(function BlockBuilderTray({
   selectedSlot,
 }: Props) {
   const { trayPanel, slots, trayCell } = layout;
-  const asset = blockBuilderAssets.trayPlate;
-  const style = {
-    position: "absolute" as const,
-    left: trayPanel.x,
-    top: trayPanel.y,
-    width: trayPanel.w,
-    height: trayPanel.h,
-  };
+  const asset = A.gameScreen.blockTray; // 실제 A 객체 경로에 맞게 확인해 주세요
 
   return (
     <>
       {asset ? (
-        <ImageBackground source={asset} resizeMode="stretch" style={style} />
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            left: trayPanel.x,
+            top: trayPanel.y,
+            width: trayPanel.w,
+            height: trayPanel.h,
+          }}
+        >
+          <Image
+            source={asset}
+            resizeMode="stretch"
+            style={{ width: "100%", height: "100%" }}
+          />
+        </View>
       ) : (
-        <View style={[style, styles.tray, { borderRadius: radius }]} />
+        <View
+          pointerEvents="none"
+          style={[
+            styles.tray,
+            {
+              position: "absolute",
+              left: trayPanel.x,
+              top: trayPanel.y,
+              width: trayPanel.w,
+              height: trayPanel.h,
+              borderRadius: radius,
+            },
+          ]}
+        />
       )}
+
       {selectedSlot !== null && slots[selectedSlot] && (
         <View
           pointerEvents="none"

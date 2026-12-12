@@ -8,8 +8,11 @@ export const A = {
   gameScreen: {
     titleBanner: require("../../assets/gameScreen/title-banner.png"),
     blockBuilder: require("../../assets/backgrounds/block-builder-bg.png"),
+    blockTray: require("../../assets/gameScreen/block-tray.png"),
   },
-
+  pieceCells: {
+    woodBlock: require("../../assets/pieceCells/wood-block.png"),
+  },
   ui: {
     menuBar: require("../../assets/ui/ui-menu-bar-wood.png"),
     menuButton: require("../../assets/ui/ui-menu-button-wood.png"),
@@ -50,7 +53,10 @@ export const A = {
     currnetNode: require("../../assets/icons/icon-current-node.png"),
     arrowBack: require("../../assets/icons/icon-arrow-back.png"),
     questionMark: require("../../assets/icons/icon-quesion-mark.png"),
-    reload: require("../../assets/icons/icon-reload.png"),
+    rotate: require("../../assets/icons/icon-rotate.png"),
+    undo: require("../../assets/icons/icon-undo.png"),
+    restart: require("../../assets/icons/icon-restart.png"),
+    hint: require("../../assets/icons/icon-hint.png"),
   },
   deco: {
     cloud1: require("../../assets/decorations/decoration-cloud-01.png"),

@@ -528,7 +528,7 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
             ]}
           >
             <Image
-              source={A.icons.reload}
+              source={A.icons.rotate}
               style={{ width: buttonSize * 0.9, height: buttonSize * 0.9 }}
               resizeMode="contain"
             />

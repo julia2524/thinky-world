@@ -34,27 +34,27 @@
 //   const s = useGameScale();
 
 //   return (
-//     <View style={[styles.container, { gap: 10 * s }]}>
+//     <View style={[styles.container, { gap: 8 * s }]}>
 //       <ActionButton
 //         icon="restart"
 //         label="다시 시작"
 //         onPress={onRestart}
 //         disabled={restartDisabled}
-//         size={54 * s}
+//         size={46 * s}
 //       />
 //       <ActionButton
 //         icon="undo-variant"
 //         label="실행 취소"
 //         onPress={onUndo}
 //         disabled={undoDisabled}
-//         size={54 * s}
+//         size={46 * s}
 //       />
 //       <ActionButton
 //         icon="lightbulb-on"
 //         label="힌트"
 //         onPress={onHint}
 //         disabled={hintDisabled}
-//         size={54 * s}
+//         size={46 * s}
 //         accent
 //       />
 //     </View>
@@ -136,14 +136,16 @@
 // });
 
 import React from "react";
-import { Pressable, StyleSheet, View } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import {
+  Image,
+  ImageSourcePropType,
+  Pressable,
+  StyleSheet,
+  View,
+} from "react-native";
 
-import { colors, radius, shadows } from "../../design-system";
 import { useGameScale } from "../../hooks/useGameScale";
-
-type IconName = React.ComponentProps<typeof MaterialCommunityIcons>["name"];
+import { A } from "../../constants/assets";
 
 type Props = {
   onRestart: () => void;
@@ -173,54 +175,45 @@ export function GameActionBar({
   return (
     <View style={[styles.container, { gap: 8 * s }]}>
       <ActionButton
-        icon="restart"
+        source={A.icons.restart}
         label="다시 시작"
         onPress={onRestart}
         disabled={restartDisabled}
         size={46 * s}
       />
       <ActionButton
-        icon="undo-variant"
+        source={A.icons.undo}
         label="실행 취소"
         onPress={onUndo}
         disabled={undoDisabled}
         size={46 * s}
       />
       <ActionButton
-        icon="lightbulb-on"
+        source={A.icons.hint}
         label="힌트"
         onPress={onHint}
         disabled={hintDisabled}
         size={46 * s}
-        accent
       />
     </View>
   );
 }
 
 type ActionButtonProps = {
-  icon: IconName;
+  source: ImageSourcePropType;
   label: string;
   onPress: () => void;
   disabled: boolean;
   size: number;
-  accent?: boolean;
 };
 
 function ActionButton({
-  icon,
+  source,
   label,
   onPress,
   disabled,
   size,
-  accent = false,
 }: ActionButtonProps) {
-  const gradient: [string, string] = accent
-    ? [colors.goldLight, colors.gold]
-    : [colors.creamLight, colors.cream];
-  const borderColor = accent ? colors.goldDeep : colors.creamDeep;
-  const iconColor = accent ? colors.woodDeep : colors.wood;
-
   return (
     <Pressable
       onPress={onPress}
@@ -229,31 +222,21 @@ function ActionButton({
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
       hitSlop={4}
+      style={({ pressed }) => [
+        styles.button,
+        {
+          width: size,
+          height: size,
+          opacity: disabled ? 0.45 : 1,
+          transform: [{ scale: pressed ? 0.93 : 1 }],
+        },
+      ]}
     >
-      {({ pressed }) => (
-        <LinearGradient
-          colors={gradient}
-          style={[
-            styles.button,
-            shadows.soft,
-            {
-              width: size,
-              height: size,
-              borderRadius: radius.lg,
-              borderColor,
-              opacity: disabled ? 0.45 : 1,
-              transform: [{ translateY: pressed ? 3 : 0 }],
-            },
-            pressed && { borderBottomWidth: 2 },
-          ]}
-        >
-          <MaterialCommunityIcons
-            name={icon}
-            size={size * 0.56}
-            color={iconColor}
-          />
-        </LinearGradient>
-      )}
+      <Image
+        source={source}
+        resizeMode="contain"
+        style={{ width: size, height: size }}
+      />
     </Pressable>
   );
 }
@@ -267,7 +250,5 @@ const styles = StyleSheet.create({
   button: {
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 2,
-    borderBottomWidth: 5,
   },
 });

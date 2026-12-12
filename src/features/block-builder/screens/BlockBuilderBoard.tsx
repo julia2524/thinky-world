@@ -42,12 +42,12 @@ export const BlockBuilderBoard = forwardRef<GameBoardHandle, GameBoardProps>(
 
     const puzzle = getPuzzle(stageNumber, round);
 
-    console.log("[PUZZLE TEST]", {
-      receivedLevel: stageNumber,
-      round,
-      puzzleLevel: puzzle.level,
-      puzzleId: puzzle.id,
-    });
+    // console.log("[PUZZLE TEST]", {
+    //   receivedLevel: stageNumber,
+    //   round,
+    //   puzzleLevel: puzzle.level,
+    //   puzzleId: puzzle.id,
+    // });
 
     useImperativeHandle(
       ref,

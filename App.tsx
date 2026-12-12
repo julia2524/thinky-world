@@ -19,15 +19,13 @@ export default function App() {
       A.fox,
       A.foxAvatar,
       A.logo,
-      A.icons.star,
-      A.icons.gift,
+      A.gameScreen.titleBanner,
+      A.gameScreen.blockBuilder,
+      ...Object.values(A.ui),
+      ...Object.values(A.icons),
       ...Object.values(A.landmarks),
       ...Object.values(A.deco),
-      A.stagemap.stagemap1,
-      A.stagemap.stagemap2,
-      A.stagemap.stagemap3,
-      A.stagemap.stagemap4,
-      A.stagemap.stagemap5,
+      ...Object.values(A.stagemap),
     ];
 
     preloadImageAssets(criticalAssets).finally(() => {

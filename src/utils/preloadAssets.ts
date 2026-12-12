@@ -2,7 +2,7 @@ import { Asset } from "expo-asset";
 import type { ImageSourcePropType } from "react-native";
 
 export async function preloadImageAssets(
-  sources: ImageSourcePropType[],
+  sources: readonly ImageSourcePropType[],
 ): Promise<void> {
   const uniqueSources = Array.from(new Set(sources)).filter(
     (src): src is number => typeof src === "number",
