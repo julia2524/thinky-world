@@ -260,7 +260,7 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
         {/* 라운드 표시 (● ○ ○) */}
         <View
           pointerEvents="none"
-          style={[styles.dots, { left: 14 * s, top: 10 * s, gap: 5 * s }]}
+          style={[styles.dots, { left: 28 * s, top: 15 * s, gap: 5 * s }]}
         >
           {Array.from({ length: totalRounds }, (_, i) => (
             <View
@@ -506,7 +506,8 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
                 styles.banner,
                 {
                   left: width / 2 - 120 * s,
-                  top: layout.boardPanel.h / 2 - 36 * s,
+                  // top: layout.boardPanel.h / 2 - 36 * s,
+                  top: -10 * s,
                   width: 240 * s,
                   height: 72 * s,
                   opacity: banner,
@@ -561,8 +562,8 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
                 width: buttonSize,
                 height: buttonSize,
                 borderRadius: buttonSize / 2,
-                right: 12 * s,
-                top: layout.boardPanel.h - buttonSize - 12 * s,
+                right: 20 * s,
+                top: layout.boardPanel.h - buttonSize - 8 * s,
                 opacity: game.selectedId ? 1 : 0.55,
               },
               pressed && { transform: [{ translateY: 2 }] },
