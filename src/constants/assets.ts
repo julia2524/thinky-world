@@ -9,6 +9,7 @@ export const A = {
     titleBanner: require("../../assets/gameScreen/title-banner.png"),
     blockBuilder: require("../../assets/backgrounds/block-builder-bg.png"),
     blockTray: require("../../assets/gameScreen/block-tray.png"),
+    speechBubble: require("../../assets/gameScreen/speech-bubble.png"),
   },
   pieceCells: {
     woodBlock: require("../../assets/pieceCells/wood-block.png"),

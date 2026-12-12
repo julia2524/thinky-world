@@ -120,7 +120,7 @@ export function GameLayout({
               {
                 width: sideWidth,
                 justifyContent: "space-between",
-                paddingTop: 48 * s,
+                paddingTop: 67 * s,
               },
             ]}
           >
