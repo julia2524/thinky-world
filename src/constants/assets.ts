@@ -23,6 +23,14 @@ export const A = {
     profilePill: require("../../assets/ui/ui-profile-pill.png"),
     roundButton: require("../../assets/ui/ui-round-button-wood.png"),
     missionCard: require("../../assets/ui/ui-mission-card.png"),
+
+    modalRibbonFrame: require("../../assets/ui/modal_wood_ribbon_empty.png"),
+    madalWoodFrame: require("../../assets/ui/modal-wood-frame.png"),
+
+    greenButton: require("../../assets/ui/btn_green_empty.png"),
+    amberButton: require("../../assets/ui/btn_amber_empty.png"),
+    brownButton: require("../../assets/ui/btn_brown_empty.png"),
+    blueButton: require("../../assets/ui/btn_blue_empty.png"),
   },
 
   stagemap: {
