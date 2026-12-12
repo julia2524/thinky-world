@@ -48,6 +48,8 @@ export const A = {
     unlockNode: require("../../assets/icons/icon-unlock-node.png"),
     lockNode: require("../../assets/icons/icon-lock-node.png"),
     currnetNode: require("../../assets/icons/icon-current-node.png"),
+    arrowBack: require("../../assets/icons/icon-arrow-back.png"),
+    questionMark: require("../../assets/icons/icon-quesion-mark.png"),
   },
   deco: {
     cloud1: require("../../assets/decorations/decoration-cloud-01.png"),

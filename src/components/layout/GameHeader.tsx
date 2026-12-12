@@ -9,7 +9,7 @@
 // } from "react-native";
 // import { LinearGradient } from "expo-linear-gradient";
 
-// import { colors, GameId, jelly, radius, shadows } from "../../design-system";
+// import { colors, GameId, jelly, shadows } from "../../design-system";
 // import { games } from "../../data/games";
 // import { MAX_STARS } from "../../data/gameGuides";
 // import { starIcon } from "../../constants/gameAssets";
@@ -29,6 +29,9 @@
 //   onHelp: () => void;
 // };
 
+// // 원본 리본 비율: 764 x 156 (~4.9 : 1)
+// const BANNER_ASPECT = 764 / 156;
+
 // export function GameHeader({
 //   gameId,
 //   stageNumber,
@@ -41,7 +44,10 @@
 
 //   const gameIndex = games.findIndex((item) => item.id === gameId);
 //   const gameName = games[gameIndex]?.name ?? gameId;
-//   // const title = gameIndex >= 0 ? `${gameIndex + 1}. ${gameName}` : gameName;
+
+//   // 좌우 버튼(44*s)과 겹치지 않도록 기준 너비 설정 (필요시 145~175 사이로 조절)
+//   const bannerWidth = 156 * s;
+//   const bannerHeight = bannerWidth / BANNER_ASPECT;
 
 //   return (
 //     <View style={[styles.container, { height: 48 * s }]}>
@@ -59,56 +65,50 @@
 
 //       {/* 가운데: 게임 이름 (화면 정중앙 고정) */}
 //       <View style={styles.center} pointerEvents="none">
-//         {/* <LinearGradient
-//           colors={[jelly.purple.light, jelly.purple.main]}
-//           style={[
-//             styles.titleBanner,
-//             shadows.soft,
-//             {
-//               height: 36 * s,
-//               paddingHorizontal: 20 * s,
-//             },
-//           ]}
-//         >
-//           <Text
-//             numberOfLines={1}
-//             style={[styles.titleText, { fontSize: 17 * s, lineHeight: 22 * s }]}
-//           >
-//             {gameName} · LEVEL {levelNumber}
-//           </Text>
-//         </LinearGradient> */}
-//         <View
-//           style={[
-//             styles.titleBanner,
-//             shadows.soft,
-//             {
-//               width: 176 * s,
-//               height: 36 * s,
-//             },
-//           ]}
-//         >
-//           <Image
-//             source={A.gameScreen.titleBanner}
-//             style={StyleSheet.absoluteFill}
-//             resizeMode="stretch"
-//           />
+//         {(() => {
+//           const bannerWidth = 220 * s;
+//           const bannerHeight = bannerWidth / (764 / 156);
 
-//           <Text
-//             numberOfLines={1}
-//             adjustsFontSizeToFit
-//             style={[
-//               styles.titleText,
-//               {
-//                 fontSize: 15 * s,
-//                 lineHeight: 20 * s,
-//               },
-//             ]}
-//           >
-//             {gameName} · LEVEL {levelNumber}
-//           </Text>
-//         </View>
+//           return (
+//             <View
+//               style={[
+//                 styles.titleBanner,
+//                 shadows.soft,
+//                 {
+//                   width: bannerWidth,
+//                   height: bannerHeight,
+//                 },
+//               ]}
+//             >
+//               {/* 1. 리본 이미지가 먼저 깔림 */}
+//               <Image
+//                 source={A.gameScreen.titleBanner}
+//                 style={{ width: bannerWidth, height: bannerHeight }}
+//                 resizeMode="contain"
+//               />
+
+//               {/* 2. 리본 이미지 위로 title 텍스트가 올라감 */}
+//               <Text
+//                 numberOfLines={1}
+//                 adjustsFontSizeToFit
+//                 minimumFontScale={0.7}
+//                 style={[
+//                   styles.titleText,
+//                   {
+//                     position: "absolute",
+//                     fontSize: 16 * s,
+//                     lineHeight: 20 * s,
+//                     paddingHorizontal: 22 * s,
+//                     color: "#4A2E1B",
+//                   },
+//                 ]}
+//               >
+//                 {gameName} · LEVEL {levelNumber}
+//               </Text>
+//             </View>
+//           );
+//         })()}
 //       </View>
-
 //       {/* 오른쪽: 별 + 도움말 */}
 //       <View style={[styles.side, styles.sideRight, { gap: 10 * s }]}>
 //         <View
@@ -217,15 +217,13 @@
 //   titleBanner: {
 //     justifyContent: "center",
 //     alignItems: "center",
-//     borderRadius: radius.round,
-//     borderWidth: 2,
-//     borderBottomWidth: 4,
-//     borderColor: jelly.purple.edge,
 //   },
 
 //   titleText: {
-//     color: colors.textInverse,
+//     position: "absolute",
+//     color: colors.textInverse, // 양피지 위라 짙은 갈색(예: #5C3A21)으로 바꾸면 가독성이 훨씬 좋아요
 //     fontWeight: "800",
+//     textAlign: "center",
 //   },
 
 //   starRow: {
@@ -254,18 +252,17 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { colors, GameId, jelly, shadows } from "../../design-system";
 import { games } from "../../data/games";
 import { MAX_STARS } from "../../data/gameGuides";
 import { starIcon } from "../../constants/gameAssets";
 import { useGameScale } from "../../hooks/useGameScale";
-
-import { IconButton } from "../buttons/IconButton";
-import { GameStageLabel } from "../game/GameStageLabel";
 import { A } from "../../constants/assets";
 
 type Props = {
@@ -278,8 +275,8 @@ type Props = {
   onHelp: () => void;
 };
 
-// 원본 리본 비율: 764 x 156 (~4.9 : 1)
-const BANNER_ASPECT = 764 / 156;
+const clamp = (v: number, lo: number, hi: number) =>
+  Math.max(lo, Math.min(hi, v));
 
 export function GameHeader({
   gameId,
@@ -290,67 +287,53 @@ export function GameHeader({
   onHelp,
 }: Props) {
   const s = useGameScale();
+  const insets = useSafeAreaInsets();
+  const { width: W, height: H } = useWindowDimensions();
+
+  // StageMapScreen과 동일한 기준 스케일 및 목표 스크린 좌표
+  const mapScale = clamp(Math.min(W / 844, H / 390), 0.75, 1.25);
+  const backButtonSize = 44 * mapScale;
+
+  const targetScreenLeft = insets.left + Math.round(14 * mapScale);
+  const targetScreenTop = insets.top + Math.round(10 * mapScale);
+
+  // GameLayout의 styles.safe 패딩을 뺀 헤더 내부 상대 좌표
+  const safeLeft = Math.max(insets.left, insets.right, 0) + 14 * s;
+  const safeTop = Math.max(insets.top, 8 * s);
+
+  const backLeft = targetScreenLeft - safeLeft;
+  const backTop = targetScreenTop - safeTop;
 
   const gameIndex = games.findIndex((item) => item.id === gameId);
   const gameName = games[gameIndex]?.name ?? gameId;
 
-  // 좌우 버튼(44*s)과 겹치지 않도록 기준 너비 설정 (필요시 145~175 사이로 조절)
-  const bannerWidth = 156 * s;
-  const bannerHeight = bannerWidth / BANNER_ASPECT;
-
   return (
-    <View style={[styles.container, { height: 48 * s }]}>
-      {/* 왼쪽: 뒤로가기 + 스테이지 이름 */}
-      <View style={[styles.side, { gap: 8 * s }]}>
-        <IconButton
-          icon="arrow-back"
-          label="뒤로 가기"
-          variant="cream"
-          size={44 * s}
-          onPress={onBack}
+    <View style={[styles.container, { width: "100%", height: 48 * s }]}>
+      {/* 스테이지맵과 동일한 위치에 놓이는 뒤로가기 버튼 */}
+      <Pressable
+        onPress={onBack}
+        accessibilityRole="button"
+        accessibilityLabel="뒤로 가기"
+        hitSlop={6}
+        style={({ pressed }) => ({
+          position: "absolute",
+          left: backLeft,
+          top: backTop,
+          width: backButtonSize,
+          height: backButtonSize,
+          zIndex: 10,
+          alignItems: "center",
+          justifyContent: "center",
+          transform: [{ scale: pressed ? 0.93 : 1 }],
+        })}
+      >
+        <Image
+          source={A.icons.arrowBack}
+          style={{ width: backButtonSize, height: backButtonSize }}
+          resizeMode="contain"
         />
-        {/* <GameStageLabel gameId={gameId} stageNumber={stageNumber} /> */}
-      </View>
+      </Pressable>
 
-      {/* 가운데: 게임 이름 (화면 정중앙 고정) */}
-      {/* <View style={styles.center} pointerEvents="none">
-        <View
-          style={[
-            styles.titleBanner,
-            shadows.soft,
-            {
-              width: bannerWidth,
-              height: Math.max(bannerHeight, 36 * s),
-            },
-          ]}
-        >
-          <Image
-            source={A.gameScreen.titleBanner}
-            style={{
-              width: bannerWidth,
-              height: bannerHeight,
-            }}
-            resizeMode="contain"
-          />
-
-          <Text
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.7}
-            style={[
-              styles.titleText,
-              {
-                fontSize: 13 * s,
-                lineHeight: 17 * s,
-                paddingHorizontal: 22 * s,
-                marginTop: -2 * s, // 리본 중앙 양피지 위치에 맞춰 살짝 조절
-              },
-            ]}
-          >
-            {gameName} · LEVEL {levelNumber}
-          </Text>
-        </View>
-      </View> */}
       {/* 가운데: 게임 이름 (화면 정중앙 고정) */}
       <View style={styles.center} pointerEvents="none">
         {(() => {
@@ -397,8 +380,15 @@ export function GameHeader({
           );
         })()}
       </View>
+
       {/* 오른쪽: 별 + 도움말 */}
-      <View style={[styles.side, styles.sideRight, { gap: 10 * s }]}>
+      <View
+        style={[
+          styles.side,
+          styles.sideRight,
+          { gap: 10 * s, marginLeft: "auto" },
+        ]}
+      >
         <View
           style={[styles.starRow, { gap: 3 * s }]}
           accessible
@@ -414,31 +404,19 @@ export function GameHeader({
           accessibilityRole="button"
           accessibilityLabel="도움말"
           hitSlop={6}
+          style={({ pressed }) => ({
+            width: 44 * s,
+            height: 44 * s,
+            alignItems: "center",
+            justifyContent: "center",
+            transform: [{ scale: pressed ? 0.93 : 1 }],
+          })}
         >
-          {({ pressed }) => (
-            <LinearGradient
-              colors={[jelly.blue.light, jelly.blue.main]}
-              style={[
-                styles.helpButton,
-                shadows.soft,
-                {
-                  width: 44 * s,
-                  height: 44 * s,
-                  borderRadius: 22 * s,
-                  transform: [{ translateY: pressed ? 2 : 0 }],
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.helpText,
-                  { fontSize: 26 * s, lineHeight: 32 * s },
-                ]}
-              >
-                ?
-              </Text>
-            </LinearGradient>
-          )}
+          <Image
+            source={A.icons.questionMark}
+            style={{ width: 44 * s, height: 44 * s }}
+            resizeMode="contain"
+          />
         </Pressable>
       </View>
     </View>
@@ -509,7 +487,7 @@ const styles = StyleSheet.create({
 
   titleText: {
     position: "absolute",
-    color: colors.textInverse, // 양피지 위라 짙은 갈색(예: #5C3A21)으로 바꾸면 가독성이 훨씬 좋아요
+    color: colors.textInverse,
     fontWeight: "800",
     textAlign: "center",
   },
