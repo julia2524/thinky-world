@@ -471,7 +471,7 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
                 }),
               }}
             />
-            <Animated.View
+            {/* <Animated.View
               pointerEvents="none"
               style={[
                 styles.banner,
@@ -493,6 +493,47 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
                 },
               ]}
             >
+              <Text style={[typography.subtitle, styles.bannerText]}>
+                {isLastRound
+                  ? "딱 맞았어요!"
+                  : `딱 맞았어요! (${round}/${totalRounds})`}
+              </Text>
+            </Animated.View> */}
+
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.banner,
+                {
+                  left: width / 2 - 120 * s,
+                  top: layout.boardPanel.h / 2 - 36 * s,
+                  width: 240 * s,
+                  height: 72 * s,
+                  opacity: banner,
+                  transform: [
+                    {
+                      scale: banner.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [0.6, 1],
+                      }),
+                    },
+                  ],
+                },
+              ]}
+            >
+              <Image
+                source={A.gameScreen.speechBubble} // 실제 에셋 키 이름으로 변경
+                resizeMode="stretch"
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: "100%",
+                  height: "100%",
+                }}
+              />
               <Text style={[typography.subtitle, styles.bannerText]}>
                 {isLastRound
                   ? "딱 맞았어요!"
@@ -556,10 +597,10 @@ const styles = StyleSheet.create({
     position: "absolute",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.creamLight,
-    borderWidth: 3,
-    borderBottomWidth: 6,
-    borderColor: colors.gold,
+    // backgroundColor: colors.creamLight,
+    // borderWidth: 3,
+    // borderBottomWidth: 6,
+    // borderColor: colors.gold,
   },
   bannerText: { color: colors.woodDeep, fontWeight: "800" },
   rotateButton: {
