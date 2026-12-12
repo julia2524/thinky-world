@@ -7,12 +7,21 @@ import { AppNavigator } from "./src/navigation/AppNavigator";
 import { A } from "./src/constants/assets";
 import { colors } from "./src/design-system";
 import { preloadImageAssets } from "./src/utils/preloadAssets";
+import { blockBuilderAssets } from "./src/features/block-builder/theme/blockBuilderTheme";
 
 export default function App() {
   const [isAssetsReady, setIsAssetsReady] = useState(false);
 
   useEffect(() => {
     let mounted = true;
+
+    const blockBuilderCellAssets = [
+      blockBuilderAssets.boardPlate,
+      blockBuilderAssets.targetCell,
+      blockBuilderAssets.trayPlate,
+      ...Object.values(blockBuilderAssets.pieceCells),
+      ...Object.values(A.pieceCells),
+    ].filter((src): src is NonNullable<typeof src> => Boolean(src));
 
     const criticalAssets = [
       A.bg,
@@ -26,6 +35,7 @@ export default function App() {
       ...Object.values(A.landmarks),
       ...Object.values(A.deco),
       ...Object.values(A.stagemap),
+      ...blockBuilderCellAssets,
     ];
 
     preloadImageAssets(criticalAssets).finally(() => {
