@@ -28,6 +28,12 @@ export type GameBoardProps = {
    * 여러 번 호출해도 안전합니다.
    */
   onInteractionStart?: () => void;
+
+  /**
+   * 헤더 제목 배너 가운데의 화면 x 좌표 (px). 보드를 제목과 같은 세로선에 맞추고 싶을 때 사용.
+   * 아직 재지 못했으면 null.
+   */
+  titleCenterX?: number | null;
 };
 
 /** GameScreen이 ref로 GameBoard에 내리는 명령 */
@@ -37,8 +43,10 @@ export type GameBoardHandle = {
   /**
    * 화면 위 시각적 힌트 표시 (예: 놓을 자리를 반짝이기).
    * level은 1부터 시작하며 힌트를 쓸 때마다 1씩 커집니다.
+   * false 를 돌려주면 "퍼즐 힌트가 아님"(예: 아직 시작 전 안내)으로 보고 별을 깎지 않습니다.
+   * 아무것도 돌려주지 않으면 기존처럼 힌트 1회로 셉니다.
    */
-  showHint: (level: number) => void;
+  showHint: (level: number) => boolean | void;
   /** 개발자 테스트용 Round 강제 변경 */
   setTestRound?: (round: number) => void;
 };

@@ -14,7 +14,11 @@ import type { RootStackParamList } from "../navigation/navigationTypes";
 import { colors } from "../design-system";
 import { gameBackgrounds } from "../constants/gameAssets";
 import { calcStars, gameGuides, TOTAL_STAGES } from "../data/gameGuides";
-import { getGameBoard } from "../features/gameRegistry";
+import {
+  getGameBoard,
+  getGameTotalLevels,
+  isLevelBasedGame,
+} from "../features/gameRegistry";
 import type { GameBoardHandle } from "../features/gameBoardTypes";
 
 import {
@@ -58,6 +62,8 @@ export function GameScreen({ navigation, route }: Props) {
   const [resetKey, setResetKey] = useState(0);
   const [canUndo, setCanUndo] = useState(false);
   const [hintsUsed, setHintsUsed] = useState(0);
+  // 헤더 제목 배너 가운데 (보드를 제목과 같은 세로선에 맞출 때 사용)
+  const [titleCenterX, setTitleCenterX] = useState<number | null>(null);
   // 여우는 항상 보이고, 말풍선만 켜고 끕니다. (진입 시 intro 표시)
   const [speechVisible, setSpeechVisible] = useState(true);
   const [foxMessage, setFoxMessage] = useState<FoxMessage>({
@@ -67,6 +73,8 @@ export function GameScreen({ navigation, route }: Props) {
   });
 
   const isBlockBuilder = gameId === "blockBuilder";
+  // Level 안에 Round 가 있는 게임 (Block Builder, Secret Architect …)
+  const levelBased = isLevelBasedGame(gameId);
 
   const [testRound, setTestRound] = useState(1);
 
@@ -75,8 +83,10 @@ export function GameScreen({ navigation, route }: Props) {
   // 힌트를 쓸수록 획득 가능한 별이 줄어듭니다. (재시작하면 함께 초기화)
   const stars = calcStars(hintsUsed);
 
-  const currentLevel = isBlockBuilder ? levelNumber : stageNumber;
-  const totalLevels = isBlockBuilder ? TOTAL_LEVELS : TOTAL_STAGES;
+  const currentLevel = levelBased ? levelNumber : stageNumber;
+  const totalLevels = levelBased
+    ? getGameTotalLevels(gameId, TOTAL_STAGES)
+    : TOTAL_STAGES;
   const isLastStage = currentLevel >= totalLevels;
 
   // 같은 클리어 결과가 중복 저장되는 것을 방지
@@ -97,7 +107,7 @@ export function GameScreen({ navigation, route }: Props) {
       return;
     }
 
-    if (isBlockBuilder) {
+    if (levelBased) {
       navigation.replace("Game", {
         gameId,
         levelNumber: levelNumber + 1,
@@ -167,14 +177,22 @@ export function GameScreen({ navigation, route }: Props) {
     if (inputLocked) return;
 
     const next = hintsUsed + 1;
+
+    // 화면 위 시각적 힌트는 GameBoard가 직접 표시
+    const consumed = boardRef.current?.showHint(next);
+
+    // 퍼즐 시작 전 안내 등 "힌트로 세지 않는" 경우: 별은 그대로, 여우가 시작 방법만 다시 안내
+    if (consumed === false) {
+      setFoxMessage((prev) => ({ kind: "hint", text: guide.intro, key: prev.key + 1 }));
+      setSpeechVisible(true);
+      return;
+    }
+
     setHintsUsed(next);
 
     const text = guide.hints[Math.min(next, guide.hints.length) - 1];
-    setFoxMessage({ kind: "hint", text, key: next });
+    setFoxMessage((prev) => ({ kind: "hint", text, key: prev.key + 1 }));
     setSpeechVisible(true);
-
-    // 화면 위 시각적 힌트는 GameBoard가 직접 표시
-    boardRef.current?.showHint(next);
   };
 
   const handleUndo = () => {
@@ -266,6 +284,7 @@ export function GameScreen({ navigation, route }: Props) {
             stars={stars}
             onBack={() => setOverlay("exitConfirm")}
             onHelp={() => setOverlay("help")}
+            onTitleCenterChange={setTitleCenterX}
           />
         }
         guide={
@@ -290,10 +309,11 @@ export function GameScreen({ navigation, route }: Props) {
           key={resetKey}
           ref={boardRef}
           gameId={gameId}
-          stageNumber={isBlockBuilder ? levelNumber : stageNumber}
+          stageNumber={levelBased ? levelNumber : stageNumber}
           onSolved={handleSolved}
           onUndoAvailableChange={setCanUndo}
           onInteractionStart={handleInteractionStart}
+          titleCenterX={titleCenterX}
           onRoundChange={isBlockBuilder ? setTestRound : undefined}
         />
       </GameLayout>

@@ -3,6 +3,9 @@ import type { GameId } from "../design-system";
 import { GamePlaceholderBoard } from "../components/game/GamePlaceholderBoard";
 import type { GameBoardComponent } from "./gameBoardTypes";
 import { BlockBuilderBoard } from "./block-builder/screens/BlockBuilderBoard";
+import { TOTAL_LEVELS as BLOCK_BUILDER_LEVELS } from "./block-builder/data/puzzles";
+import { SecretArchitectBoard } from "./secretArchitect/screens/SecretArchitectBoard";
+import { TOTAL_LEVELS as SECRET_ARCHITECT_LEVELS } from "./secretArchitect/stages/levelConfigs";
 
 /**
  * gameId → GameBoard 연결표.
@@ -13,11 +16,29 @@ import { BlockBuilderBoard } from "./block-builder/screens/BlockBuilderBoard";
 const gameBoards: Partial<Record<GameId, GameBoardComponent>> = {
   blockBuilder: BlockBuilderBoard, // features/block-builder/screens/
   // rotateLab: RotateLabBoard,             // features/rotate-lab/screens/
-  // secretArchitect: SecretArchitectBoard, // features/secret-architect/screens/
+  secretArchitect: SecretArchitectBoard, // features/secretArchitect/screens/
   // patternMachine: PatternMachineBoard,   // features/pattern-machine/screens/
   // balanceLab: BalanceLabBoard,           // features/balance-lab/screens/
 };
 
 export function getGameBoard(gameId: GameId): GameBoardComponent {
   return gameBoards[gameId] ?? GamePlaceholderBoard;
+}
+
+/**
+ * "Level 안에 Round 가 있는" 게임의 Level 수.
+ * 여기에 있는 게임은 스테이지맵에서 고른 levelNumber 로 진행·저장되고,
+ * 라운드는 각 GameBoard 안에서 진행됩니다.
+ */
+const levelCounts: Partial<Record<GameId, number>> = {
+  blockBuilder: BLOCK_BUILDER_LEVELS,
+  secretArchitect: SECRET_ARCHITECT_LEVELS,
+};
+
+export function isLevelBasedGame(gameId: GameId): boolean {
+  return levelCounts[gameId] !== undefined;
+}
+
+export function getGameTotalLevels(gameId: GameId, fallback = 25): number {
+  return levelCounts[gameId] ?? fallback;
 }

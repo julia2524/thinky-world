@@ -25,6 +25,8 @@ type Props = {
   stars: number;
   onBack: () => void;
   onHelp: () => void;
+  /** 제목 배너 가운데의 화면 x 좌표가 정해지거나 바뀌면 호출 */
+  onTitleCenterChange?: (x: number) => void;
 };
 
 const clamp = (v: number, lo: number, hi: number) =>
@@ -37,6 +39,7 @@ export function GameHeader({
   stars,
   onBack,
   onHelp,
+  onTitleCenterChange,
 }: Props) {
   const s = useGameScale();
   const insets = useSafeAreaInsets();
@@ -55,6 +58,14 @@ export function GameHeader({
 
   const backLeft = targetScreenLeft - safeLeft;
   const backTop = targetScreenTop - safeTop;
+
+  const titleRef = useRef<React.ComponentRef<typeof View>>(null);
+  const measureTitle = () => {
+    if (!onTitleCenterChange) return;
+    titleRef.current?.measureInWindow((x, _y, w) => {
+      if (w) onTitleCenterChange(x + w / 2);
+    });
+  };
 
   const gameIndex = games.findIndex((item) => item.id === gameId);
   const gameName = games[gameIndex]?.name ?? gameId;
@@ -94,6 +105,8 @@ export function GameHeader({
 
           return (
             <View
+              ref={titleRef}
+              onLayout={measureTitle}
               style={[
                 styles.titleBanner,
                 shadows.soft,
