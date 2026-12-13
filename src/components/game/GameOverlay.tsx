@@ -188,7 +188,7 @@ export function GameOverlay({
               style={[
                 typography.heading3,
                 styles.ribbonTitle,
-                { fontSize: 28 * s, lineHeight: 40 * s },
+                { fontSize: 25 * s, lineHeight: 40 * s },
               ]}
             >
               {content.title}

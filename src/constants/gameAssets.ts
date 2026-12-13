@@ -30,7 +30,7 @@ export const foxPoses = {
   /** 안내/힌트용 (손가락으로 가리키는 포즈) */
   guide: A.fox,
   /** 성공 축하용 (두 팔을 번쩍 든 포즈) */
-  cheer: A.fox,
+  cheer: A.foxSuccess,
   // guide: require("../../assets/characters/fox-guide-point.png"),
   // cheer: require("../../assets/characters/fox-cheer.png"),
 } as const;

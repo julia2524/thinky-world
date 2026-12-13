@@ -3,6 +3,7 @@ export const A = {
 
   fox: require("../../assets/characters/fox-explorer.png"),
   foxAvatar: require("../../assets/characters/fox-avatar.png"),
+  foxSuccess: require("../../assets/characters/fox-success.png"),
   logo: require("../../assets/ui/logo-thinky-world.png"),
 
   gameScreen: {
