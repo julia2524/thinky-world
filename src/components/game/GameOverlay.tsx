@@ -188,7 +188,7 @@ export function GameOverlay({
               style={[
                 typography.heading3,
                 styles.ribbonTitle,
-                { fontSize: 25 * s, lineHeight: 40 * s },
+                { fontSize: 23 * s, lineHeight: 40 * s },
               ]}
             >
               {content.title}
@@ -201,30 +201,13 @@ export function GameOverlay({
               styles.bodyRow,
               {
                 top: modalHeight * 0.24,
-                left: modalWidth * 0.11,
-                right: modalWidth * 0.11,
+                left: modalWidth * 0.15,
+                right: modalWidth * 0.15,
                 bottom: modalHeight * 0.27,
                 gap: 12 * s,
               },
             ]}
           >
-            {/* <View
-              style={[
-                styles.iconBadge,
-                {
-                  width: 44 * s,
-                  height: 44 * s,
-                  borderRadius: 22 * s,
-                },
-              ]}
-            >
-              <MaterialCommunityIcons
-                name={content.icon}
-                size={24 * s}
-                color="#6B3E1E"
-              />
-            </View> */}
-
             <Text
               style={[
                 typography.body,
@@ -243,7 +226,7 @@ export function GameOverlay({
               {
                 left: modalWidth * 0.16,
                 right: modalWidth * 0.16,
-                bottom: modalHeight * 0.2,
+                bottom: modalHeight * 0.22,
                 gap: 10 * s,
               },
             ]}
