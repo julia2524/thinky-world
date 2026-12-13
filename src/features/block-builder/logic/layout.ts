@@ -81,12 +81,26 @@ export function computeLayout(input: LayoutInput): BoardLayout {
   let cursor = Math.round((width - totalW) / 2);
   const slots: Rect[] = pieceMaxDims.map((d) => {
     const w = d * trayCell;
-    const rect = { x: cursor, y: trayPanel.y + trayPad, w, h: trayH - trayPad * 2 };
+    const rect = {
+      x: cursor,
+      y: trayPanel.y + trayPad,
+      w,
+      h: trayH - trayPad * 2,
+    };
     cursor += w + slotGap;
     return rect;
   });
 
-  return { width, height, boardPanel, trayPanel, cellSize, gridOrigin, trayCell, slots };
+  return {
+    width,
+    height,
+    boardPanel,
+    trayPanel,
+    cellSize,
+    gridOrigin,
+    trayCell,
+    slots,
+  };
 }
 
 /** 트레이 슬롯에서 조각(현재 방향의 bbox)이 놓이는 왼쪽 위 px */
