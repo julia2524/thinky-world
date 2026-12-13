@@ -178,7 +178,7 @@ export function GameOverlay({
             style={[
               styles.ribbonTitleBox,
               {
-                top: modalHeight * 0.21,
+                top: modalHeight * 0.18,
                 height: modalHeight * 0.14,
               },
             ]}
@@ -188,7 +188,7 @@ export function GameOverlay({
               style={[
                 typography.heading3,
                 styles.ribbonTitle,
-                { fontSize: 23 * s, lineHeight: 40 * s },
+                { fontSize: 25 * s, lineHeight: 40 * s },
               ]}
             >
               {content.title}
