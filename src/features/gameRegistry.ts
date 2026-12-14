@@ -5,6 +5,8 @@ import type { GameBoardComponent } from "./gameBoardTypes";
 import { BlockBuilderBoard } from "./block-builder/screens/BlockBuilderBoard";
 import { TOTAL_LEVELS as BLOCK_BUILDER_LEVELS } from "./block-builder/data/puzzles";
 import { SecretArchitectBoard } from "./secretArchitect/screens/SecretArchitectBoard";
+import { RotateLabBoard } from "./rotateLab/screens/RotateLabBoard";
+import { TOTAL_LEVELS as ROTATE_LAB_LEVELS } from "./rotateLab/stages/levelConfigs";
 import { TOTAL_LEVELS as SECRET_ARCHITECT_LEVELS } from "./secretArchitect/stages/levelConfigs";
 
 /**
@@ -15,7 +17,7 @@ import { TOTAL_LEVELS as SECRET_ARCHITECT_LEVELS } from "./secretArchitect/stage
  */
 const gameBoards: Partial<Record<GameId, GameBoardComponent>> = {
   blockBuilder: BlockBuilderBoard, // features/block-builder/screens/
-  // rotateLab: RotateLabBoard,             // features/rotate-lab/screens/
+  rotateLab: RotateLabBoard, // features/rotateLab/screens/
   secretArchitect: SecretArchitectBoard, // features/secretArchitect/screens/
   // patternMachine: PatternMachineBoard,   // features/pattern-machine/screens/
   // balanceLab: BalanceLabBoard,           // features/balance-lab/screens/
@@ -33,6 +35,7 @@ export function getGameBoard(gameId: GameId): GameBoardComponent {
 const levelCounts: Partial<Record<GameId, number>> = {
   blockBuilder: BLOCK_BUILDER_LEVELS,
   secretArchitect: SECRET_ARCHITECT_LEVELS,
+  rotateLab: ROTATE_LAB_LEVELS,
 };
 
 export function isLevelBasedGame(gameId: GameId): boolean {

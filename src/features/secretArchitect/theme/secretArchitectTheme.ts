@@ -14,75 +14,87 @@ export type SecretArchitectAssets = {
    * 창 안쪽은 빈칸 바닥으로 그대로 보이므로 어두운 홈(움푹 파인 바닥)으로 그려 주세요.
    */
   boardFrame: ImageSourcePropType | null;
-  /** START 레버 레일 (세로로 긴 이미지, 퍼즐판 오른쪽에 붙음) */
-  leverTrack: ImageSourcePropType | null;
-  /** START 레버 손잡이 (정사각형, 글씨·기호 없이). ▶ 기호는 코드가 위에 그림 (다국어 대응) */
-  leverKnob: ImageSourcePropType | null;
+  /** START 레버 받침 (나무 판 + 황동 고정쇠). 왼쪽 곧은 면이 퍼즐판 오른쪽 옆면에 붙음 */
+  leverMount: ImageSourcePropType | null;
+  /** START 레버 손잡이 (발바닥 빨간 구슬 + 황동 막대 + 아래 고리). 똑바로 선 모습, 고리 가운데가 회전축 */
+  leverArm: ImageSourcePropType | null;
+  /** 회전축 덮개 (동그란 황동 캡). 손잡이 고리 위에 덮임 */
+  leverHub: ImageSourcePropType | null;
 };
 
 export const secretArchitectAssets: SecretArchitectAssets = {
   boardFrame: require("../../../../assets/secretArchitect/puzzle-frame-clean.webp"),
 
-  leverTrack: require("../../../../assets/secretArchitect/lever-track-clean.webp"),
-
-  leverKnob: require("../../../../assets/secretArchitect/lever-knob-clean.webp"),
+  leverMount: require("../../../../assets/secretArchitect/lever-mount-clean.webp"),
+  leverArm: require("../../../../assets/secretArchitect/lever-arm-clean.webp"),
+  leverHub: require("../../../../assets/secretArchitect/lever-hub-clean.webp"),
 };
 
 /**
  * 틀 이미지 안에서 "실제 틀이 그려진 영역" (투명 여백 제외, 이미지 가로·세로 대비 비율).
  * 투명 여백만큼 이미지를 크게 그려서, 보이는 틀이 판 크기에 꼭 맞게 한다.
- * 현재 값: puzzle-frame-clean.webp (흰 배경 제거 + 틀 끝에 맞춰 자름 → 여백 없음)
+ * 현재 값: puzzle-frame-clean.webp (1024×1024, 크림색 틀 · 틀은 37~987px, 사방 37px 투명 여백)
  * 틀 이미지를 바꾸면 다시 재 주세요. 여백 없는 이미지라면 { left: 0, top: 0, width: 1, height: 1 }.
  */
 export const FRAME_IMAGE_CONTENT = {
-  left: 0,
-  top: 0,
-  width: 1,
-  height: 1,
+  left: 37 / 1024,
+  top: 37 / 1024,
+  width: 950 / 1024,
+  height: 950 / 1024,
 } as const;
 
 /**
  * 틀 두께 = 판(보이는 틀) 한 변 × 이 비율. 조각은 그 안쪽 창에만 놓입니다.
- * 현재 값: puzzle-frame-clean.webp 의 안쪽 창이 틀 가장자리에서 약 7.4%(왼쪽·위) ~ 8.8%(오른쪽·아래)
+ * 현재 값: puzzle-frame-clean.webp 의 나무 바닥 창이 틀 가장자리에서 약 7.7% 안쪽에서 시작
+ *         (창 안쪽 그림자 위에 조각이 올라가지 않도록 조금 더 안쪽으로)
  */
-export const FRAME_INNER_INSET = 0.085;
+export const FRAME_INNER_INSET = 0.083;
 
 /** 조각 사이 틈 = 조각 한 변 × 이 비율 (양쪽 합) */
 export const TILE_GAP_RATIO = 0.035;
 
 /**
- * 레버 손잡이 위에 코드로 그리는 표시.
- *  - "play": ▶ 기호 (글을 못 읽는 아이도, 어느 언어권에서도 "시작"으로 이해)
- *  - "none": 아무것도 그리지 않음 (손잡이 이미지에 이미 표시가 있을 때)
+ * 레버 받침 이미지 정보 (이미지 크기 대비 비율). 받침 이미지를 바꾸면 다시 재 주세요.
+ * 현재 값: lever-mount-clean.webp (556×657, 가운데 둥근 홈의 중심 = 회전축 자리)
  */
-export const LEVER_KNOB_MARK: "play" | "none" = "play";
+export const LEVER_MOUNT_IMAGE = {
+  /** 가로 ÷ 세로 */
+  aspect: 556 / 657,
+  /** 회전축(둥근 홈 가운데) 위치 */
+  pivotX: 0.537,
+  pivotY: 0.485,
+} as const;
 
 /**
- * 레버 레일 이미지 정보 (이미지 크기 대비 비율). 레일 이미지를 바꾸면 다시 재 주세요.
- * 현재 값: lever-track-clean.webp (424×1024, 왼쪽 받침대 + 오른쪽 레일, 홈은 x 316~357 · y 90~925)
+ * 레버 손잡이 이미지 정보. 고리 가운데(pivot)를 축으로 화면 안에서 회전한다.
+ * 현재 값: lever-arm-clean.webp (220×742, 똑바로 선 손잡이, 아래 고리 가운데가 세로 92.8% 지점)
  */
-export const LEVER_TRACK_IMAGE = {
-  /** 가로 ÷ 세로 */
-  aspect: 424 / 1024,
-  /** 홈 가운데의 가로 위치 */
-  slotCenterX: 0.794,
-  /** 손잡이가 움직이는 홈의 위·아래 끝 */
-  slotTop: 0.088,
-  slotBottom: 0.903,
+export const LEVER_ARM_IMAGE = {
+  aspect: 220 / 742,
+  pivotX: 0.5,
+  pivotY: 0.928,
 } as const;
 
-/** 레버 크기·위치 (퍼즐판 한 변 대비 비율) */
+/** 레버 크기·위치·각도 (길이는 퍼즐판 한 변 대비 비율) */
 export const LEVER_LAYOUT = {
-  /** 레일 높이 */
-  heightRatio: 0.8,
-  /** 손잡이 지름 */
-  knobRatio: 0.15,
-  /** 받침대 왼쪽 끝이 판 테두리 위로 겹쳐 들어가는 길이 */
-  attachOverlap: 0.05,
+  /** 받침 높이 */
+  mountHeightRatio: 0.26,
+  /** 받침 가운데의 세로 위치 (0 = 판 맨 위, 1 = 판 맨 아래) */
+  mountCenterY: 0.52,
+  /** 받침 왼쪽 끝이 판 테두리 위로 겹쳐 들어가는 길이 */
+  attachOverlap: 0.03,
+  /** 손잡이 길이: 회전축 ~ 구슬 꼭대기 */
+  armLengthRatio: 0.3,
+  /** 축 덮개 지름 */
+  hubRatio: 0.068,
+  /** 쉬고 있을 때 손잡이 각도 (0° = 똑바로 위, 시계 방향 +). 바깥쪽으로 살짝 기울어 있음 */
+  restAngle: 18,
+  /** 끝까지 당겼을 때 각도 (바깥쪽으로 돌아 아래를 향함) */
+  pulledAngle: 160,
 } as const;
 
-/** (레일 이미지가 없을 때) 코드로 그린 레버 폭 = 퍼즐판 한 변 × 이 비율 */
-export const LEVER_WIDTH_RATIO = 0.17;
+/** 라운드 점(● ○ ○)의 세로 위치: 틀 두께 대비 비율 (0 = 틀 맨 위, 1 = 조각 창 시작). 크림색 띠 가운데쯤 */
+export const ROUND_DOTS_Y = 0.6;
 
 export const timing = {
   /** 아이가 조각 하나를 밀 때 */

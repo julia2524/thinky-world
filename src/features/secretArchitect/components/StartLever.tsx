@@ -1,85 +1,94 @@
-import React, { memo, useEffect, useMemo, useRef } from "react";
-import {
-  Animated,
-  Easing,
-  Image,
-  PanResponder,
-  StyleSheet,
-  View,
-} from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
+import React, { memo, useEffect, useMemo, useRef, useState } from "react";
+import { Animated, Easing, Image, PanResponder, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import {
-  LEVER_KNOB_MARK,
+  LEVER_ARM_IMAGE,
   LEVER_LAYOUT,
-  LEVER_TRACK_IMAGE,
-  LEVER_WIDTH_RATIO,
+  LEVER_MOUNT_IMAGE,
   saTheme,
   secretArchitectAssets,
 } from "../theme/secretArchitectTheme";
 
 type Rect = { left: number; top: number; width: number; height: number };
 
-/** 레버 배치 (모든 좌표는 Round 화면 기준 px, track·knob 은 레버 상자 기준) */
+/**
+ * 레버 배치. left/top/width/height 는 Round 화면 기준 px,
+ * 나머지는 모두 레버 상자(손잡이가 돌아가는 범위 전체) 기준 px.
+ */
 export type LeverGeometry = Rect & {
-  /** 레일 그림 위치 (레버 상자 기준) */
-  track: Rect;
-  /** 쉬고 있을 때 손잡이 위치 (레버 상자 기준) */
-  knob: { left: number; top: number; size: number };
-  /** 손잡이가 내려갈 수 있는 거리 */
-  travel: number;
-  /** 퍼즐판 오른쪽 끝에서 레버가 오른쪽으로 튀어나간 길이 */
+  /** 퍼즐판 옆면에 붙는 받침 */
+  mount: Rect;
+  /** 똑바로 서 있을 때(회전 전) 손잡이 이미지 자리 */
+  arm: Rect;
+  /** 축 덮개 */
+  hub: Rect;
+  /** 회전축 */
+  pivot: { x: number; y: number };
+  /** 회전축 ~ 구슬 꼭대기 길이 */
+  armLength: number;
+  /** 퍼즐판 오른쪽 끝에서 레버(돌아가는 범위 포함)가 오른쪽으로 튀어나간 길이 */
   extentRight: number;
 };
 
+const toRad = (deg: number) => (deg * Math.PI) / 180;
+
 /**
- * 퍼즐판 오른쪽에 붙는 레버의 위치·크기 계산.
- *  - 레일 이미지가 있으면: 이미지 비율 그대로, 왼쪽 받침대 끝을 판 테두리에 걸치고
- *    손잡이는 레일 홈(LEVER_TRACK_IMAGE.slot…)을 따라 움직인다.
- *  - 없으면: 코드로 그린 임시 레버 (가느다란 레일)
+ * 퍼즐판 오른쪽 옆면에 붙는 레버의 위치·크기 계산.
+ * 받침 왼쪽 끝을 판 테두리에 걸치고, 받침의 둥근 홈 가운데가 회전축.
+ * 손잡이는 그 축을 중심으로 화면 안에서 바깥쪽으로 돌아 내려온다 (슬롯머신 손잡이처럼).
  */
 export function computeLeverGeometry(
   boardRight: number,
   boardTop: number,
   board: number,
 ): LeverGeometry {
-  const h = board * LEVER_LAYOUT.heightRatio;
-  const top = boardTop + (board - h) / 2;
+  const Lo = LEVER_LAYOUT;
+  const M = LEVER_MOUNT_IMAGE;
+  const A = LEVER_ARM_IMAGE;
 
-  if (secretArchitectAssets.leverTrack) {
-    const img = LEVER_TRACK_IMAGE;
-    const knob = board * LEVER_LAYOUT.knobRatio;
-    const trackW = h * img.aspect;
-    const left = boardRight - board * LEVER_LAYOUT.attachOverlap;
-    const slotX = img.slotCenterX * trackW;
-    const slotTop = img.slotTop * h;
-    const slotBottom = img.slotBottom * h;
-    const width = Math.max(trackW, slotX + knob / 2);
-    return {
-      left,
-      top: top - knob / 2,
-      width,
-      height: h + knob,
-      track: { left: 0, top: knob / 2, width: trackW, height: h },
-      // 손잡이 가운데가 홈 맨 위에 오도록
-      knob: { left: slotX - knob / 2, top: slotTop, size: knob },
-      travel: slotBottom - slotTop,
-      extentRight: left + width - boardRight,
-    };
+  const mh = board * Lo.mountHeightRatio;
+  const mw = mh * M.aspect;
+  const mLeft = boardRight - board * Lo.attachOverlap;
+  const mTop = boardTop + board * Lo.mountCenterY - mh / 2;
+
+  const px = mLeft + M.pivotX * mw;
+  const py = mTop + M.pivotY * mh;
+
+  const len = board * Lo.armLengthRatio;
+  const ah = len / A.pivotY;
+  const aw = ah * A.aspect;
+  const armLeft = px - A.pivotX * aw;
+  const armTop = py - A.pivotY * ah;
+  const hub = board * Lo.hubRatio;
+
+  // 구슬이 지나가는 길 전체를 감싸는 상자 (살짝 되튀는 만큼 여유 포함)
+  const ballR = aw / 2;
+  let minX = Math.min(mLeft, armLeft);
+  let maxX = Math.max(mLeft + mw, armLeft + aw);
+  let minY = Math.min(mTop, armTop);
+  let maxY = Math.max(mTop + mh, py + hub / 2);
+  for (let a = Lo.restAngle - 14; a <= Lo.pulledAngle + 6; a += 4) {
+    const r = toRad(a);
+    const bx = px + Math.sin(r) * (len - ballR);
+    const by = py - Math.cos(r) * (len - ballR);
+    minX = Math.min(minX, bx - ballR);
+    maxX = Math.max(maxX, bx + ballR);
+    minY = Math.min(minY, by - ballR);
+    maxY = Math.max(maxY, by + ballR);
   }
 
-  const w = board * LEVER_WIDTH_RATIO;
-  const left = boardRight - w * 0.15;
   return {
-    left,
-    top,
-    width: w,
-    height: h,
-    track: { left: 0, top: 0, width: w, height: h },
-    knob: { left: 0, top: 0, size: w },
-    travel: Math.max(0, h - w),
-    extentRight: left + w - boardRight,
+    left: minX,
+    top: minY,
+    width: maxX - minX,
+    height: maxY - minY,
+    mount: { left: mLeft - minX, top: mTop - minY, width: mw, height: mh },
+    arm: { left: armLeft - minX, top: armTop - minY, width: aw, height: ah },
+    hub: { left: px - hub / 2 - minX, top: py - hub / 2 - minY, width: hub, height: hub },
+    pivot: { x: px - minX, y: py - minY },
+    armLength: len,
+    extentRight: maxX - boardRight,
   };
 }
 
@@ -92,53 +101,62 @@ type Props = {
   geometry: LeverGeometry;
   /** 당길 수 있는 상태인가 (완성 그림 미리보기 중에만 true) */
   enabled: boolean;
-  /** 힌트: 레버를 반짝여서 "여기를 당겨!" 안내 */
+  /** 힌트: 구슬을 반짝여서 "여기를 당겨!" 안내 */
   highlighted: boolean;
+  /** 처음 몇 Level 에서만: 당기는 방향 화살표를 보여 준다 (한 번 당기면 사라짐) */
+  showGuide?: boolean;
   onPull: () => void;
 };
 
+/** 손가락을 이만큼(손잡이 길이 × 배수) 내리면 끝까지 당긴 것 */
+const DRAG_RANGE = 1.4;
+
 /**
- * 퍼즐판 오른쪽 옆면에 붙은 START 레버 (지침서 §4).
- * 다국어 대응을 위해 글씨 대신 ▶ 기호를 쓴다 (LEVER_KNOB_MARK).
- * - 손잡이를 아래로 끌어내리거나, 톡 누르면 "철컥" 내려갔다가 다시 올라온다.
+ * 퍼즐판 오른쪽 옆면에 붙은 START 레버 (지침서 §4). 글씨 없이 발바닥 구슬로 표시 (다국어 대응).
+ * - 손잡이를 아래로 끌어내리거나 톡 누르면, 축을 중심으로 바깥쪽으로 돌아 "철컥" 내려갔다가 다시 올라온다.
  * - 끝까지 내려간 순간 onPull → 퍼즐이 섞인다.
  */
 export const StartLever = memo(function StartLever({
   geometry: G,
   enabled,
   highlighted,
+  showGuide = false,
   onPull,
 }: Props) {
-  const travel = G.travel;
-  const knobSize = G.knob.size;
+  const { restAngle, pulledAngle } = LEVER_LAYOUT;
+  const span = pulledAngle - restAngle;
 
-  const knobY = useRef(new Animated.Value(0)).current;
-  const idle = useRef(new Animated.Value(0)).current;
+  /** 0 = 쉬는 자리, 1 = 끝까지 당김 */
+  const pullT = useRef(new Animated.Value(0)).current;
+  const nudge = useRef(new Animated.Value(0)).current;
   const glow = useRef(new Animated.Value(0)).current;
+  const guide = useRef(new Animated.Value(0)).current;
   const pulling = useRef(false);
+  const dragT = useRef(0);
+  const [pulledOnce, setPulledOnce] = useState(false);
 
   const enabledRef = useRef(enabled);
   enabledRef.current = enabled;
   const onPullRef = useRef(onPull);
   onPullRef.current = onPull;
 
-  // 당겨 주기를 기다리는 동안 손잡이가 살짝 까딱거림
+  // 한참 안 당기면 손잡이가 아래로 살짝 "까딱" → 당기는 방향을 알려 줌
   useEffect(() => {
     if (!enabled) {
-      idle.stopAnimation();
-      idle.setValue(0);
+      nudge.stopAnimation();
+      nudge.setValue(0);
       return;
     }
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.delay(900),
-        Animated.timing(idle, { toValue: 1, duration: 260, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-        Animated.timing(idle, { toValue: 0, duration: 320, easing: Easing.bounce, useNativeDriver: true }),
+        Animated.delay(2400),
+        Animated.timing(nudge, { toValue: 0.1, duration: 220, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+        Animated.timing(nudge, { toValue: 0, duration: 420, easing: Easing.out(Easing.back(2)), useNativeDriver: true }),
       ]),
     );
     loop.start();
     return () => loop.stop();
-  }, [enabled, idle]);
+  }, [enabled, nudge]);
 
   useEffect(() => {
     if (!highlighted || !enabled) {
@@ -156,59 +174,109 @@ export const StartLever = memo(function StartLever({
     return () => loop.stop();
   }, [highlighted, enabled, glow]);
 
-  const pull = () => {
+  const guideVisible = showGuide && enabled && !pulledOnce;
+  useEffect(() => {
+    if (!guideVisible) {
+      guide.stopAnimation();
+      guide.setValue(0);
+      return;
+    }
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(guide, { toValue: 1, duration: 520, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(guide, { toValue: 0, duration: 520, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [guideVisible, guide]);
+
+  const pull = (from: number) => {
     if (pulling.current) return;
     pulling.current = true;
-    Animated.timing(knobY, {
-      toValue: travel,
-      duration: 140,
+    setPulledOnce(true);
+    nudge.stopAnimation();
+    nudge.setValue(0);
+    Animated.timing(pullT, {
+      toValue: 1,
+      duration: 80 + 240 * (1 - from),
       easing: Easing.in(Easing.quad),
       useNativeDriver: true,
     }).start(() => {
       onPullRef.current();
-      Animated.spring(knobY, {
-        toValue: 0,
-        friction: 5,
-        tension: 70,
-        useNativeDriver: true,
-      }).start(() => {
+      Animated.sequence([
+        Animated.delay(160),
+        Animated.timing(pullT, {
+          toValue: 0,
+          duration: 620,
+          easing: Easing.out(Easing.back(1.6)),
+          useNativeDriver: true,
+        }),
+      ]).start(() => {
+        dragT.current = 0;
         pulling.current = false;
       });
     });
   };
 
-  const springBack = () =>
-    Animated.spring(knobY, { toValue: 0, friction: 6, useNativeDriver: true }).start();
+  const springBack = () => {
+    dragT.current = 0;
+    Animated.timing(pullT, {
+      toValue: 0,
+      duration: 320,
+      easing: Easing.out(Easing.back(1.6)),
+      useNativeDriver: true,
+    }).start();
+  };
 
+  const dragRange = G.armLength * DRAG_RANGE;
   const responder = useMemo(
     () =>
       PanResponder.create({
         onStartShouldSetPanResponder: () => enabledRef.current && !pulling.current,
         onMoveShouldSetPanResponder: () => enabledRef.current && !pulling.current,
         onPanResponderTerminationRequest: () => false,
+        onPanResponderGrant: () => {
+          nudge.stopAnimation();
+          nudge.setValue(0);
+        },
         onPanResponderMove: (_, g) => {
-          knobY.setValue(Math.min(travel, Math.max(0, g.dy)));
+          const t = Math.min(1, Math.max(0, g.dy / dragRange));
+          dragT.current = t;
+          pullT.setValue(t);
         },
         onPanResponderRelease: (_, g) => {
           const isTap = Math.abs(g.dx) < 8 && Math.abs(g.dy) < 8;
-          if (isTap || g.dy > travel * 0.4) pull();
+          if (isTap || dragT.current > 0.4) pull(dragT.current);
           else springBack();
         },
         onPanResponderTerminate: springBack,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [travel],
+    [dragRange],
   );
 
-  const knobTranslate = Animated.add(
-    knobY,
-    idle.interpolate({ inputRange: [0, 1], outputRange: [0, travel * 0.12] }),
-  );
+  // 되튈 때 0 아래로 살짝 넘어가도 각도가 이어지도록 범위를 넓혀 둔다
+  const rotate = Animated.add(pullT, nudge).interpolate({
+    inputRange: [-1, 0, 1, 2],
+    outputRange: [
+      `${restAngle - span}deg`,
+      `${restAngle}deg`,
+      `${pulledAngle}deg`,
+      `${pulledAngle + span}deg`,
+    ],
+  });
 
-  const trackAsset = secretArchitectAssets.leverTrack;
-  const knobAsset = secretArchitectAssets.leverKnob;
-  const T = G.track;
-  const trackW = T.width * 0.38; // 코드로 그린 임시 레일 폭
+  const { mountAsset, armAsset, hubAsset } = {
+    mountAsset: secretArchitectAssets.leverMount,
+    armAsset: secretArchitectAssets.leverArm,
+    hubAsset: secretArchitectAssets.leverHub,
+  };
+  const A = G.arm;
+  const ball = A.width; // 구슬 지름 ≈ 손잡이 이미지 폭
+  const guideSize = G.armLength * 0.36;
+  const guideX = G.pivot.x + G.armLength * 0.62;
+  const guideY = G.pivot.y - G.armLength * 0.55;
 
   return (
     <View
@@ -219,65 +287,25 @@ export const StartLever = memo(function StartLever({
       accessibilityState={{ disabled: !enabled }}
       {...responder.panHandlers}
     >
-      {/* 레일 */}
-      {trackAsset ? (
-        <Image
-          source={trackAsset}
-          resizeMode="stretch"
-          style={{ position: "absolute", ...T }}
-        />
+      {/* 받침 */}
+      {mountAsset ? (
+        <Image source={mountAsset} resizeMode="stretch" style={{ position: "absolute", ...G.mount }} />
       ) : (
-        <>
-          {/* 판과 레일을 잇는 받침 */}
-          <View
-            style={[
-              styles.bracket,
-              {
-                left: T.left - T.width * 0.1,
-                top: T.top + T.height * 0.12,
-                width: T.width * 0.5,
-                height: T.height * 0.76,
-                borderRadius: T.width * 0.18,
-              },
-            ]}
-          />
-          <View
-            style={[
-              styles.track,
-              {
-                left: T.left + (T.width - trackW) / 2,
-                top: T.top + T.width * 0.3,
-                width: trackW,
-                height: T.height - T.width * 0.6,
-                borderRadius: trackW / 2,
-              },
-            ]}
-          >
-            <View
-              style={{
-                position: "absolute",
-                left: trackW * 0.3,
-                right: trackW * 0.3,
-                top: trackW * 0.3,
-                bottom: trackW * 0.3,
-                borderRadius: trackW,
-                backgroundColor: saTheme.leverTrackGroove,
-              }}
-            />
-          </View>
-        </>
+        <View
+          style={[
+            styles.fallbackMount,
+            { ...G.mount, borderRadius: G.mount.width * 0.18 },
+          ]}
+        />
       )}
 
-      {/* 손잡이 */}
+      {/* 손잡이 (고리 가운데를 축으로 회전) */}
       <Animated.View
         style={{
           position: "absolute",
-          left: G.knob.left,
-          top: G.knob.top,
-          width: knobSize,
-          height: knobSize,
-          opacity: enabled ? 1 : 0.55,
-          transform: [{ translateY: knobTranslate }],
+          ...A,
+          transformOrigin: `${LEVER_ARM_IMAGE.pivotX * 100}% ${LEVER_ARM_IMAGE.pivotY * 100}%`,
+          transform: [{ rotate }],
         }}
       >
         <Animated.View
@@ -285,105 +313,93 @@ export const StartLever = memo(function StartLever({
           style={[
             styles.glow,
             {
-              left: -knobSize * 0.12,
-              top: -knobSize * 0.12,
-              width: knobSize * 1.24,
-              height: knobSize * 1.24,
-              borderRadius: knobSize * 0.62,
+              left: -ball * 0.15,
+              top: -ball * 0.15,
+              width: ball * 1.3,
+              height: ball * 1.3,
+              borderRadius: ball * 0.65,
               opacity: glow,
             },
           ]}
         />
-        {knobAsset ? (
-          <View style={[styles.center, { width: knobSize, height: knobSize }]}>
-            <Image
-              source={knobAsset}
-              resizeMode="contain"
-              style={{ position: "absolute", width: knobSize, height: knobSize }}
-            />
-            {LEVER_KNOB_MARK === "play" && <PlayMark size={knobSize} />}
-          </View>
+        {armAsset ? (
+          <Image source={armAsset} resizeMode="stretch" style={{ position: "absolute", width: A.width, height: A.height }} />
         ) : (
-          <View
-            style={[
-              styles.knob,
-              { width: knobSize, height: knobSize, borderRadius: knobSize / 2 },
-            ]}
-          >
-            <LinearGradient
-              colors={[saTheme.leverKnobLight, saTheme.leverKnobMain, saTheme.leverKnobEdge]}
-              locations={[0, 0.55, 1]}
-              style={[StyleSheet.absoluteFill, { borderRadius: knobSize / 2 }]}
-            />
-            {/* 플라스틱 광택 */}
+          <>
             <View
-              style={{
-                position: "absolute",
-                top: knobSize * 0.1,
-                left: knobSize * 0.22,
-                width: knobSize * 0.56,
-                height: knobSize * 0.2,
-                borderRadius: knobSize * 0.1,
-                backgroundColor: "rgba(255,255,255,0.35)",
-              }}
+              style={[
+                styles.fallbackRod,
+                { left: A.width * 0.4, width: A.width * 0.2, top: ball * 0.8, height: A.height - ball * 0.8 },
+              ]}
             />
-            {LEVER_KNOB_MARK === "play" && <PlayMark size={knobSize} />}
-          </View>
+            <View style={[styles.fallbackBall, { width: ball, height: ball, borderRadius: ball / 2 }]} />
+          </>
         )}
       </Animated.View>
+
+      {/* 축 덮개 */}
+      {hubAsset ? (
+        <Image source={hubAsset} resizeMode="stretch" style={{ position: "absolute", ...G.hub }} />
+      ) : (
+        <View style={[styles.fallbackHub, { ...G.hub, borderRadius: G.hub.width / 2 }]} />
+      )}
+
+      {/* 처음 몇 Level: 당기는 방향 안내 화살표 */}
+      {guideVisible && (
+        <Animated.View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            left: guideX - guideSize / 2,
+            top: guideY - guideSize / 2,
+            opacity: guide.interpolate({ inputRange: [0, 1], outputRange: [0.95, 0.55] }),
+            transform: [
+              { translateY: guide.interpolate({ inputRange: [0, 1], outputRange: [0, guideSize * 0.45] }) },
+            ],
+          }}
+        >
+          <Ionicons name="arrow-down" size={guideSize} color="#FFF8E1" style={styles.guide} />
+        </Animated.View>
+      )}
     </View>
   );
 });
 
-/** 손잡이 가운데 ▶ 기호 (흰색 + 살짝 그림자). 시각적 중심을 맞추려고 오른쪽으로 조금 옮김 */
-function PlayMark({ size }: { size: number }) {
-  return (
-    <Ionicons
-      name="play"
-      size={size * 0.46}
-      color="#FFFFFF"
-      style={[styles.mark, { marginLeft: size * 0.06 }]}
-    />
-  );
-}
-
 const styles = StyleSheet.create({
-  center: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  bracket: {
-    position: "absolute",
-    backgroundColor: saTheme.frameWoodDeep,
-    borderWidth: 2,
-    borderColor: "#4A2C18",
-  },
-  track: {
-    position: "absolute",
-    backgroundColor: saTheme.leverTrack,
-    borderWidth: 2,
-    borderColor: "#3A2414",
-  },
-  knob: {
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 3,
-    borderColor: saTheme.leverKnobEdge,
-    shadowColor: "#3A1A08",
-    shadowOpacity: 0.35,
-    shadowRadius: 5,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 6,
-  },
-  mark: {
-    textShadowColor: "rgba(120,40,10,0.6)",
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 2,
-  },
   glow: {
     position: "absolute",
     backgroundColor: saTheme.hintGlow,
     borderWidth: 3,
     borderColor: saTheme.hintEdge,
+  },
+  guide: {
+    textShadowColor: "rgba(90,50,15,0.85)",
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 4,
+  },
+  fallbackMount: {
+    position: "absolute",
+    backgroundColor: saTheme.leverTrack,
+    borderWidth: 2,
+    borderColor: "#3A2414",
+  },
+  fallbackRod: {
+    position: "absolute",
+    backgroundColor: "#C9A24A",
+    borderRadius: 4,
+  },
+  fallbackBall: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    backgroundColor: saTheme.leverKnobMain,
+    borderWidth: 3,
+    borderColor: saTheme.leverKnobEdge,
+  },
+  fallbackHub: {
+    position: "absolute",
+    backgroundColor: "#D9A93F",
+    borderWidth: 2,
+    borderColor: "#7A5520",
   },
 });

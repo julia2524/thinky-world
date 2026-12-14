@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Rotate Lab 이미지 검수 시트 (npm run rotate-lab:check 로 다시 만듦)
+scripts/rotate-lab/report/

@@ -183,7 +183,11 @@ export function GameScreen({ navigation, route }: Props) {
 
     // 퍼즐 시작 전 안내 등 "힌트로 세지 않는" 경우: 별은 그대로, 여우가 시작 방법만 다시 안내
     if (consumed === false) {
-      setFoxMessage((prev) => ({ kind: "hint", text: guide.intro, key: prev.key + 1 }));
+      setFoxMessage((prev) => ({
+        kind: "hint",
+        text: guide.intro,
+        key: prev.key + 1,
+      }));
       setSpeechVisible(true);
       return;
     }

@@ -32,6 +32,7 @@ import {
 } from "../components/StartLever";
 import {
   FRAME_INNER_INSET,
+  ROUND_DOTS_Y,
   saTheme,
   TILE_GAP_RATIO,
   timing,
@@ -51,6 +52,8 @@ type Props = {
   height: number;
   /** 퍼즐판을 화면 정가운데(제목과 같은 선)에 두기 위해 오른쪽으로 옮길 양 (px) */
   centerShift?: number;
+  /** 처음 몇 Level: 레버 옆에 당기는 방향 화살표 */
+  showPullGuide?: boolean;
   onRoundCleared: () => void;
   onUndoAvailableChange?: (canUndo: boolean) => void;
   onInteractionStart?: () => void;
@@ -79,6 +82,7 @@ export const SecretArchitectRound = forwardRef<SecretArchitectRoundHandle, Props
       width,
       height,
       centerShift = 0,
+      showPullGuide = false,
       onRoundCleared,
       onUndoAvailableChange,
       onInteractionStart,
@@ -248,7 +252,7 @@ export const SecretArchitectRound = forwardRef<SecretArchitectRoundHandle, Props
               {
                 left: L.boardLeft,
                 width: L.board,
-                top: L.boardTop + (L.inset - dot) / 2,
+                top: L.boardTop + L.inset * ROUND_DOTS_Y - dot / 2,
                 gap: dot * 0.6,
               },
             ]}
@@ -281,6 +285,7 @@ export const SecretArchitectRound = forwardRef<SecretArchitectRoundHandle, Props
           geometry={L.lever}
           enabled={game.phase === "preview"}
           highlighted={game.phase === "preview" && game.hint !== null}
+          showGuide={showPullGuide}
           onPull={handlePull}
         />
       </View>

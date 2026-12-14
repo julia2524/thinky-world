@@ -130,6 +130,7 @@ export const SecretArchitectBoard = forwardRef<GameBoardHandle, GameBoardProps>(
             width={size.width}
             height={size.height}
             centerShift={screenShift}
+            showPullGuide={stageNumber <= 3}
             onRoundCleared={handleRoundCleared}
             onUndoAvailableChange={onUndoAvailableChange}
             onInteractionStart={onInteractionStart}

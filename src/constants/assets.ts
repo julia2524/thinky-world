@@ -9,6 +9,8 @@ export const A = {
   gameScreen: {
     titleBanner: require("../../assets/gameScreen/title-banner.png"),
     blockBuilder: require("../../assets/backgrounds/block-builder-bg.png"),
+    rotateLab: require("../../assets/backgrounds/rotate-lab-bg.png"),
+    secretArchitect: require("../../assets/backgrounds/secret-architect.png"),
     blockTray: require("../../assets/gameScreen/block-tray.webp"),
     speechBubble: require("../../assets/gameScreen/speech-bubble.png"),
     blockPlate: require("../../assets/gameScreen/block-plate.png"),

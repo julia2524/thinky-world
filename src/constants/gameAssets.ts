@@ -14,8 +14,8 @@ import { A } from "./assets";
 /** 게임별 플레이 배경 (가로형 16:9, 퍼즐 영역이 되는 중앙은 너무 복잡하지 않게) */
 export const gameBackgrounds: Record<GameId, ImageSourcePropType> = {
   blockBuilder: A.gameScreen.blockBuilder,
-  rotateLab: A.stagemap.stagemap2,
-  secretArchitect: A.stagemap.stagemap3,
+  rotateLab: A.gameScreen.rotateLab,
+  secretArchitect: A.gameScreen.secretArchitect,
   patternMachine: A.stagemap.stagemap4,
   balanceLab: A.stagemap.stagemap5,
   // blockBuilder: require("../../assets/game/bg-block-builder.jpg"),
