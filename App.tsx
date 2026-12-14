@@ -10,6 +10,7 @@ import { preloadImageAssets } from "./src/utils/preloadAssets";
 import { blockBuilderAssets } from "./src/features/block-builder/theme/blockBuilderTheme";
 import { secretArchitectAssets } from "./src/features/secretArchitect/theme/secretArchitectTheme";
 import { getLevelPicture } from "./src/features/secretArchitect/stages/levelPictures";
+import { rotateLabAssets } from "./src/features/rotateLab/theme/rotateLabTheme";
 
 export default function App() {
   const [isAssetsReady, setIsAssetsReady] = useState(false);
@@ -46,6 +47,8 @@ export default function App() {
       ...Object.values(A.stagemap),
       ...blockBuilderCellAssets,
       ...secretArchitectChrome,
+      // Rotate Lab 원형 장치 · 선택지 카드
+      ...Object.values(rotateLabAssets).filter((src): src is NonNullable<typeof src> => Boolean(src)),
     ];
 
     preloadImageAssets(criticalAssets).finally(() => {

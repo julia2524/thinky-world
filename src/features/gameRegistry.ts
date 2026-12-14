@@ -3,11 +3,20 @@ import type { GameId } from "../design-system";
 import { GamePlaceholderBoard } from "../components/game/GamePlaceholderBoard";
 import type { GameBoardComponent } from "./gameBoardTypes";
 import { BlockBuilderBoard } from "./block-builder/screens/BlockBuilderBoard";
-import { TOTAL_LEVELS as BLOCK_BUILDER_LEVELS } from "./block-builder/data/puzzles";
+import {
+  ROUNDS_PER_LEVEL as BLOCK_BUILDER_ROUNDS,
+  TOTAL_LEVELS as BLOCK_BUILDER_LEVELS,
+} from "./block-builder/data/puzzles";
 import { SecretArchitectBoard } from "./secretArchitect/screens/SecretArchitectBoard";
 import { RotateLabBoard } from "./rotateLab/screens/RotateLabBoard";
-import { TOTAL_LEVELS as ROTATE_LAB_LEVELS } from "./rotateLab/stages/levelConfigs";
-import { TOTAL_LEVELS as SECRET_ARCHITECT_LEVELS } from "./secretArchitect/stages/levelConfigs";
+import {
+  ROUNDS_PER_LEVEL as ROTATE_LAB_ROUNDS,
+  TOTAL_LEVELS as ROTATE_LAB_LEVELS,
+} from "./rotateLab/stages/levelConfigs";
+import {
+  ROUNDS_PER_LEVEL as SECRET_ARCHITECT_ROUNDS,
+  TOTAL_LEVELS as SECRET_ARCHITECT_LEVELS,
+} from "./secretArchitect/stages/levelConfigs";
 
 /**
  * gameId → GameBoard 연결표.
@@ -44,4 +53,15 @@ export function isLevelBasedGame(gameId: GameId): boolean {
 
 export function getGameTotalLevels(gameId: GameId, fallback = 25): number {
   return levelCounts[gameId] ?? fallback;
+}
+
+/** Level 하나의 Round 수 (개발자 테스트 패널에서 Round 바로 가기에 사용). 없으면 1 */
+const roundCounts: Partial<Record<GameId, number>> = {
+  blockBuilder: BLOCK_BUILDER_ROUNDS,
+  secretArchitect: SECRET_ARCHITECT_ROUNDS,
+  rotateLab: ROTATE_LAB_ROUNDS,
+};
+
+export function getGameRoundsPerLevel(gameId: GameId): number {
+  return roundCounts[gameId] ?? 1;
 }

@@ -1,4 +1,4 @@
-import type { DistractorKind, LevelConfig } from "../types/rotateLab.types";
+import type { DistractorKind, LevelConfig, PolygonLevel } from "../types/rotateLab.types";
 
 /**
  * Rotate Lab 25 Levels × 3 Rounds 난이도 표 (지침서 §5).
@@ -32,37 +32,11 @@ type Row = {
 };
 
 /**
- * 레벨별 사물 (assets/rotateLab/objects/<이름>/). 지침서 후보 순서 그대로이며, 검수 스크립트의
- * "레벨 순서 추천"을 보고 바꿔도 된다. 이미지가 아직 없거나 검수를 통과하지 못한 레벨은 블록 도형으로 대신한다.
- * 21~25 는 아직 미정 (null).
+ * 레벨별 사물 이미지 퍼즐 (assets/rotateLab/objects/<이름>/) — 보류.
+ * 사물 그림은 "회전"보다 "같은 그림 찾기"가 되어서, 지금은 모든 레벨을 블록 도형(평면도형의 돌리기)으로 한다.
+ * 이미지 퍼즐 엔진은 남겨 두었으니, 다시 쓰려면 여기에 사물 이름을 넣으면 된다.
  */
-const OBJECTS: (string | null)[] = [
-  "feather", // 1 깃털
-  "leaf", // 2 나뭇잎
-  "key", // 3 열쇠
-  "shell", // 4 조개
-  "mushroom", // 5 버섯
-  "lantern", // 6 랜턴
-  "potion", // 7 물약병
-  "acorn", // 8 도토리
-  "pinecone", // 9 솔방울
-  "shovel", // 10 작은 삽
-  "amulet", // 11 부적
-  "crystal", // 12 수정 장식
-  "stone-tablet", // 13 고대 석판
-  "flute", // 14 피리
-  "magic-bell", // 15 마법 종
-  "ancient-key", // 16 고대 열쇠
-  "relic", // 17 장식 유물
-  "mask", // 18 가면
-  "royal-ornament", // 19 왕실 장식
-  "magic-wand", // 20 마법 지팡이
-  null, // 21
-  null, // 22
-  null, // 23
-  null, // 24
-  null, // 25
-];
+const OBJECTS: (string | null)[] = Array(25).fill(null);
 
 /** (이미지 퍼즐) 카드 방향: 초반은 0°·90° 만, 이후 네 방향 모두 */
 const cardRotationsFor = (level: number) => (level <= 5 ? [0, 90] : level <= 10 ? [0, 90, 180] : [0, 90, 180, 270]);
@@ -111,13 +85,61 @@ const rows: Row[] = [
   { blocks: [7, 7], distractors: [M, MT, MT], steps: [4, 4], mixed: true, color: "solid", features: [7, 10], tags: ["거울 쌍둥이 오답 2", "최고 난이도"] },
 ];
 
-/** 새 지침서(이미지 제작 및 퍼즐 설계): 거울 반사 오답은 쓰지 않는다 → 블록 도형에서도 쌍둥이 오답으로 바꿈 */
-const noMirror = (k: DistractorKind): DistractorKind => (k === "mirror" || k === "mirrorTwin" ? "twin" : k);
+/*
+ * 평면도형(모눈 위 다각형) 난이도 표 — 지금 Rotate Lab 의 실제 문제는 이 표로 만든다.
+ * (위의 블록 도형 표는 평면도형을 만들지 못할 때만 쓰는 안전장치)
+ *
+ *  - 꼭짓점 수 · 오목한 꼭짓점 수 · 모눈 크기가 점점 늘어난다
+ *  - 오답: similar(꼭짓점 하나를 한 칸 옮김) → nearOutline(외곽 크기도 같음) → twin(오목한 곳 수·넓이까지 거의 같음)
+ *         mirror(뒤집은 모양) · mirrorTwin(뒤집고 꼭짓점 하나를 옮긴 모양)
+ *  - 모눈: 15레벨까지 보여 주고(칸을 세며 비교 가능), 16레벨부터 숨긴다
+ */
+const P = (
+  grid: [number, number],
+  vertices: [number, number],
+  concave: [number, number],
+  distractors: [DistractorKind, DistractorKind, DistractorKind],
+  showGrid = true,
+  minAngle = 35,
+): PolygonLevel => ({ grid, vertices, concave, distractors, showGrid, minAngle });
+
+const POLYGON: PolygonLevel[] = [
+  // 1~5: 꼭짓점 4~5개 (교과서 사다리꼴 같은 도형), 뒤집은 모양은 3레벨부터
+  P([3, 3], [4, 4], [0, 0], [S, S, N]),
+  P([3, 3], [4, 4], [0, 0], [S, N, N]),
+  P([3, 4], [4, 5], [0, 1], [S, N, M]),
+  P([4, 4], [5, 5], [0, 1], [N, N, M]),
+  P([4, 4], [5, 5], [1, 1], [N, T, M]),
+  // 6~10: 꼭짓점 5~6개, 오목한 곳 1~2개
+  P([4, 4], [5, 6], [1, 1], [N, T, M]),
+  P([4, 4], [6, 6], [1, 2], [N, T, M]),
+  P([4, 4], [6, 6], [1, 2], [T, T, M]),
+  P([4, 5], [6, 6], [1, 2], [T, T, M]),
+  P([4, 5], [6, 7], [1, 2], [T, T, M]),
+  // 11~15: 뒤집고 꼭짓점을 옮긴 오답 등장
+  P([4, 5], [6, 7], [1, 2], [T, M, MT]),
+  P([5, 5], [6, 7], [1, 2], [T, M, MT]),
+  P([5, 5], [7, 7], [1, 2], [T, M, MT]),
+  P([5, 5], [7, 7], [2, 2], [T, M, MT]),
+  P([5, 5], [7, 8], [2, 3], [T, M, MT]),
+  // 16~20: 모눈 없이 모양만 보고 비교
+  P([5, 5], [6, 7], [1, 2], [T, M, MT], false),
+  P([5, 5], [7, 7], [1, 2], [T, M, MT], false),
+  P([5, 5], [7, 7], [2, 2], [T, M, MT], false),
+  P([5, 5], [7, 8], [2, 3], [T, M, MT], false),
+  P([5, 5], [8, 8], [2, 3], [T, M, MT], false, 30),
+  // 21~25: 뒤집은 모양 오답 2개 이상 · 꼭짓점 8개
+  P([5, 5], [7, 8], [2, 3], [M, MT, MT], false, 30),
+  P([5, 5], [8, 8], [2, 3], [M, MT, MT], false, 30),
+  P([5, 6], [8, 8], [2, 3], [M, MT, MT], false, 30),
+  P([5, 6], [8, 9], [2, 3], [M, MT, MT], false, 30),
+  P([6, 6], [8, 9], [3, 3], [M, MT, MT], false, 30),
+];
 
 export const levelConfigs: LevelConfig[] = rows.map((r, i) => ({
   level: i + 1,
   blocks: r.blocks,
-  distractors: r.distractors.map(noMirror) as LevelConfig["distractors"],
+  distractors: r.distractors,
   differentMaxSimilarity: r.maxSim ?? 0.6,
   differentSizeDelta: r.sizeDelta ?? 0,
   rotationSteps: r.steps,
@@ -128,6 +150,7 @@ export const levelConfigs: LevelConfig[] = rows.map((r, i) => ({
   difficultyTags: r.tags,
   object: OBJECTS[i] ?? undefined,
   cardRotations: cardRotationsFor(i + 1),
+  polygon: POLYGON[i],
 }));
 
 export const TOTAL_LEVELS = levelConfigs.length;

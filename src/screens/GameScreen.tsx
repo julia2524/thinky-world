@@ -16,6 +16,7 @@ import { gameBackgrounds } from "../constants/gameAssets";
 import { calcStars, gameGuides, TOTAL_STAGES } from "../data/gameGuides";
 import {
   getGameBoard,
+  getGameRoundsPerLevel,
   getGameTotalLevels,
   isLevelBasedGame,
 } from "../features/gameRegistry";
@@ -32,18 +33,14 @@ import {
 import type { GameOverlayType } from "../components";
 import type { FoxMessageKind } from "../components/game/GameHintSystem";
 
-import {
-  TOTAL_LEVELS,
-  ROUNDS_PER_LEVEL,
-} from "../features/block-builder/data/puzzles";
-
-import { saveLevelResult } from "../features/progress/progressStorage";
+import { resetAllProgress, saveLevelResult } from "../features/progress/progressStorage";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Game">;
 
 type FoxMessage = { kind: FoxMessageKind; text: string; key: number };
 
-const SHOW_TEST_CONTROLS = false;
+/** 개발자 테스트 패널 (Level · Round 바로 가기). 개발 빌드(__DEV__)에서만 보이고, false 로 바꾸면 숨김 */
+const SHOW_TEST_CONTROLS = true;
 
 /**
  * 다섯 게임이 함께 쓰는 공통 플레이 화면.
@@ -72,13 +69,13 @@ export function GameScreen({ navigation, route }: Props) {
     key: 0,
   });
 
-  const isBlockBuilder = gameId === "blockBuilder";
   // Level 안에 Round 가 있는 게임 (Block Builder, Secret Architect …)
   const levelBased = isLevelBasedGame(gameId);
 
   const [testRound, setTestRound] = useState(1);
 
-  const showTestControls = __DEV__ && SHOW_TEST_CONTROLS && isBlockBuilder;
+  const showTestControls = __DEV__ && SHOW_TEST_CONTROLS;
+  const roundsPerLevel = getGameRoundsPerLevel(gameId);
 
   // 힌트를 쓸수록 획득 가능한 별이 줄어듭니다. (재시작하면 함께 초기화)
   const stars = calcStars(hintsUsed);
@@ -124,21 +121,22 @@ export function GameScreen({ navigation, route }: Props) {
   };
 
   const handleTestLevelChange = (direction: -1 | 1) => {
-    const nextLevel = levelNumber + direction;
+    const nextLevel = currentLevel + direction;
 
-    if (nextLevel < 1 || nextLevel > TOTAL_LEVELS) return;
+    if (nextLevel < 1 || nextLevel > totalLevels) return;
 
-    navigation.replace("Game", {
-      gameId,
-      levelNumber: nextLevel,
-      stageNumber: 1,
-    });
+    navigation.replace(
+      "Game",
+      levelBased
+        ? { gameId, levelNumber: nextLevel, stageNumber: 1 }
+        : { gameId, levelNumber, stageNumber: nextLevel },
+    );
   };
 
   const handleTestRoundChange = (direction: -1 | 1) => {
     const nextRound = testRound + direction;
 
-    if (nextRound < 1 || nextRound > ROUNDS_PER_LEVEL) return;
+    if (nextRound < 1 || nextRound > roundsPerLevel) return;
 
     boardRef.current?.setTestRound?.(nextRound);
 
@@ -155,6 +153,14 @@ export function GameScreen({ navigation, route }: Props) {
       key: prev.key + 1,
     }));
   };
+  const [progressResetDone, setProgressResetDone] = useState(false);
+  const handleTestResetProgress = () => {
+    void resetAllProgress().then(() => {
+      console.log("[PROGRESS RESET] 모든 게임 진행도를 지웠습니다");
+      setProgressResetDone(true);
+    });
+  };
+
   /* ───────── 게임 진행 ───────── */
 
   const restartPuzzle = () => {
@@ -271,7 +277,6 @@ export function GameScreen({ navigation, route }: Props) {
   // console.log("[LEVEL TEST]", {
   //   routeLevelNumber: levelNumber,
   //   routeStageNumber: stageNumber,
-  //   boardLevel: isBlockBuilder ? levelNumber : stageNumber,
   // });
   /* ───────── 화면 ───────── */
 
@@ -318,12 +323,12 @@ export function GameScreen({ navigation, route }: Props) {
           onUndoAvailableChange={setCanUndo}
           onInteractionStart={handleInteractionStart}
           titleCenterX={titleCenterX}
-          onRoundChange={isBlockBuilder ? setTestRound : undefined}
+          onRoundChange={setTestRound}
         />
       </GameLayout>
       {showTestControls && (
         <View style={styles.testControls}>
-          <Text style={styles.testTitle}>🛠 BLOCK BUILDER TEST</Text>
+          <Text style={styles.testTitle}>🛠 TEST · {gameId}</Text>
 
           <View style={styles.testRow}>
             <Text style={styles.testLabel}>LEVEL</Text>
@@ -331,45 +336,52 @@ export function GameScreen({ navigation, route }: Props) {
             <Pressable
               style={styles.testButton}
               onPress={() => handleTestLevelChange(-1)}
-              disabled={levelNumber <= 1}
-            >
-              <Text style={styles.testButtonText}>−</Text>
-            </Pressable>
-
-            <Text style={styles.testValue}>{levelNumber}</Text>
-
-            <Pressable
-              style={styles.testButton}
-              onPress={() => handleTestLevelChange(1)}
-              disabled={levelNumber >= TOTAL_LEVELS}
-            >
-              <Text style={styles.testButtonText}>+</Text>
-            </Pressable>
-          </View>
-
-          <View style={styles.testRow}>
-            <Text style={styles.testLabel}>ROUND</Text>
-
-            <Pressable
-              style={styles.testButton}
-              onPress={() => handleTestRoundChange(-1)}
-              disabled={testRound <= 1}
+              disabled={currentLevel <= 1}
             >
               <Text style={styles.testButtonText}>−</Text>
             </Pressable>
 
             <Text style={styles.testValue}>
-              {testRound} / {ROUNDS_PER_LEVEL}
+              {currentLevel} / {totalLevels}
             </Text>
 
             <Pressable
               style={styles.testButton}
-              onPress={() => handleTestRoundChange(1)}
-              disabled={testRound >= ROUNDS_PER_LEVEL}
+              onPress={() => handleTestLevelChange(1)}
+              disabled={currentLevel >= totalLevels}
             >
               <Text style={styles.testButtonText}>+</Text>
             </Pressable>
           </View>
+
+          {roundsPerLevel > 1 && (
+            <View style={styles.testRow}>
+              <Text style={styles.testLabel}>ROUND</Text>
+
+              <Pressable
+                style={styles.testButton}
+                onPress={() => handleTestRoundChange(-1)}
+                disabled={testRound <= 1}
+              >
+                <Text style={styles.testButtonText}>−</Text>
+              </Pressable>
+
+              <Text style={styles.testValue}>
+                {testRound} / {roundsPerLevel}
+              </Text>
+
+              <Pressable
+                style={styles.testButton}
+                onPress={() => handleTestRoundChange(1)}
+                disabled={testRound >= roundsPerLevel}
+              >
+                <Text style={styles.testButtonText}>+</Text>
+              </Pressable>
+            </View>
+          )}
+          <Pressable style={styles.testResetButton} onPress={handleTestResetProgress}>
+            <Text style={styles.testResetText}>{progressResetDone ? "✓ 초기화됨" : "진행도 초기화"}</Text>
+          </Pressable>
         </View>
       )}
       <GameOverlay
@@ -397,6 +409,20 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: colors.skyLight,
+  },
+  testResetButton: {
+    marginTop: 6,
+    paddingVertical: 6,
+    borderRadius: 10,
+    backgroundColor: "#FDECEC",
+    borderWidth: 1,
+    borderColor: "#F2B8B8",
+    alignItems: "center",
+  },
+  testResetText: {
+    fontSize: 11,
+    fontWeight: "800",
+    color: "#B0413E",
   },
   testControls: {
     position: "absolute",

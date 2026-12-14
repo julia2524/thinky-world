@@ -28,6 +28,18 @@ import {
   validateImagePuzzle,
 } from "../../src/features/rotateLab/engine/imagePuzzle";
 import { levelConfigs, ROUNDS_PER_LEVEL } from "../../src/features/rotateLab/stages/levelConfigs";
+import {
+  createPolygonLevelPuzzles,
+  isCorrectPolygonChoice,
+  polygonEliminationOrder,
+  validatePolygonPuzzle,
+} from "../../src/features/rotateLab/engine/polygonGenerator";
+import {
+  isChiral as polyIsChiral,
+  isSameByRotation as polySame,
+  mirrorPoly,
+  rotatePoly,
+} from "../../src/features/rotateLab/engine/polygon";
 import type { RotatePuzzle, Shape } from "../../src/features/rotateLab/types/rotateLab.types";
 
 const args = Object.fromEntries(
@@ -202,6 +214,33 @@ for (const cfg of levelConfigs) {
   const twoTargets = JSON.parse(JSON.stringify(p));
   twoTargets.choices.find((c: { image: string }) => c.image !== "target").image = "target";
   check(validateImagePuzzle(twoTargets).some((e) => e.includes("정답(기준 그림) 카드가 2개")), "정답 카드 2개를 잡지 못함");
+}
+
+console.log("\n8) 평면도형 (모눈 위 다각형)");
+{
+  const L = [
+    { x: 0, y: 0 }, { x: 2, y: 0 }, { x: 2, y: 1 }, { x: 1, y: 1 }, { x: 1, y: 2 }, { x: 0, y: 2 },
+  ];
+  const trap = [{ x: 0, y: 0 }, { x: 3, y: 0 }, { x: 3, y: 1 }, { x: 0, y: 3 }];
+  check(polySame(trap, rotatePoly(trap, 1)) && polySame(trap, rotatePoly(trap, 3)), "돌린 도형을 같은 모양으로 보지 못함");
+  check(!polySame(trap, mirrorPoly(trap)) && polyIsChiral(trap), "뒤집은 사다리꼴을 다른 모양으로 보지 못함");
+  check(!polyIsChiral(L), "대각선 대칭인 ㄱ자 도형은 뒤집어도 같은 모양");
+  let maxMs = 0;
+  for (const cfg of levelConfigs) {
+    for (let k = 0; k < 10; k++) {
+      const t0 = Date.now();
+      const ps = createPolygonLevelPuzzles(cfg, ROUNDS_PER_LEVEL, mulberry32(cfg.level * 100 + k));
+      maxMs = Math.max(maxMs, Date.now() - t0);
+      for (const p of ps) {
+        const errs = validatePolygonPuzzle(p);
+        check(errs.length === 0, errs.join(" / "));
+        check(p.choices.filter((c) => isCorrectPolygonChoice(p, c)).length === 1, `L${cfg.level}: 정답이 하나가 아님`);
+        const order = polygonEliminationOrder(p);
+        check(order.length === 3 && !order.includes(p.correctChoiceId), `L${cfg.level}: 힌트 순서에 정답이 들어감`);
+      }
+    }
+  }
+  console.log(`  25 레벨 × 3 라운드 × 10번 생성 · 검증 (레벨 1개 최대 ${maxMs}ms)`);
 }
 
 if (args.samples) {

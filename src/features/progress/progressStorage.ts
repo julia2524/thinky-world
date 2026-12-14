@@ -156,3 +156,8 @@ export async function saveLevelResult({
 
   return nextProgress;
 }
+
+/** (개발자 테스트용) 모든 게임의 진행도를 지운다 — 별·클리어 기록이 모두 처음 상태로 */
+export async function resetAllProgress(): Promise<void> {
+  await AsyncStorage.removeItem(STORAGE_KEY);
+}

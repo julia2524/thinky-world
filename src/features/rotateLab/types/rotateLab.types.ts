@@ -66,6 +66,24 @@ export type LevelConfig = {
   object?: string;
   /** (이미지 퍼즐) 카드에 보여 줄 수 있는 방향(도). 예: [0, 90] 은 쉬움, [0, 90, 180, 270] 은 다양 */
   cardRotations: number[];
+  /** 평면도형 퍼즐 설정. 있으면 이 레벨은 평면도형(모눈 위 다각형)으로 낸다 */
+  polygon?: PolygonLevel;
+};
+
+/** 평면도형(모눈 위 다각형) 레벨 설정 */
+export type PolygonLevel = {
+  /** 모눈 크기(칸) [최소, 최대] — 도형이 차지하는 가로·세로 중 긴 쪽 */
+  grid: [number, number];
+  /** 꼭짓점 수 [최소, 최대] */
+  vertices: [number, number];
+  /** 오목한 꼭짓점 수 [최소, 최대] */
+  concave: [number, number];
+  /** 가장 뾰족한 각의 최솟값(도) — 너무 뾰족한 모양 거르기 */
+  minAngle: number;
+  /** 카드·장치에 모눈을 보여 줄지 (모눈이 있으면 칸을 세며 비교할 수 있어 쉬움) */
+  showGrid: boolean;
+  /** 오답 3개의 종류 */
+  distractors: [DistractorKind, DistractorKind, DistractorKind];
 };
 
 /** 선택지 카드 하나 */
@@ -133,4 +151,33 @@ export type RotateImagePuzzle = {
   difficultyTags: string[];
 };
 
-export type AnyRotatePuzzle = RotatePuzzle | RotateImagePuzzle;
+/* ───────── 평면도형 퍼즐 ───────── */
+
+export type PolygonChoice = {
+  choiceId: string;
+  /** 꼭짓점(모눈점) 목록, 회전 0 상태 */
+  poly: Cell[];
+  /** 카드에 보여 줄 방향 */
+  rotation: Quarter;
+  /** 개발·검증용 (정답 판정에는 쓰지 않음) */
+  kind: "correct" | DistractorKind;
+};
+
+/** 한 Round 의 평면도형 퍼즐 (교과서 "평면도형의 돌리기") */
+export type RotatePolygonPuzzle = {
+  kind: "polygon";
+  levelId: number;
+  round: number;
+  /** 모눈 크기(칸) — 카드와 장치에 그리는 모눈 한 변 */
+  grid: number;
+  showGrid: boolean;
+  targetPoly: Cell[];
+  targetStartRotation: Quarter;
+  targetRotationSequence: RotationStep[];
+  rotationDuration: number;
+  choices: PolygonChoice[];
+  correctChoiceId: string;
+  difficultyTags: string[];
+};
+
+export type AnyRotatePuzzle = RotatePuzzle | RotateImagePuzzle | RotatePolygonPuzzle;

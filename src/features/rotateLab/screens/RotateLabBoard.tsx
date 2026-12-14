@@ -12,6 +12,7 @@ import type { GameBoardHandle, GameBoardProps } from "../../gameBoardTypes";
 import type { AnyRotatePuzzle } from "../types/rotateLab.types";
 import { createLevelPuzzles } from "../engine/generator";
 import { createImageLevelPuzzles } from "../engine/imagePuzzle";
+import { createPolygonLevelPuzzles } from "../engine/polygonGenerator";
 import { OBJECT_ASSETS } from "../stages/objectAssets.generated";
 import {
   getLevelConfig,
@@ -43,6 +44,14 @@ export const RotateLabBoard = forwardRef<GameBoardHandle, GameBoardProps>(functi
   const objectAsset = cfg.object ? OBJECT_ASSETS[cfg.object] : undefined;
 
   const [puzzles] = useState<AnyRotatePuzzle[]>(() => {
+    // 평면도형(모눈 위 다각형) — 지금 Rotate Lab 의 기본 문제
+    if (cfg.polygon) {
+      try {
+        return createPolygonLevelPuzzles(cfg, ROUNDS_PER_LEVEL, Math.random, ROTATION_DURATION_MS);
+      } catch (e) {
+        console.error(e); // 만들지 못하면 아래 블록 도형으로 대신
+      }
+    }
     if (cfg.object && objectAsset) {
       return createImageLevelPuzzles(cfg, cfg.object, ROUNDS_PER_LEVEL, Math.random, ROTATION_DURATION_MS);
     }
@@ -82,6 +91,11 @@ export const RotateLabBoard = forwardRef<GameBoardHandle, GameBoardProps>(functi
     () => ({
       undo: () => {},
       showHint: (level) => roundRef.current?.showHint(level) ?? false,
+      // 개발자 테스트: Round 바로 가기 (GameScreen 의 테스트 패널)
+      setTestRound: (r: number) => {
+        solvedCalled.current = false;
+        setRound(r);
+      },
     }),
     [],
   );

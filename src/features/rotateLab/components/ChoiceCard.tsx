@@ -13,6 +13,8 @@ type Props = {
   choiceId: string;
   /** 카드 안에 보여 줄 도형·그림 (끌면 이것만 움직임) */
   children: React.ReactNode;
+  /** 카드 판에 붙어 있어 끌어도 움직이지 않는 것 (예: 모눈) */
+  background?: React.ReactNode;
   left: number;
   top: number;
   size: number;
@@ -38,6 +40,7 @@ type Props = {
 export const ChoiceCard = memo(function ChoiceCard({
   choiceId,
   children,
+  background,
   left,
   top,
   size,
@@ -176,12 +179,18 @@ export const ChoiceCard = memo(function ChoiceCard({
       {/* 카드 판 (움직이지 않음) */}
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: fade }]}>
         {asset ? (
-          <Image source={asset} resizeMode="stretch" style={StyleSheet.absoluteFill} />
+          <Image
+            source={asset}
+            resizeMode="stretch"
+            // absoluteFill 만으로는 이미지가 원본 크기로 그려져서, 크기를 직접 준다
+            style={{ position: "absolute", left: 0, top: 0, width: size, height: size }}
+          />
         ) : (
           <View style={[StyleSheet.absoluteFill, styles.card, { borderRadius: size * 0.12, borderWidth: Math.max(2, size * 0.045) }]}>
             <View style={[styles.cardInner, { borderRadius: size * 0.08, margin: size * 0.05 }]} />
           </View>
         )}
+        {background && <View style={[StyleSheet.absoluteFill, styles.center]}>{background}</View>}
       </Animated.View>
 
       {/* 블록 도형 (끌면 이것만 움직임) */}

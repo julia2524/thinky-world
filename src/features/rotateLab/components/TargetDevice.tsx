@@ -4,15 +4,17 @@ import { LinearGradient } from "expo-linear-gradient";
 
 import type { ImageSourcePropType } from "react-native";
 
-import type { Shape } from "../types/rotateLab.types";
+import type { Cell, Shape } from "../types/rotateLab.types";
 import { ShapeView, shapeSpan } from "./ShapeView";
 import { ObjectImage } from "./ObjectImage";
-import { DEVICE_DISC_RATIO, rlTheme, rotateLabAssets } from "../theme/rotateLabTheme";
+import { PolygonView } from "./PolygonView";
+import { DEVICE_DISC_RATIO, rlTheme, rotateLabAssets, type GemKind } from "../theme/rotateLabTheme";
 
 /** 장치에 보여 줄 기준: 블록 도형 또는 사물 그림 (둘 다 처음 방향으로 놓인 상태) */
 export type TargetVisual =
   | { kind: "blocks"; cells: Shape; colors: string[] }
-  | { kind: "image"; source: ImageSourcePropType; startRotation: number };
+  | { kind: "image"; source: ImageSourcePropType; startRotation: number }
+  | { kind: "polygon"; poly: Cell[]; grid: number; showGrid: boolean; gem: GemKind };
 
 type Props = {
   left: number;
@@ -99,7 +101,12 @@ export const TargetDevice = memo(function TargetDevice({
       />
 
       {asset ? (
-        <Image source={asset} resizeMode="contain" style={StyleSheet.absoluteFill} />
+        <Image
+          source={asset}
+          resizeMode="contain"
+          // absoluteFill 만으로는 이미지가 원본 크기로 그려져서, 크기를 직접 준다
+          style={{ position: "absolute", left: 0, top: 0, width: size, height: size }}
+        />
       ) : (
         <>
           {/* 청록 링 + 금테 */}
@@ -200,6 +207,15 @@ export const TargetDevice = memo(function TargetDevice({
       >
         {visual.kind === "blocks" ? (
           <ShapeView cells={visual.cells} colors={visual.colors} cell={cell} box={box} />
+        ) : visual.kind === "polygon" ? (
+          <PolygonView
+            poly={visual.poly}
+            grid={visual.grid}
+            showGrid={visual.showGrid}
+            gem={visual.gem}
+            size={box}
+            gridColor={rlTheme.polyGridOnDevice}
+          />
         ) : (
           <ObjectImage source={visual.source} size={box} rotation={visual.startRotation} />
         )}

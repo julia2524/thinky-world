@@ -7,13 +7,19 @@ import { transformKeepOrder } from "../engine/shape";
 import { eliminationOrder } from "../engine/generator";
 import { isCorrectChoice } from "../engine/validate";
 import { imageEliminationOrder } from "../engine/imagePuzzle";
+import {
+  isCorrectPolygonChoice,
+  polygonAt,
+  polygonEliminationOrder,
+} from "../engine/polygonGenerator";
+import { PolygonView } from "../components/PolygonView";
 import type { ObjectAsset } from "../stages/objectAssets.generated";
 import { useRotateLabRound } from "../hooks/useRotateLabRound";
 import { TargetDevice, type TargetVisual } from "../components/TargetDevice";
 import { ChoiceCard, type DropResult } from "../components/ChoiceCard";
 import { ShapeView, shapeSpan } from "../components/ShapeView";
 import { ObjectImage } from "../components/ObjectImage";
-import { rlTheme } from "../theme/rotateLabTheme";
+import { gemForLevel, rlTheme } from "../theme/rotateLabTheme";
 
 export type RotateLabRoundHandle = {
   showHint: (level: number) => boolean;
@@ -51,6 +57,10 @@ export const RotateLabRound = forwardRef<RotateLabRoundHandle, Props>(function R
   const judge = useCallback(
     (choiceId: string) => {
       if (puzzle.kind === "image") return choiceId === puzzle.correctChoiceId;
+      if (puzzle.kind === "polygon") {
+        const c = puzzle.choices.find((x) => x.choiceId === choiceId);
+        return !!c && isCorrectPolygonChoice(puzzle, c);
+      }
       const choice = puzzle.choices.find((c) => c.choiceId === choiceId);
       return !!choice && isCorrectChoice(puzzle, choice);
     },
@@ -60,7 +70,9 @@ export const RotateLabRound = forwardRef<RotateLabRoundHandle, Props>(function R
     () =>
       puzzle.kind === "image"
         ? imageEliminationOrder(puzzle, objectAsset?.similarity ?? [0, 0, 0])
-        : eliminationOrder(puzzle),
+        : puzzle.kind === "polygon"
+          ? polygonEliminationOrder(puzzle)
+          : eliminationOrder(puzzle),
     [puzzle, objectAsset],
   );
 
@@ -78,7 +90,7 @@ export const RotateLabRound = forwardRef<RotateLabRoundHandle, Props>(function R
     const pad = 6 * s;
     const gapH = 14 * s;
     const gapV = 10 * s;
-    const card = Math.floor(Math.min(height * 0.3, (width - pad * 2 - gapH * 3) / 4, 118 * s));
+    const card = Math.floor(Math.min(height * 0.32, (width - pad * 2 - gapH * 3) / 4, 140 * s));
     const topH = height - card - gapV - pad * 2;
     const device = Math.floor(Math.min(topH, width * 0.55));
 
@@ -104,6 +116,14 @@ export const RotateLabRound = forwardRef<RotateLabRoundHandle, Props>(function R
   const targetVisual = useMemo<TargetVisual>(() => {
     if (puzzle.kind === "image" && objectAsset)
       return { kind: "image", source: objectAsset.target, startRotation: puzzle.targetStartRotation };
+    if (puzzle.kind === "polygon")
+      return {
+        kind: "polygon",
+        poly: polygonAt(puzzle.targetPoly, puzzle.targetStartRotation),
+        grid: puzzle.grid,
+        showGrid: puzzle.showGrid,
+        gem: gemForLevel(puzzle.levelId),
+      };
     if (puzzle.kind === "blocks")
       return {
         kind: "blocks",
@@ -121,6 +141,17 @@ export const RotateLabRound = forwardRef<RotateLabRoundHandle, Props>(function R
         k === "target" ? objectAsset.target : objectAsset.wrong[k === "wrong1" ? 0 : k === "wrong2" ? 1 : 2];
       return puzzle.choices.map((c) => <ObjectImage source={src(c.image)} size={box} rotation={c.rotation} />);
     }
+    if (puzzle.kind === "polygon")
+      return puzzle.choices.map((c) => (
+        <PolygonView
+          poly={polygonAt(c.poly, c.rotation)}
+          grid={puzzle.grid}
+          showGrid={puzzle.showGrid}
+          gem={gemForLevel(puzzle.levelId)}
+          size={box}
+          layer="gem"
+        />
+      ));
     if (puzzle.kind === "blocks")
       return puzzle.choices.map((c) => {
         const cells = transformKeepOrder(c.shape, c.rotation);
@@ -129,6 +160,21 @@ export const RotateLabRound = forwardRef<RotateLabRoundHandle, Props>(function R
       });
     return [];
   }, [puzzle, objectAsset, L.card]);
+
+  /** 카드 판에 붙어 있는 모눈 (도형을 끌어도 모눈은 카드에 그대로 남음) */
+  const cardGrid = useMemo(() => {
+    if (puzzle.kind !== "polygon" || !puzzle.showGrid) return null;
+    return (
+      <PolygonView
+        poly={puzzle.targetPoly}
+        grid={puzzle.grid}
+        showGrid
+        gem={gemForLevel(puzzle.levelId)}
+        size={L.card * 0.74}
+        layer="grid"
+      />
+    );
+  }, [puzzle, L.card]);
 
   /* ───────── 드래그 · 놓기 ───────── */
   const [hovered, setHovered] = useState(false);
@@ -189,7 +235,7 @@ export const RotateLabRound = forwardRef<RotateLabRoundHandle, Props>(function R
       {/* Round 표시 (● ○ ○) — 장치 위쪽 가운데 */}
       <View
         pointerEvents="none"
-        style={[styles.dots, { left: L.deviceLeft, width: L.device, top: Math.max(0, L.deviceTop - dot * 0.4), gap: dot * 0.6 }]}
+        style={[styles.dots, { left: L.deviceLeft, width: L.device, top: Math.max(0, L.deviceTop - dot * 1.5), gap: dot * 0.6 }]}
       >
         {Array.from({ length: totalRounds }, (_, i) => {
           const done = i < round - 1 || (i === round - 1 && game.placedId !== null);
@@ -212,6 +258,7 @@ export const RotateLabRound = forwardRef<RotateLabRoundHandle, Props>(function R
 
       {puzzle.choices.map((choice, i) => (
         <ChoiceCard
+          background={cardGrid}
           key={choice.choiceId}
           choiceId={choice.choiceId}
           left={L.cards[i].left}

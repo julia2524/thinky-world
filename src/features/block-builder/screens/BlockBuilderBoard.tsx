@@ -25,7 +25,7 @@ import {
  */
 export const BlockBuilderBoard = forwardRef<GameBoardHandle, GameBoardProps>(
   function BlockBuilderBoard(
-    { stageNumber, onSolved, onUndoAvailableChange, onInteractionStart },
+    { stageNumber, onSolved, onUndoAvailableChange, onInteractionStart, onRoundChange },
     ref,
   ) {
     const [size, setSize] = useState<{ width: number; height: number } | null>(
@@ -45,6 +45,11 @@ export const BlockBuilderBoard = forwardRef<GameBoardHandle, GameBoardProps>(
       () => ({
         undo: () => roundRef.current?.undo(),
         showHint: (level) => roundRef.current?.showHint(level),
+        // 개발자 테스트: Round 바로 가기 (GameScreen 의 테스트 패널)
+        setTestRound: (r: number) => {
+          solvedCalled.current = false;
+          setRound(r);
+        },
       }),
       [],
     );
@@ -73,7 +78,8 @@ export const BlockBuilderBoard = forwardRef<GameBoardHandle, GameBoardProps>(
     // 새 라운드가 시작되면 되돌리기 버튼을 끈다 (새 Round 컴포넌트가 다시 알려 줌)
     useEffect(() => {
       onUndoAvailableChange?.(false);
-    }, [round, onUndoAvailableChange]);
+      onRoundChange?.(round);
+    }, [round, onUndoAvailableChange, onRoundChange]);
 
     return (
       <View style={styles.root} onLayout={handleLayout}>

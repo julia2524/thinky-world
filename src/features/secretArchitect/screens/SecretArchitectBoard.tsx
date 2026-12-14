@@ -74,6 +74,11 @@ export const SecretArchitectBoard = forwardRef<GameBoardHandle, GameBoardProps>(
         undo: () => roundRef.current?.undo(),
         // 아직 Round 화면이 없으면(그림 로딩 중) 힌트로 세지 않음
         showHint: (level) => roundRef.current?.showHint(level) ?? false,
+        // 개발자 테스트: Round 바로 가기 (GameScreen 의 테스트 패널)
+        setTestRound: (r: number) => {
+          solvedCalled.current = false;
+          setRound(r);
+        },
       }),
       [],
     );
