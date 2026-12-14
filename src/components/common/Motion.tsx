@@ -9,6 +9,12 @@ type Base = {
 
 const ease = Easing.inOut(Easing.sin);
 
+/*
+ * 아래 움직임 효과들은 모두 "장식"이라 터치를 받지 않는다 (pointerEvents="none").
+ * 그래서 구름·반짝이·나비가 버튼이나 랜드마크 위를 지나가도 아래 것이 그대로 눌린다.
+ * (Pressable 안에 넣으면 터치는 바깥 Pressable 이 받는다)
+ */
+
 /** 위아래로 둥실 */
 export function Float({
   children,
@@ -46,7 +52,7 @@ export function Float({
     outputRange: [0, -amplitude],
   });
   return (
-    <Animated.View style={[style, { transform: [{ translateY }] }]}>
+    <Animated.View pointerEvents="none" style={[style, { transform: [{ translateY }] }]}>
       {children}
     </Animated.View>
   );
@@ -89,7 +95,7 @@ export function Drift({
     outputRange: [0, distance],
   });
   return (
-    <Animated.View style={[style, { transform: [{ translateX }] }]}>
+    <Animated.View pointerEvents="none" style={[style, { transform: [{ translateX }] }]}>
       {children}
     </Animated.View>
   );
@@ -129,7 +135,7 @@ export function Fly({
     outputRange: [from, to],
   });
   return (
-    <Animated.View style={[style, { transform: [{ translateX }] }]}>
+    <Animated.View pointerEvents="none" style={[style, { transform: [{ translateX }] }]}>
       {children}
     </Animated.View>
   );
@@ -172,7 +178,7 @@ export function Twinkle({
     outputRange: [0.75, 1.15],
   });
   return (
-    <Animated.View style={[style, { opacity, transform: [{ scale }] }]}>
+    <Animated.View pointerEvents="none" style={[style, { opacity, transform: [{ scale }] }]}>
       {children}
     </Animated.View>
   );

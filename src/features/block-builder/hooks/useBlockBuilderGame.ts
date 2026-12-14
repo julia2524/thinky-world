@@ -19,6 +19,7 @@ import {
   type OccupancyMap,
 } from "../logic/placement";
 import { addRotation, type PieceState } from "../logic/interaction";
+import { haptic } from "../../../utils/haptics";
 
 type Options = {
   puzzle: BlockBuilderPuzzle;
@@ -101,19 +102,28 @@ export function useBlockBuilderGame({
       snapshot: PieceState[],
       pieceId: PieceId,
       next: { rotation: Rotation; placement: { x: number; y: number } | null },
+      /** 회전 버튼으로 돌린 것인지 (진동 종류가 다름) */
+      opts?: { rotate?: boolean },
     ) => {
       const list = piecesRef.current.map((p) =>
         p.id === pieceId
           ? { ...p, rotation: next.rotation, placement: next.placement }
           : p,
       );
-      if (!samePieces(list, snapshot)) {
+      const changed = !samePieces(list, snapshot);
+      if (changed) {
         historyRef.current.push(snapshot);
         setHistoryLength(historyRef.current.length);
       }
       commit(list);
-      if (checkSolved(puzzle.targetCells, placedBoardPieces(list)))
+      if (checkSolved(puzzle.targetCells, placedBoardPieces(list))) {
         setSolved(true);
+        haptic.correct();
+      } else if (changed && opts?.rotate) {
+        haptic.tap(); // 돌리기: 판 위든 트레이든 가장 가벼운 "똑"
+      } else if (changed && next.placement) {
+        haptic.place(); // 블록을 판에 놓음: 조금 더 또렷한 "톡"
+      }
     },
     [commit, placedBoardPieces, puzzle],
   );
@@ -136,7 +146,7 @@ export function useBlockBuilderGame({
     const newCells = rotateCells(getPiece(cur.id).cells, newRotation);
 
     if (!cur.placement) {
-      commitMove(snapshot, cur.id, { rotation: newRotation, placement: null });
+      commitMove(snapshot, cur.id, { rotation: newRotation, placement: null }, { rotate: true });
       return true;
     }
     const oldB = getBounds(getCells(cur));
@@ -156,10 +166,12 @@ export function useBlockBuilderGame({
     for (const [dx, dy] of offsets) {
       const cells = getPieceCellsAt(newCells, bx + dx, by + dy);
       if (validatePlacement(cells, targetSet, occ).valid) {
-        commitMove(snapshot, cur.id, {
-          rotation: newRotation,
-          placement: { x: bx + dx, y: by + dy },
-        });
+        commitMove(
+          snapshot,
+          cur.id,
+          { rotation: newRotation, placement: { x: bx + dx, y: by + dy } },
+          { rotate: true },
+        );
         return true;
       }
     }

@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from "react";
 import {
   Animated,
   Image,
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -17,6 +16,7 @@ import { A } from "../../constants/assets";
 import { useGameScale } from "../../hooks/useGameScale";
 
 import { Float, Twinkle } from "../common/Motion";
+import { HapticPressable as Pressable } from "../common/HapticPressable";
 
 const MODAL_RIBBON_FRAME = A.ui.modalRibbonFrame;
 const BTN_GREEN_EMPTY = A.ui.greenButton;

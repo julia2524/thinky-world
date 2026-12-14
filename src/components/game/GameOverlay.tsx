@@ -1,7 +1,6 @@
 import React from "react";
 import {
   Image,
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -13,6 +12,7 @@ import { GameId, spacing, typography } from "../../design-system";
 import { gameGuides } from "../../data/gameGuides";
 import { useGameScale } from "../../hooks/useGameScale";
 import { A } from "../../constants/assets";
+import { HapticPressable as Pressable } from "../common/HapticPressable";
 
 const MODAL_RIBBON_FRAME = require("../../../assets/ui/modal-wood-frame.webp");
 const BTN_GREEN_EMPTY = A.ui.greenButton;

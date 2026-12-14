@@ -228,6 +228,7 @@ export const RotateLabRound = forwardRef<RotateLabRoundHandle, Props>(function R
         angle={game.angle}
         glow={game.glow}
         pop={game.pop}
+        reveal={puzzle.kind === "polygon" ? game.reveal : undefined}
         inviting={game.unlocked && game.placedId === null && game.phase !== "correct"}
         hovered={hovered}
       />

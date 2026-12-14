@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from "react";
 import {
   Animated,
   Image,
-  Pressable,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -16,6 +15,7 @@ import { MAX_STARS } from "../../data/gameGuides";
 import { starIcon } from "../../constants/gameAssets";
 import { useGameScale } from "../../hooks/useGameScale";
 import { A } from "../../constants/assets";
+import { HapticPressable as Pressable } from "../common/HapticPressable";
 
 type Props = {
   gameId: GameId;

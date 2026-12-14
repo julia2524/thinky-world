@@ -11,6 +11,7 @@ import {
 import { createScramble, pushTrail, trailFromWalk } from "../engine/scramble";
 import { findHintMove } from "../engine/hint";
 import { timing } from "../theme/secretArchitectTheme";
+import { haptic } from "../../../utils/haptics";
 
 /**
  * 한 Round 의 게임 상태.
@@ -97,7 +98,10 @@ export function useSlidingPuzzle(config: RoundConfig) {
       setTiles(next);
       trailRef.current = pushTrail(trailRef.current, next);
       setHint(null);
-      if (isSolved(next)) setPhase("solved");
+      if (isSolved(next)) {
+        setPhase("solved");
+        haptic.correct();
+      }
     },
     [],
   );
@@ -113,6 +117,7 @@ export function useSlidingPuzzle(config: RoundConfig) {
       tilesRef.current = next;
       historyRef.current.push({ from: pos, to });
       setHistoryLength(historyRef.current.length);
+      haptic.tap();
       commit(next);
       return true;
     },

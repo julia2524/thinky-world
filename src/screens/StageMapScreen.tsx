@@ -10,7 +10,6 @@ import {
   FlatList,
   Image,
   ImageSourcePropType,
-  Pressable,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -33,6 +32,7 @@ import {
   getGameProgress,
   type GameProgress,
 } from "../features/progress/progressStorage";
+import { HapticPressable as Pressable } from "../components/common/HapticPressable";
 
 type Props = NativeStackScreenProps<RootStackParamList, "StageMap">;
 

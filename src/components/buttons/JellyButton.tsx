@@ -1,6 +1,5 @@
 import React from "react";
 import {
-  Pressable,
   StyleProp,
   StyleSheet,
   Text,
@@ -16,6 +15,7 @@ import {
   spacing,
   typography,
 } from "../../design-system";
+import { HapticPressable as Pressable } from "../common/HapticPressable";
 
 type Props = {
   label: string;

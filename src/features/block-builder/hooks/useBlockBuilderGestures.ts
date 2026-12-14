@@ -23,6 +23,7 @@ import { rotateCells } from "../logic/cells";
 import { getPiece } from "../data/pieceLibrary";
 import { DRAG_LIFT_CELLS } from "../theme/blockBuilderTheme";
 import type { BlockBuilderGame } from "./useBlockBuilderGame";
+import { haptic } from "../../../utils/haptics";
 
 type Options = {
   layout: BoardLayout | null;
@@ -215,6 +216,7 @@ export function useBlockBuilderGestures({
       cells,
     });
     g.setSelectedId(state.id);
+    haptic.tap(); // 조각을 집음
     onStartRef.current?.();
     updateGhost(rt);
   };
@@ -223,6 +225,7 @@ export function useBlockBuilderGestures({
 
   const rotateDragBy = (rt: Runtime, steps: number) => {
     rt.rotation = addRotation(rt.rotation, steps);
+    haptic.tap(); // 끄는 중에 두 번째 손가락으로 돌림
     const cells = cellsAt(rt.pieceId, rt.rotation);
     setTopLeftFromCenter(rt.center, cells); // 중심 고정, 가로/세로가 바뀜
     setDragView({

@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from "react";
 import {
   Image,
   ImageSourcePropType,
-  Pressable,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -22,6 +21,7 @@ import {
   getAllGameProgress,
   type GameProgress,
 } from "../features/progress/progressStorage";
+import { HapticPressable as Pressable } from "../components/common/HapticPressable";
 
 // ───────── 조정 포인트 ─────────
 const SHOW_GUIDES = false; // true: 배경 기준 0.1 격자 (pos, DECO 맞출 때만)
@@ -175,7 +175,7 @@ export function MainWorldScreen({ onSelectGame }: Props) {
   const foxH = clamp(Math.min(stageH * 0.36, 175 * s, foxRoom), 60, 400);
 
   // 랜드마크 & 명판 크기 확대 (가독성 개선)
-  const lmH = stageH * 0.21;
+  const lmH = stageH * 0.2;
   const plaqueW = lmH * 1.75;
 
   return (
@@ -223,26 +223,7 @@ export function MainWorldScreen({ onSelectGame }: Props) {
         <AssetImage source={A.deco.bird} width={DECO.bird.w * stageW} />
       </Fly>
 
-      {/* 물보라 / 꽃 / 나비 */}
-      <Float
-        amplitude={3 * s}
-        duration={1800}
-        style={{
-          position: "absolute",
-          left: sx(DECO.splash.x),
-          top: sy(DECO.splash.y),
-        }}
-      >
-        <AssetImage source={A.deco.splash} width={DECO.splash.w * stageW} />
-      </Float>
-      {DECO.flowers.map((f, i) => (
-        <View
-          key={i}
-          style={{ position: "absolute", left: sx(f.x), top: sy(f.y) }}
-        >
-          <AssetImage source={A.deco.flower} width={f.w * stageW} />
-        </View>
-      ))}
+      {/* 나비 (물보라·꽃 장식은 새 배경에 폭포와 꽃이 그려져 있어서 뺌) */}
       <Float
         amplitude={8 * s}
         duration={1700}
@@ -258,8 +239,11 @@ export function MainWorldScreen({ onSelectGame }: Props) {
         />
       </Float>
 
-      {/* 랜드마크 */}
-      {games.map((g, i) => (
+      {/* 랜드마크: 위쪽에 있는 것을 나중에 그려서, 서로 살짝 겹칠 때 위쪽 랜드마크의 명판이 눌리게 */}
+      {games
+        .map((g, i) => ({ g, i }))
+        .sort((a, b) => b.g.pos.y - a.g.pos.y)
+        .map(({ g, i }) => (
         <Landmark
           key={g.id}
           game={g}
@@ -274,21 +258,7 @@ export function MainWorldScreen({ onSelectGame }: Props) {
         />
       ))}
 
-      {/* 앞쪽 나뭇잎 */}
-      <View
-        pointerEvents="none"
-        style={{
-          position: "absolute",
-          left: stageLeft,
-          width: stageW,
-          bottom: 0,
-          height: stageH * 0.22,
-          justifyContent: "flex-end",
-          overflow: "hidden",
-        }}
-      >
-        <AssetImage source={A.deco.leaves} width={stageW} />
-      </View>
+      {/* 앞쪽 나뭇잎 장식은 새 배경에 꽃·잎이 그려져 있어서 뺌 (A.deco.leaves) */}
 
       {/* 반짝임 */}
       {DECO.sparkles.map((sp, i) => (

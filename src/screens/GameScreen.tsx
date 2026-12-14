@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   AppState,
   BackHandler,
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -34,6 +33,7 @@ import type { GameOverlayType } from "../components";
 import type { FoxMessageKind } from "../components/game/GameHintSystem";
 
 import { resetAllProgress, saveLevelResult } from "../features/progress/progressStorage";
+import { HapticPressable as Pressable } from "../components/common/HapticPressable";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Game">;
 

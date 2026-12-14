@@ -1,7 +1,8 @@
 import React from "react";
-import { Pressable, StyleProp, StyleSheet, ViewStyle } from "react-native";
+import { StyleProp, StyleSheet, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors, shadows } from "../../design-system";
+import { HapticPressable as Pressable } from "../common/HapticPressable";
 
 type Props = {
   icon: React.ComponentProps<typeof Ionicons>["name"];

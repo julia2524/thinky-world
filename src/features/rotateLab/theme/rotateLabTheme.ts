@@ -46,6 +46,9 @@ export const rlTheme = {
   polyStroke: "#5B3A22",
   polyGrid: "rgba(110, 120, 200, 0.45)",
   polyGridOnDevice: "rgba(255, 255, 255, 0.45)",
+  /** 장치 속 기준 도형: 색 없는 그림자 자리 (정답을 꽂으면 보석으로 채워짐) */
+  polyShadowFill: "rgba(80, 52, 30, 0.42)",
+  polyShadowEdge: "rgba(80, 52, 30, 0.7)",
 } as const;
 
 export const rlTiming = {

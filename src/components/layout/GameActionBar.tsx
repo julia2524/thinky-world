@@ -2,13 +2,13 @@ import React from "react";
 import {
   Image,
   ImageSourcePropType,
-  Pressable,
   StyleSheet,
   View,
 } from "react-native";
 
 import { useGameScale } from "../../hooks/useGameScale";
 import { A } from "../../constants/assets";
+import { HapticPressable as Pressable } from "../common/HapticPressable";
 
 type Props = {
   onRestart: () => void;

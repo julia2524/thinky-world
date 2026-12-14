@@ -1,6 +1,5 @@
 import React from "react";
 import {
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -17,6 +16,7 @@ import {
   spacing,
   typography,
 } from "../../design-system";
+import { HapticPressable as Pressable } from "../common/HapticPressable";
 
 type GameSelectionCardProps = {
   title: string;

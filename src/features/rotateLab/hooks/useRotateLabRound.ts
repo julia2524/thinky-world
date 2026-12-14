@@ -3,6 +3,7 @@ import { Animated, Easing } from "react-native";
 
 import type { AnyRotatePuzzle } from "../types/rotateLab.types";
 import { rlTiming } from "../theme/rotateLabTheme";
+import { haptic } from "../../../utils/haptics";
 
 /**
  * 한 Round 의 상태 머신 (지침서 §6).
@@ -62,6 +63,8 @@ export function useRotateLabRound(
   const angle = useRef(new Animated.Value(0)).current;
   const glow = useRef(new Animated.Value(0)).current;
   const pop = useRef(new Animated.Value(1)).current;
+  /** 0 = 장치 속 기준 도형이 그림자, 1 = 정답 보석으로 채워짐 */
+  const reveal = useRef(new Animated.Value(0)).current;
 
   const running = useRef<Animated.CompositeAnimation | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -154,6 +157,7 @@ export function useRotateLabRound(
     const p = phaseRef.current;
     if (!unlockedRef.current || p === "dragging" || p === "correct" || p === "solved") return;
     setPhase("dragging");
+    haptic.tap();
     callbacks.current.onInteractionStart?.();
   }, []);
 
@@ -163,9 +167,11 @@ export function useRotateLabRound(
       if (phaseRef.current !== "dragging") return false;
       if (callbacks.current.judge(choiceId)) {
         setPhase("correct"); // 이 순간부터 다른 카드는 잡히지 않음
+        haptic.correct();
         return true;
       }
       setPhase("wrong");
+      haptic.wrong();
       later(() => phaseRef.current === "wrong" && setPhase("observing"), 420);
       return false;
     },
@@ -192,6 +198,8 @@ export function useRotateLabRound(
         }).start();
       });
       Animated.parallel([
+        // 그림자 자리에 보석이 촥 채워짐
+        Animated.timing(reveal, { toValue: 1, duration: 180, easing: Easing.out(Easing.quad), useNativeDriver: true }),
         Animated.sequence([
           Animated.timing(glow, { toValue: 1, duration: 260, useNativeDriver: true }),
           Animated.timing(glow, { toValue: 0.35, duration: 700, useNativeDriver: true }),
@@ -205,7 +213,7 @@ export function useRotateLabRound(
       later(() => callbacks.current.onRoundCleared(), rlTiming.solvedHoldMs);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [glow, pop, angle],
+    [glow, pop, angle, reveal],
   );
 
   /**
@@ -244,6 +252,7 @@ export function useRotateLabRound(
     angle,
     glow,
     pop,
+    reveal,
     grab,
     submit,
     cancel,

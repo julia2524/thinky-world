@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useRef } from "react";
+import React, { memo, useRef } from "react";
 import { Animated, Image, StyleSheet, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 
@@ -28,6 +28,8 @@ type Props = {
   glow: Animated.Value;
   /** 정답 때 도형이 통 튀어 오름 */
   pop: Animated.Value;
+  /** (평면도형) 0 = 그림자 자리, 1 = 보석으로 채워짐 */
+  reveal?: Animated.Value;
   /** 카드를 꽂을 수 있는 동안: 원판 둘레에 금빛 점선이 은은하게 숨 쉼 ("여기에 꽂아!") */
   inviting: boolean;
   /** 끌고 있는 카드가 장치 위에 올라와 있음 (놓으면 검사) */
@@ -47,32 +49,14 @@ export const TargetDevice = memo(function TargetDevice({
   angle,
   glow,
   pop,
+  reveal,
   inviting,
   hovered,
 }: Props) {
   const asset = rotateLabAssets.deviceFrame;
-  const breathe = useRef(new Animated.Value(0)).current;
-  const focus = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    if (!inviting) {
-      breathe.stopAnimation();
-      breathe.setValue(0);
-      return;
-    }
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(breathe, { toValue: 1, duration: 900, useNativeDriver: true }),
-        Animated.timing(breathe, { toValue: 0, duration: 900, useNativeDriver: true }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [inviting, breathe]);
-
-  useEffect(() => {
-    Animated.spring(focus, { toValue: hovered ? 1 : 0, friction: 6, useNativeDriver: true }).start();
-  }, [hovered, focus]);
+  // reveal 이 없으면(다른 퍼즐 종류) 처음부터 채워진 상태
+  const filled = useRef(new Animated.Value(1)).current;
+  const revealed = reveal ?? filled;
   const disc = size * DEVICE_DISC_RATIO;
   const box = disc * 0.68;
   const cell = visual.kind === "blocks" ? Math.min(box / shapeSpan(visual.cells), disc * 0.17) : 0;
@@ -174,25 +158,6 @@ export const TargetDevice = memo(function TargetDevice({
         </>
       )}
 
-      {/* 꽂는 자리 표시: 원판 둘레 금빛 점선 (꽂을 수 있을 때 숨 쉬고, 카드가 올라오면 밝게) */}
-      <Animated.View
-        style={[
-          styles.socket,
-          {
-            left: (size - disc * 1.06) / 2,
-            top: (size - disc * 1.06) / 2,
-            width: disc * 1.06,
-            height: disc * 1.06,
-            borderRadius: disc * 0.53,
-            borderWidth: Math.max(2, size * 0.018),
-            opacity: Animated.add(
-              breathe.interpolate({ inputRange: [0, 1], outputRange: [inviting ? 0.35 : 0, inviting ? 0.85 : 0] }),
-              focus,
-            ),
-            transform: [{ scale: focus.interpolate({ inputRange: [0, 1], outputRange: [1, 1.05] }) }],
-          },
-        ]}
-      />
 
       {/* 기준 도형 (원판 가운데에서 회전) */}
       <Animated.View
@@ -208,14 +173,21 @@ export const TargetDevice = memo(function TargetDevice({
         {visual.kind === "blocks" ? (
           <ShapeView cells={visual.cells} colors={visual.colors} cell={cell} box={box} />
         ) : visual.kind === "polygon" ? (
-          <PolygonView
-            poly={visual.poly}
-            grid={visual.grid}
-            showGrid={visual.showGrid}
-            gem={visual.gem}
-            size={box}
-            gridColor={rlTheme.polyGridOnDevice}
-          />
+          <>
+            {/* 평소엔 그림자 자리만 돌고, 정답을 꽂으면 그 자리에 보석이 촥 채워진다 */}
+            <PolygonView poly={visual.poly} grid={visual.grid} showGrid={false} gem={visual.gem} size={box} variant="shadow" />
+            <Animated.View
+              style={{
+                position: "absolute",
+                left: 0,
+                top: 0,
+                opacity: revealed,
+                transform: [{ scale: revealed.interpolate({ inputRange: [0, 1], outputRange: [1.15, 1] }) }],
+              }}
+            >
+              <PolygonView poly={visual.poly} grid={visual.grid} showGrid={false} gem={visual.gem} size={box} layer="gem" />
+            </Animated.View>
+          </>
         ) : (
           <ObjectImage source={visual.source} size={box} rotation={visual.startRotation} />
         )}
@@ -228,12 +200,6 @@ const styles = StyleSheet.create({
   glow: {
     position: "absolute",
     backgroundColor: "rgba(255, 213, 102, 0.55)",
-  },
-  socket: {
-    position: "absolute",
-    borderStyle: "dashed",
-    borderColor: rlTheme.gold,
-    backgroundColor: "rgba(255, 231, 156, 0.12)",
   },
   ring: {
     borderWidth: 2,

@@ -1,6 +1,6 @@
 import React, { memo, useId, useMemo } from "react";
 import { View } from "react-native";
-import Svg, { ClipPath, Defs, G, Line, Polygon } from "react-native-svg";
+import Svg, { Defs, Line, LinearGradient, Polygon, Stop } from "react-native-svg";
 
 import type { Cell } from "../types/rotateLab.types";
 import { GEM_PALETTES, rlTheme, type GemKind } from "../theme/rotateLabTheme";
@@ -19,24 +19,28 @@ type Props = {
   /** 모눈 선 색 (카드 위 / 장치 위에서 다르게) */
   gridColor?: string;
   /**
-   * 그릴 층: "all" 모눈 + 보석 / "gem" 보석만 / "grid" 모눈만.
-   * 카드에서는 모눈은 카드 판에, 보석은 손가락을 따라 움직이는 층에 따로 그린다.
+   * 그릴 층: "all" 모눈 + 도형 / "gem" 도형만 / "grid" 모눈만.
+   * 카드에서는 모눈은 카드 판에, 도형은 손가락을 따라 움직이는 층에 따로 그린다.
    */
   layer?: "all" | "gem" | "grid";
+  /**
+   * 모양: "gem" 색이 있는 보석 / "shadow" 색 없는 그림자 자리 (장치 속 기준 도형:
+   * 정답 카드를 꽂으면 이 자리에 보석이 촥 채워진다)
+   */
+  variant?: "gem" | "shadow";
 };
 
 type P = { x: number; y: number };
 
-const mix = (a: readonly number[], b: readonly number[], t: number) =>
-  `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
-const shade = (a: readonly number[], f: number) => `rgb(${a.map((v) => Math.round(v * f)).join(",")})`;
+const rgb = (c: readonly number[]) => `rgb(${c.map((v) => Math.round(v)).join(",")})`;
+const mixc = (a: readonly number[], b: readonly number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
 const pts = (ps: P[]) => ps.map((p) => `${p.x},${p.y}`).join(" ");
 
 /** 위쪽 왼편에서 비치는 빛 (화면 기준) */
 const LIGHT = { x: -0.6, y: -0.8 };
 
 /**
- * 안쪽으로 d 만큼 들어간 다각형 (각 변과 나란한 선의 교점).
+ * 안쪽으로 d 만큼 들어간 다각형 (각 변과 나란한 선의 교점) + 변마다 바깥쪽 방향.
  * 뾰족한 꼭짓점에서 너무 멀리 튀지 않도록 꼭짓점에서 3d 이내로 묶는다.
  */
 function insetPolygon(poly: P[], d: number): { inner: P[]; outward: P[] } {
@@ -77,9 +81,10 @@ function insetPolygon(poly: P[], d: number): { inner: P[]; outward: P[] } {
 }
 
 /**
- * 모눈 위 평면도형을 보석처럼 그린다 (교과서 "평면도형의 이동" 도형 + 보석 커팅).
- *  - 테두리를 따라 비스듬히 깎인 면: 빛을 받는 쪽은 밝게, 반대쪽은 어둡게
- *  - 가운데 넓은 면 + 밝은 광택 + 반짝이
+ * 모눈 위 평면도형 (교과서 "평면도형의 이동" 도형).
+ *  - gem: 왼쪽 위가 밝고 오른쪽 아래가 짙은 부드러운 그라데이션 + 빛 받는 모서리 안쪽에 가는 밝은 테,
+ *         반대쪽 모서리 안쪽에 옅은 그늘 테 + 진한 바깥 윤곽
+ *  - shadow: 색 없는 반투명 그림자 + 점선 윤곽 ("여기에 맞는 보석을 넣어 봐")
  * 꼭짓점이 늘 모눈점 위에 오도록, 남는 칸은 정수 칸 단위로만 비켜 놓는다.
  */
 export const PolygonView = memo(function PolygonView({
@@ -90,8 +95,9 @@ export const PolygonView = memo(function PolygonView({
   gem,
   gridColor = rlTheme.polyGrid,
   layer = "all",
+  variant = "gem",
 }: Props) {
-  const clipId = `gem${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const gradId = `g${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const palette = GEM_PALETTES[gem];
 
   const g = useMemo(() => {
@@ -103,51 +109,28 @@ export const PolygonView = memo(function PolygonView({
     const offX = Math.floor((grid - maxX) / 2);
     const offY = Math.floor((grid - maxY) / 2);
     const outer = poly.map((p) => ({ x: pad + (p.x + offX) * cell, y: pad + (p.y + offY) * cell }));
+    const xs = outer.map((p) => p.x);
+    const ys = outer.map((p) => p.y);
+    const box = { x1: Math.min(...xs), y1: Math.min(...ys), x2: Math.max(...xs), y2: Math.max(...ys) };
 
-    const bevel = cell * 0.2;
-    const { inner, outward } = insetPolygon(outer, bevel);
+    // 모서리 안쪽 테: 빛을 받는 변은 밝게, 반대쪽 변은 옅은 그늘
+    const { inner, outward } = insetPolygon(outer, cell * 0.11);
+    const rims = outer
+      .map((_, i) => {
+        const o = outward[i];
+        const facing = o.x * LIGHT.x + o.y * LIGHT.y; // 1 = 빛을 정면으로 받음
+        return { a: inner[i], b: inner[(i + 1) % inner.length], facing };
+      })
+      .filter((r) => Math.abs(r.facing) > 0.2);
 
-    const facets = outer.map((a, i) => {
-      const b = outer[(i + 1) % outer.length];
-      const o = outward[i];
-      const lum = 0.5 + 0.5 * (o.x * LIGHT.x + o.y * LIGHT.y);
-      return { points: pts([a, b, inner[(i + 1) % inner.length], inner[i]]), lum };
-    });
-
-    // 광택: 안쪽 면을 가운데 쪽으로 줄이고 빛 쪽(왼쪽 위)으로 살짝 옮김 → 안쪽 면 밖은 잘라 냄
-    const cx = inner.reduce((s, p) => s + p.x, 0) / inner.length;
-    const cy = inner.reduce((s, p) => s + p.y, 0) / inner.length;
-    const shift = cell * 0.12;
-    const gloss = inner.map((p) => ({ x: cx + (p.x - cx) * 0.5 - shift, y: cy + (p.y - cy) * 0.5 - shift }));
-
-    // 반짝이: 광택에서 가장 왼쪽 위 꼭짓점을 가운데 쪽으로 조금 당긴 자리
-    let tl = gloss[0];
-    for (const p of gloss) if (p.x + p.y < tl.x + tl.y) tl = p;
-    const sp = { x: tl.x + (cx - tl.x) * 0.3, y: tl.y + (cy - tl.y) * 0.3 };
-    const r = cell * 0.16;
-    const sparkle = pts([
-      { x: sp.x, y: sp.y - r },
-      { x: sp.x + r * 0.25, y: sp.y - r * 0.25 },
-      { x: sp.x + r, y: sp.y },
-      { x: sp.x + r * 0.25, y: sp.y + r * 0.25 },
-      { x: sp.x, y: sp.y + r },
-      { x: sp.x - r * 0.25, y: sp.y + r * 0.25 },
-      { x: sp.x - r, y: sp.y },
-      { x: sp.x - r * 0.25, y: sp.y - r * 0.25 },
-    ]);
-
-    return { stroke, pad, cell, outer, inner, facets, gloss, sparkle };
+    return { stroke, pad, cell, outer, box, rims };
   }, [poly, grid, size]);
+
+  const showGem = layer !== "grid";
 
   return (
     <View pointerEvents="none" style={{ width: size, height: size }}>
       <Svg width={size} height={size}>
-        <Defs>
-          <ClipPath id={clipId}>
-            <Polygon points={pts(g.inner)} />
-          </ClipPath>
-        </Defs>
-
         {showGrid &&
           layer !== "gem" &&
           Array.from({ length: grid + 1 }, (_, i) => {
@@ -160,38 +143,68 @@ export const PolygonView = memo(function PolygonView({
             );
           })}
 
-        {layer !== "grid" && (
-          <>
-        {/* 깎인 테두리 면 */}
-        {g.facets.map((f, i) => (
-          <Polygon key={i} points={f.points} fill={mix(palette.dark, palette.light, f.lum)} />
-        ))}
-        {/* 가운데 면 */}
-        <Polygon points={pts(g.inner)} fill={`rgb(${palette.base.join(",")})`} />
-        <G clipPath={`url(#${clipId})`}>
-          <Polygon points={pts(g.gloss)} fill={mix(palette.base, palette.light, 0.45)} />
-          <Polygon points={g.sparkle} fill="#FFFFFF" />
-        </G>
-        {/* 면 사이 모서리 선 */}
-        {g.outer.map((p, i) => (
-          <Line
-            key={i}
-            x1={p.x}
-            y1={p.y}
-            x2={g.inner[i].x}
-            y2={g.inner[i].y}
-            stroke={shade(palette.dark, 0.8)}
-            strokeWidth={Math.max(0.75, g.stroke * 0.35)}
+        {showGem && variant === "shadow" && (
+          <Polygon
+            points={pts(g.outer)}
+            fill={rlTheme.polyShadowFill}
+            stroke={rlTheme.polyShadowEdge}
+            strokeWidth={g.stroke}
+            strokeDasharray={`${g.cell * 0.18},${g.cell * 0.12}`}
+            strokeLinejoin="round"
           />
-        ))}
-        {/* 바깥 윤곽 (모양이 또렷하게) */}
-        <Polygon
-          points={pts(g.outer)}
-          fill="none"
-          stroke={shade(palette.dark, 0.55)}
-          strokeWidth={g.stroke}
-          strokeLinejoin="round"
-        />
+        )}
+
+        {showGem && variant === "gem" && (
+          <>
+            <Defs>
+              <LinearGradient
+                id={gradId}
+                x1={g.box.x1}
+                y1={g.box.y1}
+                x2={g.box.x2}
+                y2={g.box.y2}
+                gradientUnits="userSpaceOnUse"
+              >
+                <Stop offset="0" stopColor={rgb(mixc(palette.base, palette.light, 0.55))} />
+                <Stop offset="0.55" stopColor={rgb(palette.base)} />
+                <Stop offset="1" stopColor={rgb(mixc(palette.base, palette.dark, 0.45))} />
+              </LinearGradient>
+            </Defs>
+            <Polygon points={pts(g.outer)} fill={`url(#${gradId})`} />
+            {g.rims.map((r, i) =>
+              r.facing > 0 ? (
+                <Line
+                  key={i}
+                  x1={r.a.x}
+                  y1={r.a.y}
+                  x2={r.b.x}
+                  y2={r.b.y}
+                  stroke="#FFFFFF"
+                  strokeOpacity={0.55 * r.facing}
+                  strokeWidth={g.cell * 0.07}
+                  strokeLinecap="round"
+                />
+              ) : (
+                <Line
+                  key={i}
+                  x1={r.a.x}
+                  y1={r.a.y}
+                  x2={r.b.x}
+                  y2={r.b.y}
+                  stroke={rgb(palette.dark)}
+                  strokeOpacity={0.35 * -r.facing}
+                  strokeWidth={g.cell * 0.07}
+                  strokeLinecap="round"
+                />
+              ),
+            )}
+            <Polygon
+              points={pts(g.outer)}
+              fill="none"
+              stroke={rgb(palette.dark.map((v) => v * 0.55))}
+              strokeWidth={g.stroke}
+              strokeLinejoin="round"
+            />
           </>
         )}
       </Svg>
