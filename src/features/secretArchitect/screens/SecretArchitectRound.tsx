@@ -52,7 +52,7 @@ type Props = {
   height: number;
   /** 퍼즐판을 화면 정가운데(제목과 같은 선)에 두기 위해 오른쪽으로 옮길 양 (px) */
   centerShift?: number;
-  /** 처음 몇 Level: 레버 옆에 당기는 방향 화살표 */
+  /** 처음 몇 Level: 레버 옆에 "아래로 당겨!" 곡선 화살표 */
   showPullGuide?: boolean;
   onRoundCleared: () => void;
   onUndoAvailableChange?: (canUndo: boolean) => void;

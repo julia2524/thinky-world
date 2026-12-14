@@ -14,7 +14,7 @@ import { gameGuides } from "../../data/gameGuides";
 import { useGameScale } from "../../hooks/useGameScale";
 import { A } from "../../constants/assets";
 
-const MODAL_RIBBON_FRAME = require("../../../assets/ui/modal-wood-frame.png");
+const MODAL_RIBBON_FRAME = require("../../../assets/ui/modal-wood-frame.webp");
 const BTN_GREEN_EMPTY = A.ui.greenButton;
 const BTN_AMBER_EMPTY = A.ui.amberButton;
 const BTN_BROWN_EMPTY = A.ui.brownButton;

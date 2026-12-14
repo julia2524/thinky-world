@@ -84,17 +84,17 @@ export type BlockBuilderAssets = {
 
 export const blockBuilderAssets: BlockBuilderAssets = {
   boardPlate: null,
-  targetCell: require("../../../../assets/pieceCells/wood-block1.png"),
+  targetCell: require("../../../../assets/pieceCells/wood-block1.webp"),
   trayPlate: null,
   pieceCells: {
-    blue: require("../../../../assets/pieceCells/wood-blue.png"),
-    orange: require("../../../../assets/pieceCells/wood-orange.png"),
-    green: require("../../../../assets/pieceCells/wood-green.png"),
-    purple: require("../../../../assets/pieceCells/wood-purple.png"),
-    pink: require("../../../../assets/pieceCells/wood-pink.png"),
-    teal: require("../../../../assets/pieceCells/wood-teal.png"),
-    yellow: require("../../../../assets/pieceCells/wood-yellow.png"),
-    red: require("../../../../assets/pieceCells/wood-red.png"),
+    blue: require("../../../../assets/pieceCells/wood-blue.webp"),
+    orange: require("../../../../assets/pieceCells/wood-orange.webp"),
+    green: require("../../../../assets/pieceCells/wood-green.webp"),
+    purple: require("../../../../assets/pieceCells/wood-purple.webp"),
+    pink: require("../../../../assets/pieceCells/wood-pink.webp"),
+    teal: require("../../../../assets/pieceCells/wood-teal.webp"),
+    yellow: require("../../../../assets/pieceCells/wood-yellow.webp"),
+    red: require("../../../../assets/pieceCells/wood-red.webp"),
   },
 };
 

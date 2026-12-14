@@ -93,6 +93,26 @@ export const LEVER_LAYOUT = {
   pulledAngle: 160,
 } as const;
 
+/**
+ * 처음 몇 Level 에서 레버 옆에 보여 주는 "아래로 당겨!" 곡선 화살표.
+ * 손잡이가 지나가는 길 바깥쪽을 따라 위 → 아래로 휘어진다. (손잡이 각도와 같은 기준: 0° = 위, 시계 방향 +)
+ */
+export const LEVER_GUIDE_ARROW = {
+  /** 이 Level 까지만 보여 줌 (한 번 당기면 그 판에서는 사라짐). 0 = 끄기 / 다시 켜려면 3 */
+  untilLevel: 0,
+  /** 화살표가 시작·끝나는 각도 */
+  startAngle: 40,
+  endAngle: 140,
+  /** 구슬 바깥으로 떨어진 거리 (구슬 지름 대비) */
+  gapRatio: 0.12,
+  /** 선 굵기 (손잡이 길이 대비) */
+  thicknessRatio: 0.09,
+  /** 위(노랑) → 아래(빨강) 그라데이션 + 갈색 테두리 */
+  colorStart: [246, 207, 94] as const,
+  colorEnd: [217, 80, 60] as const,
+  outline: "#7A3A1E",
+} as const;
+
 /** 라운드 점(● ○ ○)의 세로 위치: 틀 두께 대비 비율 (0 = 틀 맨 위, 1 = 조각 창 시작). 크림색 띠 가운데쯤 */
 export const ROUND_DOTS_Y = 0.6;
 

@@ -1,9 +1,9 @@
 import React, { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Easing, Image, PanResponder, StyleSheet, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 
 import {
   LEVER_ARM_IMAGE,
+  LEVER_GUIDE_ARROW,
   LEVER_LAYOUT,
   LEVER_MOUNT_IMAGE,
   saTheme,
@@ -27,6 +27,8 @@ export type LeverGeometry = Rect & {
   pivot: { x: number; y: number };
   /** 회전축 ~ 구슬 꼭대기 길이 */
   armLength: number;
+  /** "아래로 당겨!" 곡선 화살표: 회전축을 중심으로 한 원호의 반지름·굵기 */
+  guide: { radius: number; thickness: number };
   /** 퍼즐판 오른쪽 끝에서 레버(돌아가는 범위 포함)가 오른쪽으로 튀어나간 길이 */
   extentRight: number;
 };
@@ -78,6 +80,19 @@ export function computeLeverGeometry(
     maxY = Math.max(maxY, by + ballR);
   }
 
+  // 안내 화살표 원호 (구슬 길 바깥). 보이지 않는 Level 에서도 판 크기가 같도록 항상 자리를 잡아 둔다
+  const GA = LEVER_GUIDE_ARROW;
+  const guideThickness = len * GA.thicknessRatio;
+  const guideRadius = len + aw * GA.gapRatio + guideThickness / 2;
+  const guideReach = guideRadius + guideThickness * 1.4;
+  for (let a = GA.startAngle; a <= GA.endAngle; a += 5) {
+    const r = toRad(a);
+    minX = Math.min(minX, px + Math.sin(r) * guideReach);
+    maxX = Math.max(maxX, px + Math.sin(r) * guideReach);
+    minY = Math.min(minY, py - Math.cos(r) * guideReach);
+    maxY = Math.max(maxY, py - Math.cos(r) * guideReach);
+  }
+
   return {
     left: minX,
     top: minY,
@@ -88,6 +103,7 @@ export function computeLeverGeometry(
     hub: { left: px - hub / 2 - minX, top: py - hub / 2 - minY, width: hub, height: hub },
     pivot: { x: px - minX, y: py - minY },
     armLength: len,
+    guide: { radius: guideRadius, thickness: guideThickness },
     extentRight: maxX - boardRight,
   };
 }
@@ -103,7 +119,7 @@ type Props = {
   enabled: boolean;
   /** 힌트: 구슬을 반짝여서 "여기를 당겨!" 안내 */
   highlighted: boolean;
-  /** 처음 몇 Level 에서만: 당기는 방향 화살표를 보여 준다 (한 번 당기면 사라짐) */
+  /** 처음 몇 Level 에서만: 손잡이 길을 따라 휘어진 "아래로 당겨!" 화살표 (한 번 당기면 사라짐) */
   showGuide?: boolean;
   onPull: () => void;
 };
@@ -130,10 +146,9 @@ export const StartLever = memo(function StartLever({
   const pullT = useRef(new Animated.Value(0)).current;
   const nudge = useRef(new Animated.Value(0)).current;
   const glow = useRef(new Animated.Value(0)).current;
-  const guide = useRef(new Animated.Value(0)).current;
   const pulling = useRef(false);
-  const dragT = useRef(0);
   const [pulledOnce, setPulledOnce] = useState(false);
+  const dragT = useRef(0);
 
   const enabledRef = useRef(enabled);
   enabledRef.current = enabled;
@@ -175,22 +190,6 @@ export const StartLever = memo(function StartLever({
   }, [highlighted, enabled, glow]);
 
   const guideVisible = showGuide && enabled && !pulledOnce;
-  useEffect(() => {
-    if (!guideVisible) {
-      guide.stopAnimation();
-      guide.setValue(0);
-      return;
-    }
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(guide, { toValue: 1, duration: 520, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-        Animated.timing(guide, { toValue: 0, duration: 520, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [guideVisible, guide]);
-
   const pull = (from: number) => {
     if (pulling.current) return;
     pulling.current = true;
@@ -274,9 +273,6 @@ export const StartLever = memo(function StartLever({
   };
   const A = G.arm;
   const ball = A.width; // 구슬 지름 ≈ 손잡이 이미지 폭
-  const guideSize = G.armLength * 0.36;
-  const guideX = G.pivot.x + G.armLength * 0.62;
-  const guideY = G.pivot.y - G.armLength * 0.55;
 
   return (
     <View
@@ -287,6 +283,13 @@ export const StartLever = memo(function StartLever({
       accessibilityState={{ disabled: !enabled }}
       {...responder.panHandlers}
     >
+      {/* 처음 몇 Level: "아래로 당겨!" 곡선 화살표 */}
+      {guideVisible && (
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <GuideArrow cx={G.pivot.x} cy={G.pivot.y} radius={G.guide.radius} thickness={G.guide.thickness} />
+        </View>
+      )}
+
       {/* 받침 */}
       {mountAsset ? (
         <Image source={mountAsset} resizeMode="stretch" style={{ position: "absolute", ...G.mount }} />
@@ -343,25 +346,105 @@ export const StartLever = memo(function StartLever({
       ) : (
         <View style={[styles.fallbackHub, { ...G.hub, borderRadius: G.hub.width / 2 }]} />
       )}
+    </View>
+  );
+});
 
-      {/* 처음 몇 Level: 당기는 방향 안내 화살표 */}
-      {guideVisible && (
-        <Animated.View
-          pointerEvents="none"
+/**
+ * 회전축(cx, cy)을 중심으로 위 → 아래로 휘어진 화살표. (SVG 없이 작은 원을 이어 그린다)
+ * 위는 노랑, 아래로 갈수록 빨강 + 갈색 테두리.
+ */
+const GuideArrow = memo(function GuideArrow({
+  cx,
+  cy,
+  radius,
+  thickness,
+}: {
+  cx: number;
+  cy: number;
+  radius: number;
+  thickness: number;
+}) {
+  const GA = LEVER_GUIDE_ARROW;
+  const outlineW = Math.max(1.5, thickness * 0.3);
+  const headLen = thickness * 2.1;
+  const headW = thickness * 2.5;
+  // 몸통은 화살촉 밑변까지만
+  const bodyEnd = GA.endAngle - ((headLen * 0.55) / radius) * (180 / Math.PI);
+  const steps = Math.max(12, Math.ceil(((bodyEnd - GA.startAngle) * Math.PI * radius) / 180 / (thickness * 0.3)));
+
+  const color = (t: number) => {
+    const c = GA.colorStart.map((v, i) => Math.round(v + (GA.colorEnd[i] - v) * t));
+    return `rgb(${c[0]},${c[1]},${c[2]})`;
+  };
+  const at = (deg: number, r = radius) => {
+    const a = toRad(deg);
+    return { x: cx + Math.sin(a) * r, y: cy - Math.cos(a) * r };
+  };
+
+  const dots = Array.from({ length: steps + 1 }, (_, i) => {
+    const deg = GA.startAngle + ((bodyEnd - GA.startAngle) * i) / steps;
+    return { ...at(deg), t: i / steps };
+  });
+
+  // 화살촉: 원호 끝에서 접선 방향(시계 방향)으로 향하는 삼각형
+  const tipBase = at(bodyEnd);
+  const headRotate = `${GA.endAngle + 90}deg`;
+  const triangle = (w: number, h: number, fill: string) => (
+    <View
+      style={{
+        position: "absolute",
+        left: tipBase.x - w / 2,
+        top: tipBase.y - h / 2,
+        width: 0,
+        height: 0,
+        borderLeftWidth: w / 2,
+        borderRightWidth: w / 2,
+        borderBottomWidth: h,
+        borderLeftColor: "transparent",
+        borderRightColor: "transparent",
+        borderBottomColor: fill,
+        transform: [{ rotate: headRotate }, { translateY: -h * 0.35 }],
+      }}
+    />
+  );
+
+  const o = outlineW * 2;
+  return (
+    <>
+      {/* 테두리 */}
+      {dots.map((d, i) => (
+        <View
+          key={`o${i}`}
           style={{
             position: "absolute",
-            left: guideX - guideSize / 2,
-            top: guideY - guideSize / 2,
-            opacity: guide.interpolate({ inputRange: [0, 1], outputRange: [0.95, 0.55] }),
-            transform: [
-              { translateY: guide.interpolate({ inputRange: [0, 1], outputRange: [0, guideSize * 0.45] }) },
-            ],
+            left: d.x - (thickness + o) / 2,
+            top: d.y - (thickness + o) / 2,
+            width: thickness + o,
+            height: thickness + o,
+            borderRadius: (thickness + o) / 2,
+            backgroundColor: GA.outline,
           }}
-        >
-          <Ionicons name="arrow-down" size={guideSize} color="#FFF8E1" style={styles.guide} />
-        </Animated.View>
-      )}
-    </View>
+        />
+      ))}
+      {triangle(headW + o * 1.6, headLen + o * 1.6, GA.outline)}
+      {/* 몸통 */}
+      {dots.map((d, i) => (
+        <View
+          key={`f${i}`}
+          style={{
+            position: "absolute",
+            left: d.x - thickness / 2,
+            top: d.y - thickness / 2,
+            width: thickness,
+            height: thickness,
+            borderRadius: thickness / 2,
+            backgroundColor: color(d.t),
+          }}
+        />
+      ))}
+      {triangle(headW, headLen, color(1))}
+    </>
   );
 });
 
@@ -371,11 +454,6 @@ const styles = StyleSheet.create({
     backgroundColor: saTheme.hintGlow,
     borderWidth: 3,
     borderColor: saTheme.hintEdge,
-  },
-  guide: {
-    textShadowColor: "rgba(90,50,15,0.85)",
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
   },
   fallbackMount: {
     position: "absolute",

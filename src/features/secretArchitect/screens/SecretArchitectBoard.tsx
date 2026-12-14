@@ -17,6 +17,7 @@ import type { GameBoardHandle, GameBoardProps } from "../../gameBoardTypes";
 import { preloadImageAssets } from "../../../utils/preloadAssets";
 import { getLevelConfig, ROUNDS_PER_LEVEL, TOTAL_LEVELS } from "../stages/levelConfigs";
 import { getLevelPicture } from "../stages/levelPictures";
+import { LEVER_GUIDE_ARROW } from "../theme/secretArchitectTheme";
 import {
   SecretArchitectRound,
   type SecretArchitectRoundHandle,
@@ -130,7 +131,7 @@ export const SecretArchitectBoard = forwardRef<GameBoardHandle, GameBoardProps>(
             width={size.width}
             height={size.height}
             centerShift={screenShift}
-            showPullGuide={stageNumber <= 3}
+            showPullGuide={stageNumber <= LEVER_GUIDE_ARROW.untilLevel}
             onRoundCleared={handleRoundCleared}
             onUndoAvailableChange={onUndoAvailableChange}
             onInteractionStart={onInteractionStart}
