@@ -57,12 +57,13 @@ const STAGE_MAP_BACKGROUNDS: readonly ImageSourcePropType[] = [
 const BACKGROUND_NODE_POS: Array<Array<{ x: number; y: number }>> = [
   // 배경 1: LEVEL 1~6
   [
-    { x: 0.16, y: 0.92 }, // LEVEL 1
-    { x: 0.36, y: 0.93 }, // LEVEL 2
-    { x: 0.56, y: 0.81 }, // LEVEL 3
-    { x: 0.62, y: 0.7 }, // LEVEL 4
-    { x: 0.75, y: 0.8 }, // LEVEL 5
-    { x: 0.94, y: 0.75 }, // LEVEL 6
+    // 길을 따라 고르게 — 현재 레벨 위에 뜨는 여우 얼굴이 옆 노드에 가리지 않을 만큼 띄움
+    { x: 0.15, y: 0.92 }, // LEVEL 1
+    { x: 0.34, y: 0.92 }, // LEVEL 2
+    { x: 0.5, y: 0.84 }, // LEVEL 3
+    { x: 0.645, y: 0.75 }, // LEVEL 4
+    { x: 0.79, y: 0.79 }, // LEVEL 5
+    { x: 0.94, y: 0.74 }, // LEVEL 6
   ],
 
   // 배경 2: LEVEL 7~11
@@ -741,6 +742,8 @@ function StageNode({
           left: cx - nodeW / 2,
           top: cy - nodeH / 2,
           width: nodeW,
+          // 현재 레벨(여우 얼굴)은 늘 다른 노드보다 위에 그린다
+          zIndex: isCurrent ? 20 : 1,
           transform: [
             {
               scale: pressed && isUnlocked ? 0.93 : 1,

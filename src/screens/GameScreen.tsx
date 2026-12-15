@@ -5,6 +5,7 @@ import {
   StyleSheet,
   Text,
   View,
+  type ImageSourcePropType,
 } from "react-native";
 
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -32,7 +33,10 @@ import {
 import type { GameOverlayType } from "../components";
 import type { FoxMessageKind } from "../components/game/GameHintSystem";
 
-import { resetAllProgress, saveLevelResult } from "../features/progress/progressStorage";
+import {
+  resetAllProgress,
+  saveLevelResult,
+} from "../features/progress/progressStorage";
 import { HapticPressable as Pressable } from "../components/common/HapticPressable";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Game">;
@@ -73,6 +77,9 @@ export function GameScreen({ navigation, route }: Props) {
   const levelBased = isLevelBasedGame(gameId);
 
   const [testRound, setTestRound] = useState(1);
+  /** 보드가 정한 배경 (없으면 게임 기본 배경) */
+  const [boardBackground, setBoardBackground] =
+    useState<ImageSourcePropType | null>(null);
 
   const showTestControls = __DEV__ && SHOW_TEST_CONTROLS;
   const roundsPerLevel = getGameRoundsPerLevel(gameId);
@@ -210,6 +217,16 @@ export function GameScreen({ navigation, route }: Props) {
     boardRef.current?.undo();
   };
 
+  // GameBoard가 라운드마다 다른 안내를 보낼 때 → 여우 말풍선을 그 문장으로 다시 보여 줌
+  const handleGuideMessage = useCallback((text: string) => {
+    setFoxMessage((prev) =>
+      prev.text === text && prev.kind === "intro"
+        ? prev
+        : { kind: "intro", text, key: prev.key + 1 },
+    );
+    setSpeechVisible(true);
+  }, []);
+
   // GameBoard가 "실제 퍼즐 조작이 시작된 순간"에 호출 → 말풍선만 숨김
   const handleInteractionStart = useCallback(() => {
     setSpeechVisible(false);
@@ -283,7 +300,7 @@ export function GameScreen({ navigation, route }: Props) {
   return (
     <View style={styles.root}>
       <GameLayout
-        background={gameBackgrounds[gameId]}
+        background={boardBackground ?? gameBackgrounds[gameId]}
         backgroundColor={colors.skyLight}
         header={
           <GameHeader
@@ -324,6 +341,8 @@ export function GameScreen({ navigation, route }: Props) {
           onInteractionStart={handleInteractionStart}
           titleCenterX={titleCenterX}
           onRoundChange={setTestRound}
+          onBackgroundChange={setBoardBackground}
+          onGuideMessage={handleGuideMessage}
         />
       </GameLayout>
       {showTestControls && (
@@ -379,8 +398,13 @@ export function GameScreen({ navigation, route }: Props) {
               </Pressable>
             </View>
           )}
-          <Pressable style={styles.testResetButton} onPress={handleTestResetProgress}>
-            <Text style={styles.testResetText}>{progressResetDone ? "✓ 초기화됨" : "진행도 초기화"}</Text>
+          <Pressable
+            style={styles.testResetButton}
+            onPress={handleTestResetProgress}
+          >
+            <Text style={styles.testResetText}>
+              {progressResetDone ? "✓ 초기화됨" : "진행도 초기화"}
+            </Text>
           </Pressable>
         </View>
       )}
@@ -426,7 +450,7 @@ const styles = StyleSheet.create({
   },
   testControls: {
     position: "absolute",
-    top: 110,
+    bottom: 10,
     left: 12,
     zIndex: 100,
     elevation: 10,

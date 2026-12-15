@@ -11,6 +11,8 @@ import { blockBuilderAssets } from "./src/features/block-builder/theme/blockBuil
 import { secretArchitectAssets } from "./src/features/secretArchitect/theme/secretArchitectTheme";
 import { getLevelPicture } from "./src/features/secretArchitect/stages/levelPictures";
 import { rotateLabAssets } from "./src/features/rotateLab/theme/rotateLabTheme";
+import { patternMachineAssets } from "./src/features/patternMachine/theme/patternMachineAssets";
+import { balanceLabAssets } from "./src/features/balanceLab/theme/balanceLabAssets";
 
 export default function App() {
   const [isAssetsReady, setIsAssetsReady] = useState(false);
@@ -49,6 +51,9 @@ export default function App() {
       ...secretArchitectChrome,
       // Rotate Lab 원형 장치 · 선택지 카드
       ...Object.values(rotateLabAssets).filter((src): src is NonNullable<typeof src> => Boolean(src)),
+      // Pattern Machine 보석 · 돌판 · 장면 판 · 장면 배경
+      ...patternMachineAssets,
+      ...balanceLabAssets,
     ];
 
     preloadImageAssets(criticalAssets).finally(() => {

@@ -1,4 +1,5 @@
 import type { ForwardRefExoticComponent, RefAttributes } from "react";
+import type { ImageSourcePropType } from "react-native";
 
 import type { GameId } from "../design-system";
 
@@ -34,6 +35,18 @@ export type GameBoardProps = {
    * 아직 재지 못했으면 null.
    */
   titleCenterX?: number | null;
+
+  /**
+   * 게임 화면 전체 배경을 바꾸고 싶을 때 호출 (예: Pattern Machine 은 장면마다 배경이 다름).
+   * null 이면 게임 기본 배경으로 돌아간다.
+   */
+  onBackgroundChange?: (background: ImageSourcePropType | null) => void;
+
+  /**
+   * 라운드마다 할 일이 달라서 여우가 다르게 안내해야 할 때 호출 (예: Pattern Machine 25레벨 종합).
+   * 말풍선이 이 문장으로 바뀌어 다시 보인다.
+   */
+  onGuideMessage?: (text: string) => void;
 };
 
 /** GameScreen이 ref로 GameBoard에 내리는 명령 */

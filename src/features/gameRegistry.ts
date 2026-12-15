@@ -13,6 +13,16 @@ import {
   ROUNDS_PER_LEVEL as ROTATE_LAB_ROUNDS,
   TOTAL_LEVELS as ROTATE_LAB_LEVELS,
 } from "./rotateLab/stages/levelConfigs";
+import { PatternMachineBoard } from "./patternMachine/screens/PatternMachineBoard";
+import { BalanceLabBoard } from "./balanceLab/screens/BalanceLabBoard";
+import {
+  ROUNDS_PER_LEVEL as BALANCE_LAB_ROUNDS,
+  TOTAL_LEVELS as BALANCE_LAB_LEVELS,
+} from "./balanceLab/stages/levelConfigs";
+import {
+  ROUNDS_PER_LEVEL as PATTERN_MACHINE_ROUNDS,
+  TOTAL_LEVELS as PATTERN_MACHINE_LEVELS,
+} from "./patternMachine/stages/levelConfigs";
 import {
   ROUNDS_PER_LEVEL as SECRET_ARCHITECT_ROUNDS,
   TOTAL_LEVELS as SECRET_ARCHITECT_LEVELS,
@@ -28,8 +38,8 @@ const gameBoards: Partial<Record<GameId, GameBoardComponent>> = {
   blockBuilder: BlockBuilderBoard, // features/block-builder/screens/
   rotateLab: RotateLabBoard, // features/rotateLab/screens/
   secretArchitect: SecretArchitectBoard, // features/secretArchitect/screens/
-  // patternMachine: PatternMachineBoard,   // features/pattern-machine/screens/
-  // balanceLab: BalanceLabBoard,           // features/balance-lab/screens/
+  patternMachine: PatternMachineBoard, // features/patternMachine/screens/
+  balanceLab: BalanceLabBoard, // features/balanceLab/screens/
 };
 
 export function getGameBoard(gameId: GameId): GameBoardComponent {
@@ -45,6 +55,8 @@ const levelCounts: Partial<Record<GameId, number>> = {
   blockBuilder: BLOCK_BUILDER_LEVELS,
   secretArchitect: SECRET_ARCHITECT_LEVELS,
   rotateLab: ROTATE_LAB_LEVELS,
+  patternMachine: PATTERN_MACHINE_LEVELS,
+  balanceLab: BALANCE_LAB_LEVELS,
 };
 
 export function isLevelBasedGame(gameId: GameId): boolean {
@@ -60,6 +72,8 @@ const roundCounts: Partial<Record<GameId, number>> = {
   blockBuilder: BLOCK_BUILDER_ROUNDS,
   secretArchitect: SECRET_ARCHITECT_ROUNDS,
   rotateLab: ROTATE_LAB_ROUNDS,
+  patternMachine: PATTERN_MACHINE_ROUNDS,
+  balanceLab: BALANCE_LAB_ROUNDS,
 };
 
 export function getGameRoundsPerLevel(gameId: GameId): number {
