@@ -1,3 +1,4 @@
+import { t } from "../../../i18n";
 import React, { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Easing, Image, PanResponder, StyleSheet, View } from "react-native";
 
@@ -282,7 +283,7 @@ export const StartLever = memo(function StartLever({
       style={{ position: "absolute", left: G.left, top: G.top, width: G.width, height: G.height }}
       accessible
       accessibilityRole="button"
-      accessibilityLabel="START 레버"
+      accessibilityLabel={t("sa.leverA11y")}
       accessibilityState={{ disabled: !enabled }}
       {...responder.panHandlers}
     >

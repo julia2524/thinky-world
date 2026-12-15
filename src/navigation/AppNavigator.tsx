@@ -7,6 +7,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { MainWorldScreen } from "../screens/MainWorldScreen";
 import { StageMapScreen } from "../screens/StageMapScreen";
 import { GameScreen } from "../screens/GameScreen";
+import { SettingsScreen } from "../screens/SettingsScreen";
 
 import { colors } from "../design-system";
 
@@ -41,8 +42,13 @@ export function AppNavigator() {
           {({ navigation }) => (
             <MainWorldScreen
               onSelectGame={(gameId) => handleSelectGame(navigation, gameId)}
+              onOpenSettings={() => navigation.navigate("Settings")}
             />
           )}
+        </Stack.Screen>
+
+        <Stack.Screen name="Settings">
+          {({ navigation }) => <SettingsScreen onBack={() => navigation.goBack()} />}
         </Stack.Screen>
 
         <Stack.Screen name="StageMap" component={StageMapScreen} />

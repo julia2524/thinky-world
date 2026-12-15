@@ -1,3 +1,4 @@
+import { t, useLanguage } from "../i18n";
 import React, {
   useCallback,
   useEffect,
@@ -33,6 +34,7 @@ import {
   type GameProgress,
 } from "../features/progress/progressStorage";
 import { HapticPressable as Pressable } from "../components/common/HapticPressable";
+import { StageMapBanner } from "../features/ads/StageMapBanner";
 
 type Props = NativeStackScreenProps<RootStackParamList, "StageMap">;
 
@@ -180,11 +182,16 @@ function FittedGameIcon({
 // ─────────────────────────────────────
 
 export function StageMapScreen({ navigation, route }: Props) {
+  useLanguage();
   const { gameId } = route.params;
 
   const [progress, setProgress] = useState<GameProgress | null>(null);
 
   const listRef = useRef<FlatList<WorldSection>>(null);
+
+  // 배너 자리: 왼쪽 위 버튼 묶음의 오른쪽 끝 ~ 오른쪽 위 별 표시의 왼쪽 끝
+  const [topLeftRight, setTopLeftRight] = useState(0);
+  const [starLeft, setStarLeft] = useState(0);
 
   const insets = useSafeAreaInsets();
   const { width: W, height: H } = useWindowDimensions();
@@ -284,7 +291,7 @@ export function StageMapScreen({ navigation, route }: Props) {
   if (!game || !palette) {
     return (
       <View style={[styles.root, styles.center]}>
-        <Text style={styles.errorText}>게임 정보를 찾을 수 없습니다.</Text>
+        <Text style={styles.errorText}>{t("stageMap.notFound")}</Text>
       </View>
     );
   }
@@ -401,6 +408,10 @@ export function StageMapScreen({ navigation, route }: Props) {
           ================================= */}
 
       <View
+        onLayout={(e) => {
+          const { x, width } = e.nativeEvent.layout;
+          setTopLeftRight(x + width);
+        }}
         style={[
           styles.topLeft,
           {
@@ -413,7 +424,7 @@ export function StageMapScreen({ navigation, route }: Props) {
         <Pressable
           onPress={() => navigation.goBack()}
           accessibilityRole="button"
-          accessibilityLabel="뒤로 가기"
+          accessibilityLabel={t("common.back")}
           hitSlop={6}
           style={({ pressed }) => ({
             width: 44 * s,
@@ -469,6 +480,7 @@ export function StageMapScreen({ navigation, route }: Props) {
           ================================= */}
 
       <View
+        onLayout={(e) => setStarLeft(e.nativeEvent.layout.x)}
         style={[
           styles.starPill,
           {
@@ -489,13 +501,21 @@ export function StageMapScreen({ navigation, route }: Props) {
       </View>
 
       {/* =================================
+          3-1. 위쪽 가운데 배너 광고 (게임 화면에는 넣지 않음)
+          ================================= */}
+
+      {topLeftRight > 0 && starLeft > 0 && (
+        <StageMapBanner freeLeft={topLeftRight} freeRight={starLeft} centerY={padT + 21 * s} />
+      )}
+
+      {/* =================================
           4. 고정 하단 우측 선물 상자
           ================================= */}
 
       <Pressable
         onPress={() => console.log("stage reward gift")}
         accessibilityRole="button"
-        accessibilityLabel="스테이지 선물"
+        accessibilityLabel={t("stageMap.gift")}
         style={({ pressed }) => [
           {
             position: "absolute",
@@ -733,9 +753,10 @@ function StageNode({
       onPress={onPress}
       disabled={!isUnlocked}
       accessibilityRole="button"
-      accessibilityLabel={`스테이지 ${label}${
-        !isUnlocked ? ", 잠김" : isCleared ? ", 클리어" : ", 도전 가능"
-      }`}
+      accessibilityLabel={t("stageMap.node", {
+        label,
+        state: !isUnlocked ? t("stageMap.locked") : isCleared ? t("stageMap.cleared") : t("stageMap.open"),
+      })}
       style={({ pressed }) => [
         styles.nodeWrap,
         {

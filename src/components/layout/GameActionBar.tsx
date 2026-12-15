@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import React from "react";
 import {
   Image,
@@ -39,21 +40,21 @@ export function GameActionBar({
     <View style={[styles.container, { gap: 8 * s }]}>
       <ActionButton
         source={A.icons.restart}
-        label="다시 시작"
+        label={t("action.restart")}
         onPress={onRestart}
         disabled={restartDisabled}
         size={46 * s}
       />
       <ActionButton
         source={A.icons.undo}
-        label="실행 취소"
+        label={t("action.undo")}
         onPress={onUndo}
         disabled={undoDisabled}
         size={46 * s}
       />
       <ActionButton
         source={A.icons.hint}
-        label="힌트"
+        label={t("action.hint")}
         onPress={onHint}
         disabled={hintDisabled}
         size={46 * s}

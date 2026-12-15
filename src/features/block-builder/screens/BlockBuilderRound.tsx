@@ -1,3 +1,4 @@
+import { t } from "../../../i18n";
 import React, {
   forwardRef,
   useCallback,
@@ -495,8 +496,8 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
             >
               <Text style={[typography.subtitle, styles.bannerText]}>
                 {isLastRound
-                  ? "딱 맞았어요!"
-                  : `딱 맞았어요! (${round}/${totalRounds})`}
+                  ? t("bb.fit")
+                  : t("bb.fitRound", { round, total: totalRounds })}
               </Text>
             </Animated.View> */}
 
@@ -537,8 +538,8 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
               />
               <Text style={[typography.subtitle, styles.bannerText]}>
                 {isLastRound
-                  ? "딱 맞았어요!"
-                  : `딱 맞았어요! (${round}/${totalRounds})`}
+                  ? t("bb.fit")
+                  : t("bb.fitRound", { round, total: totalRounds })}
               </Text>
             </Animated.View>
           </>
@@ -550,7 +551,7 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
         {SHOW_ROTATE_ASSIST_BUTTON && (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="선택한 조각 돌리기"
+            accessibilityLabel={t("bb.rotateA11y")}
             onPress={() => {
               onInteractionStart?.();
               game.rotateSelected();

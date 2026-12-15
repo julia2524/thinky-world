@@ -1,3 +1,4 @@
+import { t } from "../../../i18n";
 import React, { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Easing, Image, PanResponder, StyleSheet, View } from "react-native";
 
@@ -164,7 +165,7 @@ export const ChoiceCard = memo(function ChoiceCard({
       collapsable={false}
       hitSlop={{ top: hit, bottom: hit, left: hit, right: hit }}
       accessibilityRole="button"
-      accessibilityLabel={`선택지 ${choiceId}`}
+      accessibilityLabel={t("rl.choiceA11y", { id: choiceId })}
       style={{
         position: "absolute",
         left,

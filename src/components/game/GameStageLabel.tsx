@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -26,7 +27,7 @@ export function GameStageLabel({ gameId, stageNumber }: Props) {
         },
       ]}
       accessible
-      accessibilityLabel={`스테이지 ${label}`}
+      accessibilityLabel={t("stage.label", { label })}
     >
       <Text
         numberOfLines={1}

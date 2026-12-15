@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import React, { useEffect, useRef } from "react";
 import { Animated, Easing, Image, StyleSheet, Text, View } from "react-native";
 
@@ -116,7 +117,7 @@ export function GameHintSystem({
           },
         ]}
         accessible={visible}
-        accessibilityLabel={`여우: ${message.replace(/\n/g, " ")}`}
+        accessibilityLabel={t("common.foxSays", { text: message.replace(/\n/g, " ") })}
       >
         {/* 배경 말풍선 에셋 (좌우 반전 적용) */}
         <Image

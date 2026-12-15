@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import React, { useEffect, useRef } from "react";
 import {
   Animated,
@@ -36,9 +37,9 @@ type Props = {
 type IconName = React.ComponentProps<typeof MaterialCommunityIcons>["name"];
 
 const FOX_LINES: Record<number, string> = {
-  3: "힌트 없이 풀다니, 최고야!",
-  2: "잘했어! 다음엔 별 3개도 도전해 보자!",
-  1: "끝까지 해냈어! 정말 대단해!",
+  get 3() { return t("success.fox3"); },
+  get 2() { return t("success.fox2"); },
+  get 1() { return t("success.fox1"); },
 };
 
 type WoodActionButtonProps = {
@@ -235,7 +236,7 @@ export function GameSuccessScreen({
                   { fontSize: 40 * s, lineHeight: 58 * s },
                 ]}
               >
-                멋지게 해냈어!
+                {t("success.title")}
               </Text>
             </View>
 
@@ -320,13 +321,13 @@ export function GameSuccessScreen({
               ]}
             >
               <WoodActionButton
-                label={isLastStage ? "스테이지 맵으로" : "다음 스테이지"}
+                label={isLastStage ? t("success.toMap") : t("success.next")}
                 source={BTN_GREEN_EMPTY}
                 onPress={isLastStage ? onExit : onNextStage}
                 scale={s}
               />
               <WoodActionButton
-                label="다시 하기"
+                label={t("success.retry")}
                 icon="restart"
                 source={BTN_AMBER_EMPTY}
                 onPress={onRetry}
@@ -334,7 +335,7 @@ export function GameSuccessScreen({
               />
               {!isLastStage && (
                 <WoodActionButton
-                  label="스테이지 맵"
+                  label={t("success.map")}
                   icon="map-outline"
                   source={BTN_BROWN_EMPTY}
                   onPress={onExit}

@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import React from "react";
 import {
   Image,
@@ -43,23 +44,23 @@ const CONTENT: Record<
 > = {
   pause: {
     icon: "pause-circle-outline",
-    title: "잠깐 쉬어갈까?",
-    description: "준비되면 다시 모험을 시작하자!",
+    get title() { return t("overlay.pauseTitle"); },
+    get description() { return t("overlay.pauseDesc"); },
   },
   help: {
     icon: "help-circle-outline",
-    title: "이렇게 해봐!",
+    get title() { return t("overlay.helpTitle"); },
     description: "",
   },
   restartConfirm: {
     icon: "restart",
-    title: "처음부터 다시 할까?",
-    description: "지금까지 한 것이 모두 사라져.",
+    get title() { return t("overlay.restartTitle"); },
+    get description() { return t("overlay.restartDesc"); },
   },
   exitConfirm: {
     icon: "map-outline",
-    title: "스테이지 맵으로 나갈까?",
-    description: "지금 풀던 퍼즐은 저장되지 않아.",
+    get title() { return t("overlay.exitTitle"); },
+    get description() { return t("overlay.exitDesc"); },
   },
 };
 
@@ -152,7 +153,7 @@ export function GameOverlay({
       <Pressable
         style={styles.backdrop}
         onPress={type === "pause" || type === "help" ? onResume : undefined}
-        accessibilityLabel="닫기"
+        accessibilityLabel={t("common.close")}
       />
 
       <View style={styles.center} pointerEvents="box-none">
@@ -234,14 +235,14 @@ export function GameOverlay({
             {type === "pause" && (
               <>
                 <WoodActionButton
-                  label="계속하기"
+                  label={t("overlay.continue")}
                   source={BTN_GREEN_EMPTY}
                   onPress={onResume}
                   scale={s}
                   style={styles.primary}
                 />
                 <WoodActionButton
-                  label="다시 시작"
+                  label={t("action.restart")}
                   icon="restart"
                   source={BTN_AMBER_EMPTY}
                   onPress={onRestart}
@@ -249,7 +250,7 @@ export function GameOverlay({
                   style={styles.secondary}
                 />
                 <WoodActionButton
-                  label="나가기"
+                  label={t("overlay.exit")}
                   icon="map-outline"
                   source={BTN_BROWN_EMPTY}
                   onPress={onExit}
@@ -261,7 +262,7 @@ export function GameOverlay({
 
             {type === "help" && (
               <WoodActionButton
-                label="알겠어!"
+                label={t("common.gotIt")}
                 source={BTN_BLUE_EMPTY}
                 onPress={onResume}
                 scale={s}
@@ -272,14 +273,14 @@ export function GameOverlay({
             {type === "restartConfirm" && (
               <>
                 <WoodActionButton
-                  label="계속 풀기"
+                  label={t("overlay.keepSolving")}
                   source={BTN_GREEN_EMPTY}
                   onPress={onResume}
                   scale={s}
                   style={styles.primary}
                 />
                 <WoodActionButton
-                  label="다시 시작"
+                  label={t("action.restart")}
                   icon="restart"
                   source={BTN_AMBER_EMPTY}
                   onPress={onRestart}
@@ -292,14 +293,14 @@ export function GameOverlay({
             {type === "exitConfirm" && (
               <>
                 <WoodActionButton
-                  label="계속 풀기"
+                  label={t("overlay.keepSolving")}
                   source={BTN_GREEN_EMPTY}
                   onPress={onResume}
                   scale={s}
                   style={styles.primary}
                 />
                 <WoodActionButton
-                  label="나가기"
+                  label={t("overlay.exit")}
                   icon="map-outline"
                   source={BTN_BROWN_EMPTY}
                   onPress={onExit}

@@ -13,6 +13,9 @@ import { getLevelPicture } from "./src/features/secretArchitect/stages/levelPict
 import { rotateLabAssets } from "./src/features/rotateLab/theme/rotateLabTheme";
 import { patternMachineAssets } from "./src/features/patternMachine/theme/patternMachineAssets";
 import { balanceLabAssets } from "./src/features/balanceLab/theme/balanceLabAssets";
+import { initLanguage } from "./src/i18n";
+import { loadSettings } from "./src/features/settings/settingsStorage";
+import { settingsAssets } from "./src/features/settings/settingsAssets";
 
 export default function App() {
   const [isAssetsReady, setIsAssetsReady] = useState(false);
@@ -54,9 +57,10 @@ export default function App() {
       // Pattern Machine 보석 · 돌판 · 장면 판 · 장면 배경
       ...patternMachineAssets,
       ...balanceLabAssets,
+      ...settingsAssets,
     ];
 
-    preloadImageAssets(criticalAssets).finally(() => {
+    Promise.all([preloadImageAssets(criticalAssets), initLanguage(), loadSettings()]).finally(() => {
       if (mounted) {
         setIsAssetsReady(true);
       }

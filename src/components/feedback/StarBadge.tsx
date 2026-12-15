@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -14,7 +15,7 @@ export function StarBadge({ value }: { value: number | string }) {
     <View
       style={[styles.badge, shadows.subtle]}
       accessible
-      accessibilityLabel={`별 ${value}개`}
+      accessibilityLabel={t("common.stars", { n: value })}
     >
       <Ionicons name="star" size={16} color={colors.gold} />
       <Text style={[typography.caption, styles.text]}>{value}</Text>

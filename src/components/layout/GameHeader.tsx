@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import React, { useEffect, useRef } from "react";
 import {
   Animated,
@@ -76,7 +77,7 @@ export function GameHeader({
       <Pressable
         onPress={onBack}
         accessibilityRole="button"
-        accessibilityLabel="뒤로 가기"
+        accessibilityLabel={t("common.back")}
         hitSlop={6}
         style={({ pressed }) => ({
           position: "absolute",
@@ -157,7 +158,7 @@ export function GameHeader({
         <View
           style={[styles.starRow, { gap: 3 * s }]}
           accessible
-          accessibilityLabel={`별 ${stars}개`}
+          accessibilityLabel={t("common.stars", { n: stars })}
         >
           {Array.from({ length: MAX_STARS }, (_, i) => (
             <HeaderStar key={i} filled={i < stars} size={30 * s} />
@@ -167,7 +168,7 @@ export function GameHeader({
         <Pressable
           onPress={onHelp}
           accessibilityRole="button"
-          accessibilityLabel="도움말"
+          accessibilityLabel={t("common.help")}
           hitSlop={6}
           style={({ pressed }) => ({
             width: 44 * s,
