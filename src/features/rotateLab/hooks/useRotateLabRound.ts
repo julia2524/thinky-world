@@ -3,6 +3,7 @@ import { Animated, Easing } from "react-native";
 
 import type { AnyRotatePuzzle } from "../types/rotateLab.types";
 import { rlTiming } from "../theme/rotateLabTheme";
+import { PLAY_ONCE_UNTIL_LEVEL } from "../stages/levelConfigs";
 import { haptic } from "../../../utils/haptics";
 
 /**
@@ -85,6 +86,7 @@ export function useRotateLabRound(
   /**
    * 회전 시퀀스를 처음 방향에서 시작해 "돌고 → 쉬고"를 계속 반복한다.
    * 정답이 들어갈 때까지 같은 박자로 계속 돈다.
+   * 단, PLAY_ONCE_UNTIL_LEVEL 이하 레벨은 90°씩 4번(한 바퀴) 돌고 멈춘다.
    */
   const playRotation = useCallback(
     (leadMs: number) => {
@@ -98,6 +100,7 @@ export function useRotateLabRound(
         if (leadMs > 0) later(() => phaseRef.current === "ready" && setPhase("rotating"), leadMs);
       }
 
+      const playOnce = puzzle.levelId <= PLAY_ONCE_UNTIL_LEVEL;
       let firstCycle = true;
       const cycle = (delayMs: number) => {
         if (token !== loopToken.current) return;
@@ -106,7 +109,9 @@ export function useRotateLabRound(
         angle.setValue(deg);
 
         const steps: Animated.CompositeAnimation[] = [Animated.delay(delayMs)];
-        puzzle.targetRotationSequence.forEach((step, i) => {
+        // 낮은 레벨: 90°씩 4번 = 딱 한 바퀴 돌고 멈춤
+        const sequence = playOnce ? [1, 1, 1, 1] : puzzle.targetRotationSequence;
+        sequence.forEach((step, i) => {
           deg += step * 90;
           if (i > 0) steps.push(Animated.delay(rlTiming.pauseMs));
           steps.push(
@@ -130,6 +135,8 @@ export function useRotateLabRound(
             if (!unlockedRef.current) unlock();
             if (phaseRef.current === "ready" || phaseRef.current === "rotating") setPhase("observing");
           }
+          // 낮은 레벨은 한 바퀴만 돌고 멈춰 둔다
+          if (playOnce) return;
           cycle(rlTiming.loopPauseMs);
         });
       };

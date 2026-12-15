@@ -53,7 +53,7 @@ const MT = "mirrorTwin" as const;
  * → mirror(거울상) → mirrorTwin(거울상의 쌍둥이)
  */
 const rows: Row[] = [
-  // 1~5: 4~5블록, 블록마다 색이 따라 돎(도움), 회전 1~2번
+  // 1~5: 4~5블록, 블록마다 색이 따라 돎(도움), 회전 1~2번 (평면도형 1~5레벨은 화면에서 한 바퀴만 돌고 멈춤)
   { blocks: [4, 4], distractors: [S, S, N], steps: [1, 1], sameOrientation: true, tags: ["기본 도형", "닮은 오답"] },
   { blocks: [4, 4], distractors: [S, N, N], steps: [1, 1], tags: ["기본 도형", "닮은 오답", "다른 방향"] },
   { blocks: [4, 5], distractors: [S, N, N], steps: [1, 1], tags: ["닮은 오답"] },
@@ -158,6 +158,13 @@ export const ROUNDS_PER_LEVEL = 3;
 
 /** 회전 한 번에 걸리는 시간(ms). 난이도와 무관 — 플레이 테스트 후 조정 */
 export const ROTATION_DURATION_MS = 700;
+
+/**
+ * 이 레벨까지는 기준 도형이 시계 방향으로 딱 한 바퀴(90°씩 4번, 360°)만 돌고 멈춘다 (반복 회전 없음).
+ * 여러 방향을 한 번씩 다 보여 준 뒤 처음 모습으로 멈춰 있어서, 어린아이가 카드와 차분히 비교할 수 있다
+ * — 만 5세 플레이 테스트 결과. 힌트 1회를 누르면 한 바퀴를 다시 보여 준다.
+ */
+export const PLAY_ONCE_UNTIL_LEVEL = 5;
 
 export function getLevelConfig(level: number): LevelConfig {
   const l = Math.min(Math.max(1, Math.round(level)), TOTAL_LEVELS);
