@@ -18,6 +18,7 @@ export const bn: Dictionary = {
   "home.gift": "উপহার",
   "home.next": "পরের অভিযান",
   "home.nextA11y": "পরের অভিযান: {game} লেভেল {level}",
+  "home.nextLevel": "{game} · লেভেল {level}",
   "home.complete": "সম্পূর্ণ!",
   "home.islandA11y": "{game}, {max}টির মধ্যে {stars}টি তারা",
 

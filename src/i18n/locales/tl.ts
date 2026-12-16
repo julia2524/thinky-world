@@ -18,6 +18,7 @@ export const tl: Dictionary = {
   "home.gift": "Regalo",
   "home.next": "Susunod na pakikipagsapalaran",
   "home.nextA11y": "Susunod na pakikipagsapalaran: {game} level {level}",
+  "home.nextLevel": "{game} · Level {level}",
   "home.complete": "Tapos na!",
   "home.islandA11y": "{game}, {stars} sa {max} bituin",
 

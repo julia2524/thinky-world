@@ -18,6 +18,7 @@ export const en: Dictionary = {
   "home.gift": "Gift",
   "home.next": "Next Adventure",
   "home.nextA11y": "Next adventure: {game} level {level}",
+  "home.nextLevel": "{game} · Level {level}",
   "home.complete": "Complete!",
   "home.islandA11y": "{game}, {stars} of {max} stars",
 

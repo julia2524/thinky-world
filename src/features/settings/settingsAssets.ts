@@ -33,14 +33,29 @@ export type BadgeName = keyof typeof stBadges;
 
 /** 그림 비율 · 안쪽 자리 (그림 크기에 대한 비율, 실제 파일을 재서 맞춘 값) */
 export const ST = {
-  board: { aspect: 1018 / 647, content: { x0: 0.09, x1: 0.91, y0: 0.235, y1: 0.875 }, title: { cx: 0.515, cy: 0.112, w: 0.38, h: 0.12 } },
+  board: {
+    aspect: 1018 / 647,
+    content: { x0: 0.09, x1: 0.91, y0: 0.235, y1: 0.875 },
+    title: { cx: 0.515, cy: 0.112, w: 0.38, h: 0.12 },
+  },
   row: { aspect: 1100 / 181, slot: { x0: 0.065, x1: 0.66 } },
   toggle: { aspect: 400 / 140 },
   knob: { aspect: 234 / 254 },
-  parentPanel: { aspect: 561 / 700, header: { x0: 0.2, x1: 0.8, cy: 0.095 }, inner: { x0: 0.07, x1: 0.93, y0: 0.21, y1: 0.93 } },
+  parentPanel: {
+    aspect: 561 / 700,
+    header: { x0: 0.2, x1: 0.8, cy: 0.095 },
+    inner: { x0: 0.07, x1: 0.93, y0: 0.21, y1: 0.93 },
+  },
   parentRow: { aspect: 794 / 166 },
-  popup: { aspect: 1004 / 684, content: { x0: 0.12, x1: 0.88, y0: 0.25, y1: 0.845 }, title: { cx: 0.505, cy: 0.082, w: 0.36, h: 0.11 } },
-  fox: { aspect: 446 / 497 },
+  popup: {
+    aspect: 1004 / 684,
+    content: { x0: 0.12, x1: 0.88, y0: 0.25, y1: 0.845 },
+    title: { cx: 0.505, cy: 0.082, w: 0.36, h: 0.11 },
+  },
+  fox: { aspect: 502 / 560 },
 } as const;
 
-export const settingsAssets: ImageSourcePropType[] = [...Object.values(stImages), ...Object.values(stBadges)];
+export const settingsAssets: ImageSourcePropType[] = [
+  ...Object.values(stImages),
+  ...Object.values(stBadges),
+];

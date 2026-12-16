@@ -1,5 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Image, Modal, ScrollView, StyleSheet, Text, useWindowDimensions, View, type ImageSourcePropType } from "react-native";
+import {
+  Image,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type ImageSourcePropType,
+} from "react-native";
+import { Text } from "../components/common/AppText";
+import { Mascot } from "../features/menus/Mascot";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { A } from "../constants/assets";
@@ -171,7 +181,7 @@ export function SettingsScreen({ onBack }: Props) {
 
       {/* 여우 */}
       <Float amplitude={3 * s} duration={2400} style={{ position: "absolute", left: Math.max(insets.left, 4) + 2 * s, bottom: Math.max(insets.bottom, 2), width: foxW, height: foxH }}>
-        <Img src={stImages.foxWrench} w={foxW} h={foxH} mode="contain" />
+        <Mascot pose="wrench" height={foxH} />
       </Float>
 
       {notice && (
@@ -401,7 +411,7 @@ function LanguagePicker({ visible, current, onClose, onPick }: { visible: boolea
       <ScrollView contentContainerStyle={{ flexDirection: "row", flexWrap: "wrap", gap, paddingVertical: 2 }} showsVerticalScrollIndicator={false}>
         {LANGUAGES.map((l) => (
           <Tile key={l.code} w={itemW} h={itemH} selected={l.code === current} onPress={() => onPick(l.code)} label={`${l.nativeName} (${l.englishName})`}>
-            <Text style={[styles.tileText, { fontSize: fs }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.55}>
+            <Text fontLang={l.code} style={[styles.tileText, { fontSize: fs }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.55}>
               {l.nativeName}
             </Text>
           </Tile>

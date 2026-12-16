@@ -18,6 +18,7 @@ export const ro: Dictionary = {
   "home.gift": "Cadou",
   "home.next": "Următoarea aventură",
   "home.nextA11y": "Următoarea aventură: {game} nivelul {level}",
+  "home.nextLevel": "{game} · Nivelul {level}",
   "home.complete": "Gata!",
   "home.islandA11y": "{game}, {stars} din {max} stele",
 

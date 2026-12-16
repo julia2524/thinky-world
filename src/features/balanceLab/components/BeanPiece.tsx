@@ -1,5 +1,10 @@
 import React, { memo } from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import {
+  Image,
+  StyleSheet,
+  View,
+} from "react-native";
+import { Text } from "../../../components/common/AppText";
 
 import type { Piece } from "../types/balanceLab.types";
 import { blTheme } from "../theme/balanceLabTheme";

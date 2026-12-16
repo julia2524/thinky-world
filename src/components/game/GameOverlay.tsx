@@ -3,10 +3,10 @@ import React from "react";
 import {
   Image,
   StyleSheet,
-  Text,
   View,
   useWindowDimensions,
 } from "react-native";
+import { Text } from "../common/AppText";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 
 import { GameId, spacing, typography } from "../../design-system";

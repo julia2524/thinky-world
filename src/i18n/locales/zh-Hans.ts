@@ -18,6 +18,7 @@ export const zh_Hans: Dictionary = {
   "home.gift": "礼物",
   "home.next": "下一次冒险",
   "home.nextA11y": "下一次冒险：{game} 第 {level} 关",
+  "home.nextLevel": "{game} · 第 {level} 关",
   "home.complete": "完成!",
   "home.islandA11y": "{game}，星星 {stars} / {max}",
 

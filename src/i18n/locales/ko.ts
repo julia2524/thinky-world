@@ -22,6 +22,7 @@ export const ko = {
   "home.gift": "선물",
   "home.next": "다음 모험",
   "home.nextA11y": "다음 모험: {game} 레벨 {level}",
+  "home.nextLevel": "{game} · 레벨 {level}",
   "home.complete": "완성!",
   "home.islandA11y": "{game}, 별 {stars} / {max}",
 

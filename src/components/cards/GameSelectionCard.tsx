@@ -1,11 +1,11 @@
 import React from "react";
 import {
   StyleSheet,
-  Text,
   View,
   ViewStyle,
   StyleProp,
 } from "react-native";
+import { Text } from "../common/AppText";
 
 import {
   colors,

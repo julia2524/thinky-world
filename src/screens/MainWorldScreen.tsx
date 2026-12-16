@@ -4,10 +4,10 @@ import {
   Image,
   ImageSourcePropType,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from "react-native";
+import { Text } from "../components/common/AppText";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { A } from "../constants/assets";
@@ -23,6 +23,10 @@ import {
   type GameProgress,
 } from "../features/progress/progressStorage";
 import { HapticPressable as Pressable } from "../components/common/HapticPressable";
+import { menuDots, usePlayer } from "../features/player/playerStore";
+import { GiftSheet } from "../features/menus/GiftSheet";
+import { Mascot } from "../features/menus/Mascot";
+import { Dot } from "../features/menus/MenuKit";
 
 // ───────── 조정 포인트 ─────────
 const SHOW_GUIDES = false; // true: 배경 기준 0.1 격자 (pos, DECO 맞출 때만)
@@ -69,10 +73,16 @@ const MAIN_WORLD_ASSETS: ImageSourcePropType[] = [
 ];
 // ──────────────────────────────
 
-type Props = { onSelectGame?: (id: GameId) => void; onOpenSettings?: () => void };
+type Props = {
+  onSelectGame?: (id: GameId) => void;
+  onOpenSettings?: () => void;
+  onOpenMenu?: (key: MenuKey) => void;
+};
 
 // 홈·모험 지도는 뺐다: 메인 화면 자체가 홈이자 지도 (섬마다 진행 팻말)
-const MENU: Array<{ key: string; label: string; icon: ImageSourcePropType }> = [
+export type MenuKey = "achievements" | "encyclopedia" | "collection" | "shop";
+
+const MENU: Array<{ key: MenuKey; label: string; icon: ImageSourcePropType }> = [
   { key: "achievements", get label() { return t("home.achievements"); }, icon: A.icons.trophy },
   { key: "encyclopedia", get label() { return t("home.encyclopedia"); }, icon: A.icons.book },
   { key: "collection", get label() { return t("home.collection"); }, icon: A.icons.album },
@@ -82,8 +92,10 @@ const MENU: Array<{ key: string; label: string; icon: ImageSourcePropType }> = [
 const clamp = (v: number, lo: number, hi: number) =>
   Math.max(lo, Math.min(hi, v));
 
-export function MainWorldScreen({ onSelectGame, onOpenSettings }: Props) {
+export function MainWorldScreen({ onSelectGame, onOpenSettings, onOpenMenu }: Props) {
   useLanguage(); // 언어가 바뀌면 다시 그리기
+  const dots = menuDots(usePlayer());
+  const [giftOpen, setGiftOpen] = useState(false);
   const insets = useSafeAreaInsets();
   const { width: W, height: H } = useWindowDimensions();
   const [isReady, setIsReady] = useState(false);
@@ -284,7 +296,7 @@ export function MainWorldScreen({ onSelectGame, onOpenSettings }: Props) {
         duration={2400}
         style={{ position: "absolute", left: padL, bottom: foxBottom }}
       >
-        <AssetImage source={A.fox} height={foxH} />
+        <Mascot pose="base" height={foxH} />
       </Float>
 
       {/* 로고 */}
@@ -302,7 +314,7 @@ export function MainWorldScreen({ onSelectGame, onOpenSettings }: Props) {
             { paddingLeft: pillW * 0.05 },
           ]}
         >
-          <AssetImage source={A.foxAvatar} height={pillH * 0.84} />
+          <Mascot pose="avatar" height={pillH * 0.84} />
           <View style={{ marginLeft: 8 * s }}>
             <Text style={[styles.pillName, { fontSize: 12.5 * s }]}>
               Little Explorer
@@ -326,7 +338,14 @@ export function MainWorldScreen({ onSelectGame, onOpenSettings }: Props) {
           size={46 * s}
           s={s}
         />
-        <RoundIconButton icon={A.icons.gift} label={t("home.gift")} size={46 * s} s={s} />
+        <RoundIconButton
+          icon={A.icons.gift}
+          label={t("home.gift")}
+          onPress={() => setGiftOpen(true)}
+          dot={dots.gift}
+          size={46 * s}
+          s={s}
+        />
       </View>
 
       {/* 하단 메뉴 */}
@@ -344,6 +363,8 @@ export function MainWorldScreen({ onSelectGame, onOpenSettings }: Props) {
               key={m.key}
               item={m}
               active={false}
+              dot={dots[m.key]}
+              onPress={() => onOpenMenu?.(m.key)}
               maxW={(barW * 0.93) / MENU.length}
               maxH={barH * 0.9}
               s={s}
@@ -381,10 +402,10 @@ export function MainWorldScreen({ onSelectGame, onOpenSettings }: Props) {
           />
           <View style={{ flex: 1, marginLeft: 8 * s }}>
             <Text
-              style={[styles.missionTitle, textDirectionStyle(), { fontSize: 15 * s }]}
+              style={[styles.missionTitle, textDirectionStyle(), { fontSize: 19 * s }]}
               numberOfLines={1}
               adjustsFontSizeToFit
-              minimumFontScale={0.8}
+              minimumFontScale={0.7}
             >
               {t("home.next")}
             </Text>
@@ -392,17 +413,19 @@ export function MainWorldScreen({ onSelectGame, onOpenSettings }: Props) {
               style={[
                 styles.missionBody,
                 textDirectionStyle(),
-                { fontSize: 13 * s, lineHeight: 15 * s, marginTop: 2 * s },
+                { fontSize: 18 * s, lineHeight: 22 * s, marginTop: 1 * s },
               ]}
               numberOfLines={1}
               adjustsFontSizeToFit
-              minimumFontScale={0.8}
+              minimumFontScale={0.7}
             >
-              {nextGame.name} · LEVEL {nextLevel}
+              {t("home.nextLevel", { game: nextGame.name, level: nextLevel })}
             </Text>
           </View>
         </View>
       </Pressable>
+
+      <GiftSheet visible={giftOpen} onClose={() => setGiftOpen(false)} />
 
       {SHOW_GUIDES && (
         <Guides stageW={stageW} stageH={stageH} stageLeft={stageLeft} />
@@ -442,7 +465,6 @@ function Landmark({
   const stars = progress?.totalStars ?? 0;
   const maxStars = game.total * 3;
   const cleared = progress?.clearedCount ?? 0;
-  const visited = cleared > 0;
   const complete = cleared >= game.total;
   const barW = plaqueW * 0.56;
   const barH = Math.max(4, plaqueH * 0.1);
@@ -468,12 +490,6 @@ function Landmark({
         delay={index * 300}
       >
         <AssetImage source={A.landmarks[game.id]} height={lmH} />
-        {/* 아직 안 가 본 섬: 구름이 살짝 덮고 있다 (처음 깨면 걷힘) */}
-        {!visited && (
-          <View pointerEvents="none" style={{ position: "absolute", left: -lmW * 0.12, right: -lmW * 0.12, bottom: -lmH * 0.06, alignItems: "center", opacity: 0.92 }}>
-            <AssetImage source={A.deco.cloud2} width={lmW * 1.24} />
-          </View>
-        )}
         {/* 다 깬 섬: 반짝임 */}
         {complete &&
           [
@@ -489,12 +505,15 @@ function Landmark({
 
       <View style={{ marginTop: -overlap }}>
         <AssetImage source={A.ui.namePlaque} width={plaqueW} />
-        <View style={[StyleSheet.absoluteFill, styles.center]}>
+        <View style={[StyleSheet.absoluteFill, styles.center, { paddingTop: plaqueH * 0.02 }]}>
           <View style={{ width: plaqueW * 0.84, alignItems: "center" }}>
             <Text
               style={[
                 styles.plaqueName,
-                { fontSize: Math.max(11, plaqueH * 0.27) },
+                {
+                  fontSize: Math.max(14, plaqueH * 0.38),
+                  lineHeight: Math.max(14, plaqueH * 0.38) * 1.25,
+                },
               ]}
               numberOfLines={1}
               adjustsFontSizeToFit
@@ -502,25 +521,11 @@ function Landmark({
             >
               {game.name}
             </Text>
-            <View style={[styles.starRow, { marginTop: 1 * s }]}>
-              <AssetImage
-                source={A.icons.star}
-                height={Math.max(10, plaqueH * 0.21)}
-              />
-              <Text
-                style={[
-                  styles.plaqueCount,
-                  { fontSize: Math.max(10, plaqueH * 0.21) },
-                ]}
-              >
-                {complete ? t("home.complete") : `${stars} / ${maxStars}`}
-              </Text>
-            </View>
             {/* 진행 막대: 깬 레벨 수 */}
             <View
               style={[
                 styles.progressTrack,
-                { width: barW, height: barH, borderRadius: barH / 2, marginTop: 2 * s },
+                { width: barW, height: barH, borderRadius: barH / 2, marginTop: 4 * s },
               ]}
             >
               <View
@@ -543,12 +548,14 @@ function RoundIconButton({
   icon,
   label,
   onPress,
+  dot,
   size,
   s,
 }: {
   icon: ImageSourcePropType;
   label: string;
   onPress?: () => void;
+  dot?: boolean;
   size: number;
   s: number;
 }) {
@@ -568,6 +575,7 @@ function RoundIconButton({
         <View style={[StyleSheet.absoluteFill, styles.center]}>
           <AssetImage source={icon} width={size * 0.5} />
         </View>
+        {dot && <Dot size={13 * s} style={{ top: 0, right: 0 }} />}
       </View>
       <View
         style={[
@@ -591,12 +599,16 @@ function RoundIconButton({
 function MenuButton({
   item,
   active,
+  dot,
+  onPress,
   maxW,
   maxH,
   s,
 }: {
-  item: { key: string; label: string; icon: ImageSourcePropType };
+  item: { key: MenuKey; label: string; icon: ImageSourcePropType };
   active: boolean;
+  dot?: boolean;
+  onPress?: () => void;
   maxW: number;
   maxH: number;
   s: number;
@@ -605,7 +617,7 @@ function MenuButton({
   const w = Math.min(maxW - 4, maxH * ratioOf(bg));
   return (
     <Pressable
-      onPress={() => console.log("menu", item.key)}
+      onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={item.label}
       accessibilityState={{ selected: active }}
@@ -614,6 +626,7 @@ function MenuButton({
       })}
     >
       <AssetImage source={bg} width={w} />
+      {dot && <Dot size={13 * s} style={{ top: 2 * s, right: 4 * s }} />}
       <View style={[StyleSheet.absoluteFill, styles.center]}>
         <AssetImage source={item.icon} width={w * 0.36} />
         <View style={{ width: w * 0.9, alignItems: "center" }}>
@@ -621,7 +634,7 @@ function MenuButton({
             style={[
               styles.menuLabel,
               {
-                fontSize: 12 * s,
+                fontSize: 13.5 * s,
                 color: active ? MENU_LABEL_ACTIVE : MENU_LABEL,
               },
             ]}
@@ -717,11 +730,11 @@ const styles = StyleSheet.create({
   plaqueName: {
     color: colors.creamLight,
     fontWeight: "900",
-    textShadowColor: colors.woodDeep,
-    textShadowOffset: { width: 0, height: 1.5 },
-    textShadowRadius: 1.5,
+    width: "100%",
+    textAlign: "center",
+    includeFontPadding: false,
+    textAlignVertical: "center",
   },
-  plaqueCount: { color: colors.goldLight, fontWeight: "800" },
   progressTrack: {
     backgroundColor: "rgba(60,32,12,0.55)",
     borderWidth: 1,
@@ -752,9 +765,6 @@ const styles = StyleSheet.create({
   menuLabel: {
     fontWeight: "800",
     marginTop: 2,
-    textShadowColor: "rgba(0,0,0,0.3)",
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 1,
   },
   missionRow: { flexDirection: "row", alignItems: "center" },
   missionTitle: { color: colors.textPrimary, fontWeight: "900" },

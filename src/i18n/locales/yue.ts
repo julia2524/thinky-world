@@ -18,6 +18,7 @@ export const yue: Dictionary = {
   "home.gift": "禮物",
   "home.next": "下一個冒險",
   "home.nextA11y": "下一個冒險：{game} 第 {level} 關",
+  "home.nextLevel": "{game} · 第 {level} 關",
   "home.complete": "完成!",
   "home.islandA11y": "{game}，星星 {stars} / {max}",
 

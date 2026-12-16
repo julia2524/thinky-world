@@ -8,6 +8,10 @@ import { MainWorldScreen } from "../screens/MainWorldScreen";
 import { StageMapScreen } from "../screens/StageMapScreen";
 import { GameScreen } from "../screens/GameScreen";
 import { SettingsScreen } from "../screens/SettingsScreen";
+import { AchievementsScreen } from "../features/menus/AchievementsScreen";
+import { CollectionScreen } from "../features/menus/CollectionScreen";
+import { CodexScreen } from "../features/menus/CodexScreen";
+import { ShopScreen } from "../features/menus/ShopScreen";
 
 import { colors } from "../design-system";
 
@@ -43,12 +47,39 @@ export function AppNavigator() {
             <MainWorldScreen
               onSelectGame={(gameId) => handleSelectGame(navigation, gameId)}
               onOpenSettings={() => navigation.navigate("Settings")}
+              onOpenMenu={(key) =>
+                navigation.navigate(
+                  ({ achievements: "Achievements", collection: "Collection", encyclopedia: "Encyclopedia", shop: "Shop" } as const)[key],
+                )
+              }
             />
           )}
         </Stack.Screen>
 
         <Stack.Screen name="Settings">
           {({ navigation }) => <SettingsScreen onBack={() => navigation.goBack()} />}
+        </Stack.Screen>
+
+        <Stack.Screen name="Achievements">
+          {({ navigation }) => <AchievementsScreen onBack={() => navigation.goBack()} />}
+        </Stack.Screen>
+
+        <Stack.Screen name="Collection">
+          {({ navigation, route }) => <CollectionScreen onBack={() => navigation.goBack()} tryOn={route.params?.tryOn} />}
+        </Stack.Screen>
+
+        <Stack.Screen name="Encyclopedia">
+          {({ navigation }) => <CodexScreen onBack={() => navigation.goBack()} />}
+        </Stack.Screen>
+
+        <Stack.Screen name="Shop">
+          {({ navigation }) => (
+            <ShopScreen
+              onBack={() => navigation.goBack()}
+              // 가게 → 컬렉션으로 바꿔 가기 (뒤로 가면 홈)
+              onTryOn={(id) => navigation.replace("Collection", { tryOn: id })}
+            />
+          )}
         </Stack.Screen>
 
         <Stack.Screen name="StageMap" component={StageMapScreen} />

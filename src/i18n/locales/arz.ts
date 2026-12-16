@@ -18,6 +18,7 @@ export const arz: Dictionary = {
   "home.gift": "هدية",
   "home.next": "المغامرة الجاية",
   "home.nextA11y": "المغامرة الجاية: {game} مستوى {level}",
+  "home.nextLevel": "{game} · مستوى {level}",
   "home.complete": "خلصت!",
   "home.islandA11y": "{game}، {stars} من {max} نجمة",
 

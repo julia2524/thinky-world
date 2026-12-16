@@ -1,6 +1,10 @@
 import { t } from "../../i18n";
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import {
+  StyleSheet,
+  View,
+} from "react-native";
+import { Text } from "../common/AppText";
 import { Ionicons } from "@expo/vector-icons";
 import {
   colors,

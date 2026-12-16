@@ -18,6 +18,7 @@ export const vi: Dictionary = {
   "home.gift": "Quà",
   "home.next": "Chuyến phiêu lưu tiếp theo",
   "home.nextA11y": "Chuyến phiêu lưu tiếp theo: {game} màn {level}",
+  "home.nextLevel": "{game} · Màn {level}",
   "home.complete": "Hoàn thành!",
   "home.islandA11y": "{game}, {stars} trên {max} ngôi sao",
 

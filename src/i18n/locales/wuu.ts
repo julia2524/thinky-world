@@ -19,6 +19,7 @@ export const wuu: Dictionary = {
   "home.gift": "礼物",
   "home.next": "下一趟冒险",
   "home.nextA11y": "下一趟冒险：{game} 第 {level} 关",
+  "home.nextLevel": "{game} · 第 {level} 关",
   "home.complete": "完成了!",
   "home.islandA11y": "{game}，星星 {stars} / {max}",
 

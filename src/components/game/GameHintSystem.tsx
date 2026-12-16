@@ -1,9 +1,17 @@
 import { t } from "../../i18n";
 import React, { useEffect, useRef } from "react";
-import { Animated, Easing, Image, StyleSheet, Text, View } from "react-native";
+import {
+  Animated,
+  Easing,
+  Image,
+  StyleSheet,
+  View,
+} from "react-native";
+import { Text } from "../common/AppText";
 
 import { colors, radius, shadows } from "../../design-system";
 import { foxPoses } from "../../constants/gameAssets";
+import { Mascot } from "../../features/menus/Mascot";
 import { useGameScale } from "../../hooks/useGameScale";
 import { Float } from "../common/Motion";
 import { A } from "../../constants/assets";
@@ -167,15 +175,10 @@ export function GameHintSystem({
       {/* 여우 (항상 표시) */}
       <Float amplitude={2} duration={1800}>
         <Animated.View style={{ transform: [{ translateY: hop }] }}>
-          <Image
-            source={foxPoses.guide}
-            resizeMode="contain"
-            style={{
-              width: foxW,
-              height: foxH,
-              transform: [{ scaleX: -1 }], // 보드(왼쪽)를 바라보게
-            }}
-          />
+          {/* 아이가 고른 옷을 입은 여우. 보드(왼쪽)를 바라보게 뒤집는다 */}
+          <View style={{ width: foxW, height: foxH, alignItems: "center", justifyContent: "flex-end" }}>
+            <Mascot pose="base" height={foxH} flip />
+          </View>
         </Animated.View>
       </Float>
     </View>

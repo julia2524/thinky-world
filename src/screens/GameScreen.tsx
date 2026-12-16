@@ -3,10 +3,10 @@ import {
   AppState,
   BackHandler,
   StyleSheet,
-  Text,
   View,
   type ImageSourcePropType,
 } from "react-native";
+import { Text } from "../components/common/AppText";
 
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
@@ -34,9 +34,15 @@ import type { GameOverlayType } from "../components";
 import type { FoxMessageKind } from "../components/game/GameHintSystem";
 
 import {
+  getGameProgress,
   resetAllProgress,
   saveLevelResult,
 } from "../features/progress/progressStorage";
+import {
+  recordLevelResult,
+  recordLevelStart,
+  type LevelRewards,
+} from "../features/player/playerStore";
 import { HapticPressable as Pressable } from "../components/common/HapticPressable";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Game">;
@@ -63,6 +69,8 @@ export function GameScreen({ navigation, route }: Props) {
   const [resetKey, setResetKey] = useState(0);
   const [canUndo, setCanUndo] = useState(false);
   const [hintsUsed, setHintsUsed] = useState(0);
+  /** 이번에 깨서 받은 것 (도토리 · 배지 · 도감 …) — 성공 화면에 칩으로 */
+  const [rewards, setRewards] = useState<LevelRewards | null>(null);
   // 헤더 제목 배너 가운데 (보드를 제목과 같은 세로선에 맞출 때 사용)
   const [titleCenterX, setTitleCenterX] = useState<number | null>(null);
   // 여우는 항상 보이고, 말풍선만 켜고 끕니다. (진입 시 intro 표시)
@@ -172,6 +180,8 @@ export function GameScreen({ navigation, route }: Props) {
 
   const restartPuzzle = () => {
     resultSavedRef.current = false;
+    recordLevelStart(gameId, currentLevel); // 다시 하기도 한 번 더 도전
+    setRewards(null);
 
     setResetKey((k) => k + 1); // GameBoard를 새로 마운트
     setCanUndo(false);
@@ -241,12 +251,20 @@ export function GameScreen({ navigation, route }: Props) {
     setSpeechVisible(false);
     setOverlay(null);
 
-    void saveLevelResult({
-      gameId,
-      levelNumber: currentLevel,
-      stars,
-      totalLevels,
-    })
+    void getGameProgress(gameId)
+      .then(async (before) => {
+        const prevStars = before.clearedLevels[String(currentLevel)] ?? 0;
+        const progress = await saveLevelResult({
+          gameId,
+          levelNumber: currentLevel,
+          stars,
+          totalLevels,
+        });
+        setRewards(
+          await recordLevelResult({ gameId, level: currentLevel, stars, prevStars, hintsUsed }),
+        );
+        return progress;
+      })
       .then((progress) => {
         console.log("[PROGRESS SAVED]", {
           gameId,
@@ -259,7 +277,17 @@ export function GameScreen({ navigation, route }: Props) {
       .catch((error) => {
         console.error("[PROGRESS SAVE ERROR]", error);
       });
-  }, [gameId, currentLevel, stars, totalLevels]);
+  }, [gameId, currentLevel, stars, totalLevels, hintsUsed]);
+
+  // 레벨에 들어올 때마다 도전 1회 (두 번 이상 도전해서 깨면 "포기하지 않는 탐험가")
+  // (개발 모드 StrictMode 는 effect 를 두 번 부르므로 같은 레벨은 한 번만 센다)
+  const startedRef = useRef<string | null>(null);
+  useEffect(() => {
+    const k = `${gameId}:${currentLevel}`;
+    if (startedRef.current === k) return;
+    startedRef.current = k;
+    recordLevelStart(gameId, currentLevel);
+  }, [gameId, currentLevel]);
 
   /* ───────── 시스템 이벤트 ───────── */
 
@@ -419,6 +447,7 @@ export function GameScreen({ navigation, route }: Props) {
       {solved && (
         <GameSuccessScreen
           stars={stars}
+          rewards={rewards}
           isLastStage={isLastStage}
           onNextStage={handleNextStage}
           onRetry={restartPuzzle}

@@ -3,10 +3,12 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { DEFAULT_LANGUAGE, isRtlLanguage, LANGUAGES, matchLanguage, type LanguageCode } from "./languages";
 import { DICTIONARIES } from "./locales";
-import { ko, type TranslationKey } from "./locales/ko";
+import { ko, type TranslationKey as CoreKey } from "./locales/ko";
+import { MENU_DICTIONARIES, koMenus, type MenuKey } from "./locales/menus";
 
 export { LANGUAGES, type LanguageCode } from "./languages";
-export type { TranslationKey } from "./locales/ko";
+/** 기본 글자(38개 언어) + 메뉴 글자(한국어 · 영어, 나머지는 영어로) */
+export type TranslationKey = CoreKey | MenuKey;
 
 /**
  * 다국어
@@ -71,7 +73,16 @@ export function useLanguage(): LanguageCode {
 }
 
 export function t(key: TranslationKey, params?: Record<string, string | number>): string {
-  const text = DICTIONARIES[current]?.[key] ?? DICTIONARIES.en[key] ?? ko[key] ?? key;
+  const core = key as CoreKey;
+  const menu = key as MenuKey;
+  const text =
+    DICTIONARIES[current]?.[core] ??
+    MENU_DICTIONARIES[current]?.[menu] ??
+    DICTIONARIES.en[core] ??
+    MENU_DICTIONARIES.en?.[menu] ??
+    ko[core] ??
+    koMenus[menu] ??
+    key;
   if (!params) return text;
   // RTL 문장 안의 영어 게임 이름 · 숫자가 앞뒤로 튀지 않게 양방향 격리(FSI … PDI)로 감싼다
   const wrap = isRTL() ? (v: string) => `\u2068${v}\u2069` : (v: string) => v;

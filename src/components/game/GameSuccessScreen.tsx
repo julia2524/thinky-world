@@ -4,20 +4,22 @@ import {
   Animated,
   Image,
   StyleSheet,
-  Text,
   View,
   useWindowDimensions,
 } from "react-native";
+import { Text } from "../common/AppText";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 
 import { colors, spacing, typography } from "../../design-system";
 import { MAX_STARS } from "../../data/gameGuides";
 import { foxPoses, sparkleIcon, starIcon } from "../../constants/gameAssets";
+import { Mascot } from "../../features/menus/Mascot";
 import { A } from "../../constants/assets";
 import { useGameScale } from "../../hooks/useGameScale";
 
 import { Float, Twinkle } from "../common/Motion";
 import { HapticPressable as Pressable } from "../common/HapticPressable";
+import type { LevelRewards } from "../../features/player/playerStore";
 
 const MODAL_RIBBON_FRAME = A.ui.modalRibbonFrame;
 const BTN_GREEN_EMPTY = A.ui.greenButton;
@@ -27,6 +29,8 @@ const BTN_BROWN_EMPTY = A.ui.brownButton;
 type Props = {
   /** 이번 스테이지에서 획득한 별 (1 ~ 3) */
   stars: number;
+  /** 이번에 받은 것 (도토리 · 새 배지 …). 아직 계산 중이면 null */
+  rewards?: LevelRewards | null;
   /** 마지막 스테이지면 "다음 스테이지" 대신 "스테이지 맵으로"가 주 버튼이 됩니다 */
   isLastStage?: boolean;
   onNextStage: () => void;
@@ -108,6 +112,7 @@ function WoodActionButton({
 /** 성공 축하 화면. 일시정지 오버레이(GameOverlay)와는 별개입니다. */
 export function GameSuccessScreen({
   stars,
+  rewards,
   isLastStage = false,
   onNextStage,
   onRetry,
@@ -308,6 +313,9 @@ export function GameSuccessScreen({
               </Text>
             </View>
 
+            {/* 받은 것 칩 (틀 아래쪽에 걸침) */}
+            <RewardChips rewards={rewards} s={s} bottom={-14 * s} />
+
             {/* 하단 버튼 3개 */}
             <View
               style={[
@@ -358,11 +366,7 @@ export function GameSuccessScreen({
           ]}
         >
           <Float amplitude={6} duration={700}>
-            <Image
-              source={foxPoses.cheer}
-              resizeMode="contain"
-              style={{ width: foxHeight * 0.78, height: foxHeight }}
-            />
+            <Mascot pose="cheer" height={foxHeight} />
           </Float>
         </View>
       </View>
@@ -512,3 +516,37 @@ const styles = StyleSheet.create({
     textShadowRadius: 2,
   },
 });
+
+/** 성공 화면 아래 칩: 🌰 +4 · 새 배지! · 도감 새 페이지! … */
+function RewardChips({ rewards, s, bottom }: { rewards?: LevelRewards | null; s: number; bottom: number }) {
+  if (!rewards) return null;
+  const chips: string[] = [];
+  if (rewards.acorns > 0) chips.push(`🌰 +${rewards.acorns}`);
+  if (rewards.achievements.length > 0) chips.push(`🏅 ${t("reward.badge")}`);
+  if (rewards.codex.length > 0) chips.push(`📖 ${t("reward.codex")}`);
+  if (rewards.items.length > 0) chips.push(`🎁 ${t("reward.item")}`);
+  if (rewards.letter) chips.push(`✉️ ${t("reward.letter")}`);
+  if (chips.length === 0) return null;
+  return (
+    <View
+      pointerEvents="none"
+      style={{ position: "absolute", left: 0, right: 0, bottom, flexDirection: "row", justifyContent: "center", flexWrap: "wrap", gap: 6 * s }}
+    >
+      {chips.map((c) => (
+        <View
+          key={c}
+          style={{
+            backgroundColor: "rgba(91,52,23,0.92)",
+            borderColor: colors.goldLight,
+            borderWidth: 1.5,
+            borderRadius: 14 * s,
+            paddingHorizontal: 10 * s,
+            paddingVertical: 3 * s,
+          }}
+        >
+          <Text style={{ color: colors.creamLight, fontSize: 14 * s, fontWeight: "800" }}>{c}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}

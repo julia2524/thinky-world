@@ -18,6 +18,7 @@ export const ru: Dictionary = {
   "home.gift": "Подарок",
   "home.next": "Следующее приключение",
   "home.nextA11y": "Следующее приключение: {game}, уровень {level}",
+  "home.nextLevel": "{game} · Уровень {level}",
   "home.complete": "Готово!",
   "home.islandA11y": "{game}, звёзд: {stars} из {max}",
 

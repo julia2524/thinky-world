@@ -18,6 +18,7 @@ export const ne: Dictionary = {
   "home.gift": "उपहार",
   "home.next": "अर्को साहसिक यात्रा",
   "home.nextA11y": "अर्को साहसिक यात्रा: {game} तह {level}",
+  "home.nextLevel": "{game} · तह {level}",
   "home.complete": "पूरा भयो!",
   "home.islandA11y": "{game}, {max} मध्ये {stars} तारा",
 

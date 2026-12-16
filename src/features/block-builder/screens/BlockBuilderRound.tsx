@@ -14,9 +14,9 @@ import {
   Image,
   Pressable,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
+import { Text } from "../../../components/common/AppText";
 import { Ionicons } from "@expo/vector-icons";
 
 import { colors, radius, typography } from "../../../design-system";

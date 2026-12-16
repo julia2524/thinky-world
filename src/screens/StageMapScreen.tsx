@@ -12,10 +12,11 @@ import {
   Image,
   ImageSourcePropType,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from "react-native";
+import { Text } from "../components/common/AppText";
+import { Mascot } from "../features/menus/Mascot";
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -34,7 +35,6 @@ import {
   type GameProgress,
 } from "../features/progress/progressStorage";
 import { HapticPressable as Pressable } from "../components/common/HapticPressable";
-import { StageMapBanner } from "../features/ads/StageMapBanner";
 
 type Props = NativeStackScreenProps<RootStackParamList, "StageMap">;
 
@@ -190,8 +190,6 @@ export function StageMapScreen({ navigation, route }: Props) {
   const listRef = useRef<FlatList<WorldSection>>(null);
 
   // 배너 자리: 왼쪽 위 버튼 묶음의 오른쪽 끝 ~ 오른쪽 위 별 표시의 왼쪽 끝
-  const [topLeftRight, setTopLeftRight] = useState(0);
-  const [starLeft, setStarLeft] = useState(0);
 
   const insets = useSafeAreaInsets();
   const { width: W, height: H } = useWindowDimensions();
@@ -408,10 +406,6 @@ export function StageMapScreen({ navigation, route }: Props) {
           ================================= */}
 
       <View
-        onLayout={(e) => {
-          const { x, width } = e.nativeEvent.layout;
-          setTopLeftRight(x + width);
-        }}
         style={[
           styles.topLeft,
           {
@@ -480,7 +474,6 @@ export function StageMapScreen({ navigation, route }: Props) {
           ================================= */}
 
       <View
-        onLayout={(e) => setStarLeft(e.nativeEvent.layout.x)}
         style={[
           styles.starPill,
           {
@@ -499,14 +492,6 @@ export function StageMapScreen({ navigation, route }: Props) {
           {totalStars}
         </Text>
       </View>
-
-      {/* =================================
-          3-1. 위쪽 가운데 배너 광고 (게임 화면에는 넣지 않음)
-          ================================= */}
-
-      {topLeftRight > 0 && starLeft > 0 && (
-        <StageMapBanner freeLeft={topLeftRight} freeRight={starLeft} centerY={padT + 21 * s} />
-      )}
 
       {/* =================================
           4. 고정 하단 우측 선물 상자
@@ -820,7 +805,7 @@ function StageNode({
                 },
               ]}
             >
-              <AssetImage source={A.foxAvatar} height={avatarSize * 0.86} />
+              <Mascot pose="avatar" height={avatarSize * 0.86} />
             </View>
           </Float>
         </>

@@ -13,9 +13,13 @@ import { getLevelPicture } from "./src/features/secretArchitect/stages/levelPict
 import { rotateLabAssets } from "./src/features/rotateLab/theme/rotateLabTheme";
 import { patternMachineAssets } from "./src/features/patternMachine/theme/patternMachineAssets";
 import { balanceLabAssets } from "./src/features/balanceLab/theme/balanceLabAssets";
+import * as Font from "expo-font";
 import { initLanguage } from "./src/i18n";
+import { FONT_FILES, markFontsReady } from "./src/i18n/fonts";
+import { loadPlayer } from "./src/features/player/playerStore";
 import { loadSettings } from "./src/features/settings/settingsStorage";
 import { settingsAssets } from "./src/features/settings/settingsAssets";
+import { menuPreload } from "./src/features/menus/menuAssets";
 
 export default function App() {
   const [isAssetsReady, setIsAssetsReady] = useState(false);
@@ -58,9 +62,15 @@ export default function App() {
       ...patternMachineAssets,
       ...balanceLabAssets,
       ...settingsAssets,
+      ...menuPreload,
     ];
 
-    Promise.all([preloadImageAssets(criticalAssets), initLanguage(), loadSettings()]).finally(() => {
+    // 언어별 귀여운 글꼴 (못 불러오면 기본 글꼴로 그대로 진행)
+    const fonts = Font.loadAsync(FONT_FILES)
+      .then(() => markFontsReady(true))
+      .catch((e) => console.warn("[FONTS]", e));
+
+    Promise.all([preloadImageAssets(criticalAssets), initLanguage(), loadSettings(), loadPlayer(), fonts]).finally(() => {
       if (mounted) {
         setIsAssetsReady(true);
       }

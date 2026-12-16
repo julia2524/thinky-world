@@ -18,6 +18,7 @@ export const th: Dictionary = {
   "home.gift": "ของขวัญ",
   "home.next": "การผจญภัยต่อไป",
   "home.nextA11y": "การผจญภัยต่อไป: {game} ด่าน {level}",
+  "home.nextLevel": "{game} · ด่าน {level}",
   "home.complete": "สำเร็จ!",
   "home.islandA11y": "{game}, ดาว {stars} จาก {max}",
 

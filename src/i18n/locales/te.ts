@@ -18,6 +18,7 @@ export const te: Dictionary = {
   "home.gift": "బహుమతి",
   "home.next": "తదుపరి సాహసం",
   "home.nextA11y": "తదుపరి సాహసం: {game} లెవెల్ {level}",
+  "home.nextLevel": "{game} · లెవెల్ {level}",
   "home.complete": "పూర్తయింది!",
   "home.islandA11y": "{game}, {max}లో {stars} నక్షత్రాలు",
 

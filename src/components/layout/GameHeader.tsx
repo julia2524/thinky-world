@@ -4,10 +4,10 @@ import {
   Animated,
   Image,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from "react-native";
+import { Text } from "../common/AppText";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { colors, GameId, jelly, shadows } from "../../design-system";

@@ -18,6 +18,7 @@ export const sv: Dictionary = {
   "home.gift": "Present",
   "home.next": "Nästa äventyr",
   "home.nextA11y": "Nästa äventyr: {game} nivå {level}",
+  "home.nextLevel": "{game} · Nivå {level}",
   "home.complete": "Klart!",
   "home.islandA11y": "{game}, {stars} av {max} stjärnor",
 

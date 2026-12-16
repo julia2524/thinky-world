@@ -1,0 +1,210 @@
+import type { GameId } from "../../design-system";
+
+/**
+ * 업적 · 꾸미기 아이템 · 도감 · 선물 목록 (기획: 프로젝트 문서 plans/home-menus-plan.md)
+ *
+ * 이름 · 설명 글자는 i18n 키로만 둔다 (src/i18n/locales/menus).
+ * emoji 는 그림이 오기 전 임시 표시용. 그림이 오면 menuAssets.ts 의 MENU_ART 에 id 로 넣으면 자동으로 바뀐다.
+ */
+
+export const GAME_IDS: GameId[] = ["blockBuilder", "rotateLab", "secretArchitect", "patternMachine", "balanceLab"];
+
+/* ───────── 도토리 ───────── */
+
+export const ACORN = {
+  firstClearBonus: 2,
+  letter: 30,
+  dailyMin: 3,
+  dailyMax: 5,
+} as const;
+
+/* ───────── 업적 ───────── */
+
+export type AchievementTier = "bronze" | "silver" | "gold" | "special";
+
+export type AchievementId =
+  | "firstStep"
+  | "soloThinker"
+  | "neverGiveUp"
+  | "allIslands"
+  | "starCollector"
+  | "cardCollector"
+  | "blockMaster"
+  | "rotateDoctor"
+  | "secretArchitect"
+  | "patternDetective"
+  | "balanceMaster"
+  | "greatExplorer";
+
+export type AchievementDef = {
+  id: AchievementId;
+  emoji: string;
+  tier: AchievementTier;
+  goal: number;
+  acorns: number;
+  item?: ItemId;
+  /** 게임 완주 업적이면 그 게임 */
+  gameId?: GameId;
+};
+
+export const ACHIEVEMENTS: AchievementDef[] = [
+  { id: "firstStep", emoji: "🐾", tier: "bronze", goal: 1, acorns: 10 },
+  { id: "allIslands", emoji: "⛰️", tier: "silver", goal: 5, acorns: 15 },
+  { id: "soloThinker", emoji: "💡", tier: "gold", goal: 10, acorns: 20, item: "roundGlasses" },
+  { id: "neverGiveUp", emoji: "🔄", tier: "bronze", goal: 5, acorns: 20 },
+  { id: "starCollector", emoji: "⭐", tier: "gold", goal: 100, acorns: 30, item: "starCape" },
+  { id: "cardCollector", emoji: "🃏", tier: "silver", goal: 10, acorns: 20 },
+  { id: "blockMaster", emoji: "🧱", tier: "gold", goal: 1, acorns: 30, gameId: "blockBuilder" },
+  { id: "rotateDoctor", emoji: "🔁", tier: "gold", goal: 1, acorns: 30, gameId: "rotateLab" },
+  { id: "secretArchitect", emoji: "📐", tier: "gold", goal: 1, acorns: 30, gameId: "secretArchitect" },
+  { id: "patternDetective", emoji: "💎", tier: "gold", goal: 1, acorns: 30, gameId: "patternMachine" },
+  { id: "balanceMaster", emoji: "⚖️", tier: "gold", goal: 1, acorns: 30, gameId: "balanceLab" },
+  { id: "greatExplorer", emoji: "🧭", tier: "special", goal: 5, acorns: 50, item: "crown" },
+];
+
+/* ───────── 꾸미기 아이템 ───────── */
+
+export type Slot = "hat" | "neck" | "bag" | "glasses";
+export const SLOTS: Slot[] = ["hat", "neck", "bag", "glasses"];
+
+
+export type ItemSource =
+  | { kind: "default" }
+  | { kind: "shop"; price: number }
+  | { kind: "achievement"; id: AchievementId }
+  | { kind: "gift"; nth: number }
+  | { kind: "letter"; gameId: GameId };
+
+export type ItemId =
+  // 모자
+  | "leafHat" | "pirateHat" | "flowerCrown" | "pithHelmet" | "beanie" | "wizardHat" | "crown"
+  // 목
+  | "redScarf" | "starCape" | "yellowScarf" | "bowTie" | "flowerLei"
+  // 가방
+  | "brownPack" | "bluePack" | "starSatchel" | "acornBag"
+  // 안경
+  | "roundGlasses" | "starShades" | "heartGlasses" | "goggles";
+
+export type ItemDef = { id: ItemId; slot: Slot; emoji: string; source: ItemSource };
+
+const shop = (price: number): ItemSource => ({ kind: "shop", price });
+
+export const ITEMS: ItemDef[] = [
+  { id: "leafHat", slot: "hat", emoji: "🍃", source: shop(20) },
+  { id: "pirateHat", slot: "hat", emoji: "🏴‍☠️", source: shop(40) },
+  { id: "flowerCrown", slot: "hat", emoji: "🌼", source: { kind: "gift", nth: 3 } },
+  { id: "pithHelmet", slot: "hat", emoji: "🤠", source: shop(40) },
+  { id: "beanie", slot: "hat", emoji: "🧶", source: shop(20) },
+  { id: "wizardHat", slot: "hat", emoji: "🧙", source: { kind: "letter", gameId: "blockBuilder" } },
+  { id: "crown", slot: "hat", emoji: "👑", source: { kind: "achievement", id: "greatExplorer" } },
+
+  { id: "redScarf", slot: "neck", emoji: "🧣", source: { kind: "default" } },
+  { id: "starCape", slot: "neck", emoji: "🌟", source: { kind: "achievement", id: "starCollector" } },
+  { id: "yellowScarf", slot: "neck", emoji: "💛", source: shop(20) },
+  { id: "bowTie", slot: "neck", emoji: "🎀", source: shop(20) },
+  { id: "flowerLei", slot: "neck", emoji: "🌺", source: { kind: "gift", nth: 7 } },
+
+  { id: "brownPack", slot: "bag", emoji: "🎒", source: { kind: "default" } },
+  { id: "bluePack", slot: "bag", emoji: "💙", source: shop(40) },
+  { id: "starSatchel", slot: "bag", emoji: "👜", source: { kind: "letter", gameId: "rotateLab" } },
+  { id: "acornBag", slot: "bag", emoji: "🌰", source: { kind: "gift", nth: 12 } },
+
+  { id: "roundGlasses", slot: "glasses", emoji: "👓", source: { kind: "achievement", id: "soloThinker" } },
+  { id: "starShades", slot: "glasses", emoji: "🕶️", source: shop(40) },
+  { id: "heartGlasses", slot: "glasses", emoji: "💗", source: { kind: "gift", nth: 20 } },
+  { id: "goggles", slot: "glasses", emoji: "🥽", source: { kind: "letter", gameId: "patternMachine" } },
+
+];
+
+export const ITEM_BY_ID = Object.fromEntries(ITEMS.map((i) => [i.id, i])) as Record<ItemId, ItemDef>;
+
+/** 처음부터 가진 것 · 처음부터 입은 것 */
+export const DEFAULT_ITEMS: ItemId[] = ITEMS.filter((i) => i.source.kind === "default").map((i) => i.id);
+export const DEFAULT_EQUIPPED: Partial<Record<Slot, ItemId>> = { neck: "redScarf", bag: "brownPack" };
+
+/* ───────── 상점 (교환 가게) ───────── */
+
+export type ThemeId = "animalBeans" | "sparkleGems" | "colorBlocks";
+/** 퍼즐 테마: 교환 가게에서 바꾸거나 (price), 섬 완주 편지로 받는다 (letter) */
+export type ThemeDef = { id: ThemeId; emoji: string; price: number; gameId: GameId; letter?: GameId };
+
+export const THEMES: ThemeDef[] = [
+  { id: "animalBeans", emoji: "🐻", price: 80, gameId: "balanceLab", letter: "balanceLab" },
+  { id: "sparkleGems", emoji: "💎", price: 80, gameId: "patternMachine", letter: "secretArchitect" },
+  { id: "colorBlocks", emoji: "🧱", price: 80, gameId: "blockBuilder" },
+];
+
+export type ShopEntry = { kind: "item"; id: ItemId; price: number } | { kind: "theme"; id: ThemeId; price: number };
+
+/** 진열 순서 (산 것은 빠지고 다음 것이 올라온다) */
+export const SHOP_ENTRIES: ShopEntry[] = [
+  ...ITEMS.flatMap((i) => (i.source.kind === "shop" ? [{ kind: "item" as const, id: i.id, price: i.source.price }] : [])),
+  ...THEMES.filter((th) => !th.letter).map((th) => ({ kind: "theme" as const, id: th.id, price: th.price })),
+].sort((a, b) => a.price - b.price);
+
+export const SHOP_SHELF_SIZE = 6;
+
+/* ───────── 도감 ───────── */
+
+export type CodexTab = "gems" | "beans" | "critters" | "cards";
+export const CODEX_TABS: CodexTab[] = ["gems", "beans", "critters", "cards"];
+
+export const GEM_COLORS = ["ruby", "amber", "sapphire", "emerald"] as const;
+export const GEM_SHAPES = ["circle", "triangle", "square", "star"] as const;
+
+export type CodexEntry = {
+  id: string;
+  tab: CodexTab;
+  /** 이 레벨을 처음 깨면 열린다 */
+  gameId: GameId;
+  level: number;
+  /** 보석 [색, 모양] 번호 / 콩 무게 */
+  gem?: [number, number];
+  bean?: 1 | 2 | 3;
+  emoji?: string;
+};
+
+/** Pattern Machine 1~16레벨을 깰 때마다 보석이 하나씩 (색마다 모양 네 개 순서) */
+const GEM_ENTRIES: CodexEntry[] = GEM_COLORS.flatMap((c, ci) =>
+  GEM_SHAPES.map((sh, si) => ({ id: `gem.${c}.${sh}`, tab: "gems" as const, gameId: "patternMachine" as GameId, level: ci * 4 + si + 1, gem: [ci, si] as [number, number] })),
+);
+
+/** Balance Lab 1·2·3레벨 */
+const BEAN_ENTRIES: CodexEntry[] = [
+  { id: "bean.green", tab: "beans", gameId: "balanceLab", level: 1, bean: 1 },
+  { id: "bean.blue", tab: "beans", gameId: "balanceLab", level: 2, bean: 2 },
+  { id: "bean.red", tab: "beans", gameId: "balanceLab", level: 3, bean: 3 },
+];
+
+/**
+ * 생각 카드: 그 원리를 쓰는 레벨을 처음 깼을 때.
+ * Pattern Machine · Balance Lab 은 레벨 표를 보고 정함. 나머지 셋은 임시(1·6·11) — 레벨 표를 보고 고친다.
+ */
+const CARD_LEVELS: Record<GameId, [number, number, number]> = {
+  blockBuilder: [1, 6, 11],
+  rotateLab: [1, 6, 11],
+  secretArchitect: [1, 6, 11],
+  patternMachine: [1, 3, 7],
+  balanceLab: [1, 6, 11],
+};
+
+const CARD_ENTRIES: CodexEntry[] = GAME_IDS.flatMap((g) =>
+  CARD_LEVELS[g].map((level, i) => ({ id: `card.${g}.${i + 1}`, tab: "cards" as const, gameId: g, level, emoji: "💡" })),
+);
+
+export const CODEX: CodexEntry[] = [...GEM_ENTRIES, ...BEAN_ENTRIES, ...CARD_ENTRIES];
+export const CODEX_BY_ID = Object.fromEntries(CODEX.map((e) => [e.id, e])) as Record<string, CodexEntry>;
+
+/* ───────── 선물 ───────── */
+
+/** 누적 n번째 매일 상자에 들어 있는 아이템 */
+export const GIFT_ITEMS: Record<number, ItemId> = Object.fromEntries(
+  ITEMS.flatMap((i) => (i.source.kind === "gift" ? [[i.source.nth, i.id]] : [])),
+);
+
+/** 섬 완주 편지의 선물: 꾸미기 아이템 또는 퍼즐 테마 */
+export type LetterReward = { kind: "item"; id: ItemId } | { kind: "theme"; id: ThemeId };
+export const LETTER_REWARD: Partial<Record<GameId, LetterReward>> = Object.fromEntries([
+  ...ITEMS.flatMap((i) => (i.source.kind === "letter" ? [[i.source.gameId, { kind: "item", id: i.id }]] : [])),
+  ...THEMES.flatMap((th) => (th.letter ? [[th.letter, { kind: "theme", id: th.id }]] : [])),
+]);
