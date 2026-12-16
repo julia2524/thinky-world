@@ -27,6 +27,7 @@ import { menuDots, usePlayer } from "../features/player/playerStore";
 import { GiftSheet } from "../features/menus/GiftSheet";
 import { Mascot } from "../features/menus/Mascot";
 import { Dot } from "../features/menus/MenuKit";
+import { UI } from "../features/menus/menuAssets";
 
 // ───────── 조정 포인트 ─────────
 const SHOW_GUIDES = false; // true: 배경 기준 0.1 격자 (pos, DECO 맞출 때만)
@@ -94,7 +95,8 @@ const clamp = (v: number, lo: number, hi: number) =>
 
 export function MainWorldScreen({ onSelectGame, onOpenSettings, onOpenMenu }: Props) {
   useLanguage(); // 언어가 바뀌면 다시 그리기
-  const dots = menuDots(usePlayer());
+  const player = usePlayer();
+  const dots = menuDots(player);
   const [giftOpen, setGiftOpen] = useState(false);
   const insets = useSafeAreaInsets();
   const { width: W, height: H } = useWindowDimensions();
@@ -317,12 +319,18 @@ export function MainWorldScreen({ onSelectGame, onOpenSettings, onOpenMenu }: Pr
           <Mascot pose="avatar" height={pillH * 0.84} />
           <View style={{ marginLeft: 8 * s }}>
             <Text style={[styles.pillName, { fontSize: 12.5 * s }]}>
-              Little Explorer
+              {t("home.explorerName")}
             </Text>
-            <View style={styles.starRow}>
+            {/* 별 · 도토리 */}
+            <View style={[styles.starRow, { gap: 4 * s }]}>
               <AssetImage source={A.icons.star} height={16 * s} />
-              <Text style={[styles.pillStars, { fontSize: 13.5 * s }]}>
+              <Text style={[styles.pillStars, { fontSize: 13.5 * s }]} fontLang="en">
                 {totalStars}
+              </Text>
+              <View style={{ width: 8 * s }} />
+              <AssetImage source={UI.acorn!} height={16 * s} />
+              <Text style={[styles.pillStars, { fontSize: 13.5 * s }]} fontLang="en">
+                {player.acorns}
               </Text>
             </View>
           </View>

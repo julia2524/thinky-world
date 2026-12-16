@@ -1,3 +1,4 @@
+import { t } from "../../../i18n";
 import React, { memo, useEffect, useRef } from "react";
 import { Animated, Easing, Pressable, View } from "react-native";
 
@@ -137,7 +138,7 @@ export const BoardCell = memo(function BoardCell({
   return (
     <View style={{ position: "absolute", left, top, width: size, height: size }}>
       {onPress ? (
-        <Pressable onPress={onPress} hitSlop={size * 0.08} accessibilityRole="button" accessibilityLabel="판의 조각">
+        <Pressable onPress={onPress} hitSlop={size * 0.08} accessibilityRole="button" accessibilityLabel={t("board.piece")}>
           {body}
         </Pressable>
       ) : (

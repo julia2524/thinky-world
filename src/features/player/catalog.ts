@@ -14,6 +14,7 @@ export const GAME_IDS: GameId[] = ["blockBuilder", "rotateLab", "secretArchitect
 export const ACORN = {
   firstClearBonus: 2,
   letter: 30,
+  friend: 3,
   dailyMin: 3,
   dailyMax: 5,
 } as const;
@@ -162,6 +163,8 @@ export type CodexEntry = {
   gem?: [number, number];
   bean?: 1 | 2 | 3;
   emoji?: string;
+  /** 섬 친구: 레벨이 아니라 스테이지 지도에서 찾아 눌러야 열린다 */
+  friend?: FriendId;
 };
 
 /** Pattern Machine 1~16레벨을 깰 때마다 보석이 하나씩 (색마다 모양 네 개 순서) */
@@ -192,7 +195,33 @@ const CARD_ENTRIES: CodexEntry[] = GAME_IDS.flatMap((g) =>
   CARD_LEVELS[g].map((level, i) => ({ id: `card.${g}.${i + 1}`, tab: "cards" as const, gameId: g, level, emoji: "💡" })),
 );
 
-export const CODEX: CodexEntry[] = [...GEM_ENTRIES, ...BEAN_ENTRIES, ...CARD_ENTRIES];
+/* ───────── 섬 친구 (스테이지 지도 숨은 친구 찾기) ───────── */
+
+export type FriendId =
+  | "squirrel" | "turtle" | "snail" | "pinwheelBird" | "mole" | "owl" | "chameleon" | "bee" | "penguin" | "hamster";
+
+/**
+ * section: 스테이지 지도 배경 몇 번째 장 (0~4), x · y: 그 배경 위 자리 (0~1, 친구 발밑)
+ * 다섯 게임이 같은 배경을 써서, 게임마다 다른 자리에 숨긴다. 레벨 버튼 · 위쪽 메뉴를 피한 곳.
+ */
+export type FriendDef = { id: FriendId; gameId: GameId; section: number; x: number; y: number; emoji: string };
+
+export const FRIENDS: FriendDef[] = [
+  { id: "squirrel", gameId: "blockBuilder", section: 0, x: 0.22, y: 0.66, emoji: "🐿️" }, // 버섯 옆
+  { id: "turtle", gameId: "blockBuilder", section: 2, x: 0.8, y: 0.86, emoji: "🐢" }, // 다리 건너 풀밭
+  { id: "snail", gameId: "rotateLab", section: 1, x: 0.82, y: 0.62, emoji: "🐌" }, // 소나무 밑
+  { id: "pinwheelBird", gameId: "rotateLab", section: 4, x: 0.17, y: 0.42, emoji: "🐦" }, // 나뭇가지 위
+  { id: "mole", gameId: "secretArchitect", section: 3, x: 0.1, y: 0.44, emoji: "🦫" }, // 오두막 옆
+  { id: "owl", gameId: "secretArchitect", section: 0, x: 0.06, y: 0.36, emoji: "🦉" }, // 큰 나무
+  { id: "chameleon", gameId: "patternMachine", section: 1, x: 0.58, y: 0.97, emoji: "🦎" }, // 폭포 아래 바위
+  { id: "bee", gameId: "patternMachine", section: 3, x: 0.93, y: 0.45, emoji: "🐝" }, // 버드나무 옆 (날아다님)
+  { id: "penguin", gameId: "balanceLab", section: 2, x: 0.14, y: 0.76, emoji: "🐧" }, // 언덕 비탈
+  { id: "hamster", gameId: "balanceLab", section: 4, x: 0.62, y: 0.72, emoji: "🐹" }, // 성 가는 길
+];
+
+const FRIEND_ENTRIES: CodexEntry[] = FRIENDS.map((f) => ({ id: `friend.${f.id}`, tab: "critters" as const, gameId: f.gameId, level: 0, friend: f.id, emoji: f.emoji }));
+
+export const CODEX: CodexEntry[] = [...GEM_ENTRIES, ...BEAN_ENTRIES, ...CARD_ENTRIES, ...FRIEND_ENTRIES];
 export const CODEX_BY_ID = Object.fromEntries(CODEX.map((e) => [e.id, e])) as Record<string, CodexEntry>;
 
 /* ───────── 선물 ───────── */

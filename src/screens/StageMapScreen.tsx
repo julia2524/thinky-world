@@ -17,6 +17,9 @@ import {
 } from "react-native";
 import { Text } from "../components/common/AppText";
 import { Mascot } from "../features/menus/Mascot";
+import { FriendSheet, HiddenFriend } from "../features/menus/Friends";
+import { FRIENDS, type FriendDef } from "../features/player/catalog";
+import { findFriend, usePlayer } from "../features/player/playerStore";
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -186,6 +189,9 @@ export function StageMapScreen({ navigation, route }: Props) {
   const { gameId } = route.params;
 
   const [progress, setProgress] = useState<GameProgress | null>(null);
+  // 숨은 섬 친구: 찾은 것 · 방금 누른 친구
+  const player = usePlayer();
+  const [met, setMet] = useState<{ friend: FriendDef; isNew: boolean; acorns: number } | null>(null);
 
   const listRef = useRef<FlatList<WorldSection>>(null);
 
@@ -357,6 +363,7 @@ export function StageMapScreen({ navigation, route }: Props) {
       <FlatList
         ref={listRef}
         data={worldSections}
+        extraData={player.codex.length}
         horizontal
         keyExtractor={(item) => item.id}
         bounces={false}
@@ -394,6 +401,18 @@ export function StageMapScreen({ navigation, route }: Props) {
             {item.stages.map((node) =>
               renderStage(node, W, Number(item.id.split("-")[1]) - 1),
             )}
+
+            {/* 숨은 섬 친구 (이 게임 · 이 배경에 숨은 친구만) */}
+            {FRIENDS.filter((f) => f.gameId === gameId && f.section === Number(item.id.split("-")[1]) - 1).map((f) => (
+              <HiddenFriend
+                key={f.id}
+                friend={f}
+                sectionW={W}
+                H={H}
+                found={player.codex.includes(`friend.${f.id}`)}
+                onPress={() => setMet({ friend: f, ...findFriend(f.id) })}
+              />
+            ))}
 
             {/* 좌표 확인용 격자 */}
             {SHOW_GUIDES && <Guides segmentW={W} H={H} />}
@@ -518,6 +537,8 @@ export function StageMapScreen({ navigation, route }: Props) {
           height={100 * s}
         />
       </Pressable>
+
+      <FriendSheet friend={met?.friend ?? null} isNew={!!met?.isNew} acorns={met?.acorns ?? 0} onClose={() => setMet(null)} />
     </View>
   );
 }

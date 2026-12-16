@@ -16,14 +16,20 @@ OUT = ROOT / "assets" / "fonts" / "ChironGoRoundTC-Bold-subset.ttf"
 
 
 def strings(code: str) -> str:
-    src = (LOCALES / f"{code}.ts").read_text(encoding="utf8")
-    vals = re.findall(r'^\s*"[\w.]+":\s*"((?:[^"\\]|\\.)*)"', src, re.M)
-    return "".join(vals).replace("\\n", "")
+    """기본 글자 + 메뉴 글자 (locales/<code>.ts, locales/menus/<code>.ts)"""
+    out = ""
+    for path in (LOCALES / f"{code}.ts", LOCALES / "menus" / f"{code}.ts"):
+        if not path.exists():
+            continue
+        src = path.read_text(encoding="utf8")
+        vals = re.findall(r'^\s*"[\w.\-]+":\s*"((?:[^"\\]|\\.)*)"', src, re.M)
+        out += "".join(vals).replace("\\n", "")
+    return out
 
 
 chars = set(strings("zh-Hant") + strings("yue") + "繁體中文粵語")
 chars |= {chr(c) for c in range(0x20, 0x7F)}
-chars |= set("，。！？：；、（）「」…·×／～")
+chars |= set("，。！？：；、（）「」…·×／～——“”")
 
 font = TTFont(sys.argv[1])
 opts = subset.Options()

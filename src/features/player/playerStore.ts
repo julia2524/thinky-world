@@ -82,7 +82,15 @@ function set(next: PlayerState) {
   void AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next)).catch(() => {});
 }
 
+/** 테스트용: 앱을 켤 때마다 도토리를 이 개수로 맞춘다 (개발 모드에서만). 끄려면 null */
+export const TEST_ACORNS: number | null = __DEV__ ? 100 : null;
+
 export async function loadPlayer(): Promise<void> {
+  await loadSaved();
+  if (TEST_ACORNS != null) state = { ...state, acorns: TEST_ACORNS };
+}
+
+async function loadSaved(): Promise<void> {
   try {
     const raw = await AsyncStorage.getItem(STORAGE_KEY);
     if (!raw) return;
@@ -348,6 +356,20 @@ export function readLetter(gameId: GameId): { acorns: number; gotGift: boolean }
   }
   set(s);
   return { acorns: ACORN.letter, gotGift };
+}
+
+/* ───────── 섬 친구 ───────── */
+
+/** 지도에서 숨은 친구를 눌렀을 때. 처음이면 도감에 넣고 도토리 */
+export function findFriend(id: string): { isNew: boolean; acorns: number } {
+  const key = `friend.${id}`;
+  if (state.codex.includes(key)) return { isNew: false, acorns: 0 };
+  const s = structuredCloneSafe(state);
+  s.codex.push(key);
+  s.unseen.codex.push(key);
+  s.acorns += ACORN.friend;
+  set(s);
+  return { isNew: true, acorns: ACORN.friend };
 }
 
 /* ───────── 확인 표시 ───────── */

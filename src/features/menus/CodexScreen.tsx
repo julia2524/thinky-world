@@ -29,12 +29,14 @@ const gameName = (id: string) => games.find((g) => g.id === id)?.name ?? "";
 
 function entryName(e: CodexEntry) {
   if (e.gem) return t("codex.gemName", { color: t(`gem.${GEM_COLORS[e.gem[0]]}` as TranslationKey), shape: t(`shape.${GEM_SHAPES[e.gem[1]]}` as TranslationKey) });
+  if (e.friend) return t(`friend.${e.friend}.name` as TranslationKey);
   return t(e.id as TranslationKey);
 }
 
 function entryDesc(e: CodexEntry) {
   if (e.tab === "gems") return t("codex.gemDesc");
   if (e.tab === "beans") return t("codex.beanDesc");
+  if (e.friend) return t(`friend.${e.friend}.desc` as TranslationKey);
   return t("codex.cardDesc", { game: gameName(e.gameId) });
 }
 
@@ -57,10 +59,13 @@ export function CodexScreen({ onBack }: { onBack: () => void }) {
   }, [fresh]);
 
   // ── 자리: 펼친 책 (cx-book) ──
-  const ribW = 40 * s;
-  const ribH = ribW / ASPECT.ribbon;
-  const ribAbove = ribH * 0.42; // 책갈피가 책 위로 나온 길이
-  const bookTop = padT + ribAbove;
+  // 책갈피: 아이콘이 그림 위쪽에 있어서 자르지 않고 조금 작게
+  const ribW = 35 * s;
+  const ribImgH = ribW / ASPECT.ribbon;
+  const ribH = ribImgH;
+  const ribAbove = ribH * 0.3; // 책갈피가 책 위로 나온 길이
+  const topGap = 14 * s; // 화면 위쪽과 책갈피 사이 여백
+  const bookTop = padT + topGap + ribAbove;
   const bookH = Math.min(H - bookTop - padB, (W - padL - padR - 60 * s) / ASPECT.book);
   const bookW = bookH * ASPECT.book;
   const bookX = (W - bookW) / 2;
@@ -74,9 +79,10 @@ export function CodexScreen({ onBack }: { onBack: () => void }) {
   const gridTop = bookTop + (ribH - ribAbove) + 6 * s;
   const countH = 22 * s;
   const gridH = pageY + pageH - gridTop - countH;
-  const cols = 4;
+  const cols = 3; // 한 줄에 3개 (덜 답답하게)
   const gap = 8 * s;
-  const cell = Math.min((left.w - (cols - 1) * gap) / cols - 0.5, (gridH - 2 * gap) / 3);
+  const cell = Math.min((left.w - 24 * s - (cols - 1) * gap) / cols - 0.5, (gridH - 2 * gap) / 3);
+  const gridW = cell * cols + gap * (cols - 1) + 1;
 
   const list = CODEX.filter((e) => e.tab === tab);
   const found = (e: CodexEntry) => player.codex.includes(e.id);
@@ -93,13 +99,7 @@ export function CodexScreen({ onBack }: { onBack: () => void }) {
 
       {/* 왼쪽 페이지: 동그란 칸 */}
       <View style={{ position: "absolute", left: left.x, top: gridTop, width: left.w, height: gridH }}>
-        {tab === "critters" ? (
-          <View style={[K.center, { flex: 1, paddingHorizontal: 8 * s }]}>
-            <ArtOrEmoji emoji="🐿️" size={56 * s} />
-            <Text style={[K.body, { fontSize: 15 * s, marginTop: 8 * s }]}>{t("codex.soon")}</Text>
-          </View>
-        ) : (
-          <ScrollView contentContainerStyle={{ flexDirection: "row", flexWrap: "wrap", gap, justifyContent: "center", paddingVertical: 4 * s }} showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={{ width: gridW, alignSelf: "center", flexDirection: "row", flexWrap: "wrap", gap, paddingVertical: 4 * s }} showsVerticalScrollIndicator={false}>
             {list.map((e) => {
               const ok = found(e);
               const on = sel?.id === e.id;
@@ -118,8 +118,7 @@ export function CodexScreen({ onBack }: { onBack: () => void }) {
                 </Pressable>
               );
             })}
-          </ScrollView>
-        )}
+        </ScrollView>
       </View>
       <View pointerEvents="none" style={{ position: "absolute", left: left.x, width: left.w, top: pageY + pageH - countH, height: countH, alignItems: "center", justifyContent: "center" }}>
         <Text style={[K.title, { fontSize: 14 * s }]}>
@@ -147,9 +146,9 @@ export function CodexScreen({ onBack }: { onBack: () => void }) {
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
               accessibilityLabel={t(`codex.tab.${tb}` as TranslationKey)}
-              style={{ width: ribW, height: ribH, marginTop: on ? 0 : -10 * s, opacity: on ? 1 : 0.92 }}
+              style={{ width: ribW, height: ribH, marginTop: on ? 0 : -8 * s, opacity: on ? 1 : 0.92, overflow: "hidden" }}
             >
-              <Img src={ART[`codexTab.${tb}`]!} w={ribW} h={ribH} />
+              <Img src={ART[`codexTab.${tb}`]!} w={ribW} h={ribImgH} />
               {hasNew && <NewTag s={s} style={{ bottom: 6 * s, right: -6 * s }} />}
             </Pressable>
           );
@@ -179,7 +178,7 @@ function Detail({ e, found, w, h, s }: { e: CodexEntry; found: boolean; w: numbe
           <Img src={UI.slotUnknown} w={d * 1.3} h={d * 1.3} />
         </View>
         <Text style={[K.title, { fontSize: 18 * s }]}>{t("codex.unknown")}</Text>
-        <Text style={[K.body, { fontSize: 14 * s, paddingHorizontal: 10 * s }]}>{t("codex.where", { game: gameName(e.gameId), level: e.level })}</Text>
+        <Text style={[K.body, { fontSize: 14 * s, paddingHorizontal: 10 * s }]}>{e.friend ? t("codex.friendWhere", { game: gameName(e.gameId) }) : t("codex.where", { game: gameName(e.gameId), level: e.level })}</Text>
       </View>
     );
   }

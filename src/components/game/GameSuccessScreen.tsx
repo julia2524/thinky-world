@@ -218,7 +218,7 @@ export function GameSuccessScreen({
                   { fontSize: 20 * s, lineHeight: 22 * s }, // 👈 글자 크기 조절용
                 ]}
               >
-                LEVEL CLEAR
+                {t("success.levelClear")}
               </Text>
             </View>
             {/* 양피지 안쪽 상단 제목 (리본 아래) */}

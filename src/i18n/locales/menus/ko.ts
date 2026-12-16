@@ -6,6 +6,9 @@
  */
 export const koMenus = {
   "menu.acorns": "도토리 {n}개",
+  "home.explorerName": "꼬마 탐험가",
+  "success.levelClear": "레벨 성공!",
+  "board.piece": "판의 조각",
   "menu.new": "NEW",
 
   // 업적
@@ -49,7 +52,7 @@ export const koMenus = {
   "slot.glasses": "안경",
   "src.default": "처음부터 가지고 있어요",
   "src.shop": "교환 가게에서 도토리 {n}개",
-  "src.achievement": "업적 「{name}」",
+  "src.achievement": "업적 '{name}'",
   "src.gift": "{n}번째 선물 상자",
   "src.letter": "{game} 완주 편지",
   "item.leafHat": "나뭇잎 모자",
@@ -75,8 +78,9 @@ export const koMenus = {
 
   // 교환 가게
   "shop.title": "너구리의 교환 가게",
+  "shop.sign": "교환 가게",
+  "shop.gotTitle": "바꿨어!",
   "shop.exchange": "바꾸기",
-  "shop.owned": "가졌어요",
   "shop.hello": "어서 와! 도토리로 바꿔 줄게.",
   "shop.need": "도토리를 조금 더 모아 와!",
   "shop.done": "바꿨어! 컬렉션에서 써 봐.",
@@ -96,7 +100,6 @@ export const koMenus = {
   "codex.tab.cards": "생각 카드",
   "codex.unknown": "아직 못 찾았어요",
   "codex.where": "{game} {level}레벨을 깨면 만날 수 있어요",
-  "codex.soon": "섬 친구들은 곧 만나러 와요!",
   "codex.empty": "아직 빈 페이지예요. 탐험하면 채워져요!",
   "codex.gemName": "{shape} {color}",
   "codex.gemDesc": "Pattern Machine에서 찾은 보석이에요.",
@@ -128,6 +131,32 @@ export const koMenus = {
   "card.balanceLab.1": "양쪽이 같으면 시소가 평평해!",
   "card.balanceLab.2": "멀리 있을수록 힘이 세져!",
   "card.balanceLab.3": "작은 콩 둘이 큰 콩 하나랑 같을 수 있어!",
+
+  // 섬 친구
+  "codex.friendWhere": "{game} 섬 지도 어딘가에 숨어 있어요!",
+  "friend.found": "새 친구를 만났어!",
+  "friend.hello": "또 만났네!",
+  "friend.reward": "도토리 {n}개를 받았어!",
+  "friend.squirrel.name": "블록 다람쥐",
+  "friend.squirrel.desc": "블록을 하나씩 쌓아 올리는 걸 좋아해요. 오늘은 무슨 모양을 만들까?",
+  "friend.turtle.name": "네모 거북이",
+  "friend.turtle.desc": "등딱지가 네모난 조각들로 꼭 맞게 맞춰져 있어요.",
+  "friend.snail.name": "빙글 달팽이",
+  "friend.snail.desc": "껍데기를 따라 빙글빙글 돌면 처음 자리로 돌아와요!",
+  "friend.pinwheelBird.name": "바람개비 파랑새",
+  "friend.pinwheelBird.desc": "바람이 불면 머리 위 바람개비가 빙글 돌아요.",
+  "friend.mole.name": "길찾기 두더지",
+  "friend.mole.desc": "땅속 비밀 길을 누구보다 잘 알아요.",
+  "friend.owl.name": "열쇠 부엉이",
+  "friend.owl.desc": "잠긴 문을 여는 황금 열쇠를 지켜요.",
+  "friend.chameleon.name": "무늬 카멜레온",
+  "friend.chameleon.desc": "몸의 점무늬가 빨강, 노랑, 파랑, 초록 순서로 되풀이돼요.",
+  "friend.bee.name": "줄무늬 꿀벌",
+  "friend.bee.desc": "노랑, 갈색, 노랑, 갈색! 줄무늬에도 규칙이 있어요.",
+  "friend.penguin.name": "균형 펭귄",
+  "friend.penguin.desc": "머리에 콩을 올리고도 넘어지지 않아요.",
+  "friend.hamster.name": "콩 햄스터",
+  "friend.hamster.desc": "볼에 콩을 가득 모아서 무게를 재 봐요.",
 
   // 선물
   "gift.title": "오늘의 선물",

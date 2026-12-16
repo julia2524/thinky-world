@@ -50,7 +50,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "Game">;
 type FoxMessage = { kind: FoxMessageKind; text: string; key: number };
 
 /** 개발자 테스트 패널 (Level · Round 바로 가기). 개발 빌드(__DEV__)에서만 보이고, false 로 바꾸면 숨김 */
-const SHOW_TEST_CONTROLS = true;
+const SHOW_TEST_CONTROLS = false;
 
 /**
  * 다섯 게임이 함께 쓰는 공통 플레이 화면.
@@ -261,7 +261,13 @@ export function GameScreen({ navigation, route }: Props) {
           totalLevels,
         });
         setRewards(
-          await recordLevelResult({ gameId, level: currentLevel, stars, prevStars, hintsUsed }),
+          await recordLevelResult({
+            gameId,
+            level: currentLevel,
+            stars,
+            prevStars,
+            hintsUsed,
+          }),
         );
         return progress;
       })

@@ -178,7 +178,8 @@ export function Progress({ w, h, value, color = "#8FD16A" }: { w: number; h: num
 }
 
 /** 초록 나무 버튼 (바꾸기 · 입기 · 좋아!) */
-export function GreenButton({ label, width, onPress, disabled, icon }: { label: string; width: number; onPress: () => void; disabled?: boolean; icon?: React.ReactNode }) {
+/** 나무 버튼 (초록 · 호박색 · 갈색) */
+export function GreenButton({ label, width, onPress, disabled, icon, tone = "green" }: { label: string; width: number; onPress: () => void; disabled?: boolean; icon?: React.ReactNode; tone?: "green" | "amber" | "brown" }) {
   const h = width / (290 / 91);
   return (
     <Pressable
@@ -188,7 +189,7 @@ export function GreenButton({ label, width, onPress, disabled, icon }: { label: 
       accessibilityLabel={label}
       style={({ pressed }) => ({ width, height: h, transform: [{ scale: pressed ? 0.95 : 1 }] })}
     >
-      <Img src={UI.greenButton} w={width} h={h} mode="stretch" tint={disabled ? "#9C9286" : undefined} />
+      <Img src={tone === "amber" ? UI.amberButton : tone === "brown" ? UI.brownButton : UI.greenButton} w={width} h={h} mode="stretch" tint={disabled ? "#9C9286" : undefined} />
       <View style={[StyleSheet.absoluteFill, styles.center, { flexDirection: "row", gap: h * 0.1, paddingHorizontal: h * 0.3 }]}>
         {icon}
         <Text style={[styles.btnText, { fontSize: h * 0.4 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.55}>

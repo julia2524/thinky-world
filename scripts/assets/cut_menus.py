@@ -139,6 +139,14 @@ def pieces(rgba: np.ndarray, count: int):
         yield rgba[y:y + h, x:x + w]
 
 
+def split_transparent(name: str, count: int, max_side: int):
+    """이미 투명 배경인 시트를 덩어리마다 잘라 <name>-1, -2 … (왼→오른)"""
+    rgba = np.array(Image.open(f"{RAW}/{name}.webp").convert("RGBA"))
+    rgba[rgba[:, :, 3] < 10, 3] = 0
+    for i, p in enumerate(pieces(rgba, count), 1):
+        save(trim(p), f"{name}-{i}", max_side)
+
+
 def main(names):
     os.makedirs(OUT, exist_ok=True)
     for name in names:
@@ -171,7 +179,15 @@ def locked_copies(prefix: str, count: int):
     print(f"{prefix}-1..{count}-locked.webp")
 
 
+# 섬 친구 (투명 배경 시트, 2마리씩)
+FRIEND_SHEETS = ["fr-blockBuilder", "fr-rotateLab", "fr-secretArchitect", "fr-patternMachine", "fr-balanceLab"]
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["friends"]:
+        for n in FRIEND_SHEETS:
+            split_transparent(n, 2, 360)
+        sys.exit(0)
     main(sys.argv[1:] or list(JOBS))
     if not sys.argv[1:] or "ac-badges" in sys.argv[1:]:
         locked_copies("ac-badges", 12)

@@ -27,6 +27,8 @@ export const UI = {
   textbox: require("../../../assets/menus/cx-textbox.webp"),
   thoughtCard: require("../../../assets/menus/cx-card.webp"),
   titleRibbon: require("../../../assets/menus/cm-title-ribbon.webp"),
+  bubble: A.gameScreen.speechBubble,
+  popupSmall: require("../../../assets/menus/cm-popup-small.webp"),
   bgShop: require("../../../assets/menus/sh-bg.webp"),
   back: A.icons.arrowBack,
   tile: require("../../../assets/menus/cl-tiles-1.webp"),
@@ -51,7 +53,9 @@ export const UI = {
   envelope: require("../../../assets/menus/gf-letter-1.webp"),
   letterPaper: require("../../../assets/menus/gf-letter-2.webp"),
   closeButton: stImages.closeButton,
-  greenButton: A.ui.greenButton, // → sh-buy (1)
+  greenButton: A.ui.greenButton,
+  amberButton: A.ui.amberButton,
+  brownButton: A.ui.brownButton,
   // 여우
   foxBase: require("../../../assets/menus/cl-fox-base.webp"),
   foxMedal: require("../../../assets/menus/ac-fox-medal.webp"),
@@ -93,6 +97,20 @@ export const ASPECT = {
   thoughtCard: 379 / 520,
   foxCodex: 494 / 520,
   titleRibbon: 700 / 247,
+  bubble: 1056 / 374,
+  popupSmall: 814 / 642,
+};
+
+/**
+ * 교환 가게 배경(sh-bg) 속 자리 (배경 그림 좌표 0~1)
+ *   counter: 계산대 윗판 ~ 앞면 위쪽 (너구리 아랫몸을 가리는 부분)
+ *   raccoon: 너구리 가운데 아래 점 (계산대 윗판 뒤에 숨음) · 높이
+ */
+export const SHOP_BG = {
+  w: 1344,
+  h: 756,
+  counter: { x0: 0.586, x1: 0.933, y0: 0.6, y1: 0.87 },
+  raccoon: { u: 0.78, v: 0.655, h: 0.42 },
 };
 
 /** 그림 안쪽 자리 (그림 크기에 대한 비율, 파일을 재서 맞춘 값) */
@@ -104,7 +122,7 @@ export const INSET = {
   /** 트로피 선반: 안쪽 가로 범위 + 칸 바닥 3줄 (빨간 받침 앞쪽 끝) */
   shelf: { x0: 0.07, x1: 0.93, floors: [0.447, 0.665, 0.88], rowH: 0.2 },
   /** 진열대: 위 간판 · 안쪽 가로 · 카드 두 줄의 바닥 (계산대 위 · 앞) */
-  stall: { sign: { x0: 0.31, x1: 0.69, y0: 0.08, y1: 0.18 }, x0: 0.14, x1: 0.86, floors: [0.735, 0.985], rowH: 0.24 },
+  stall: { sign: { x0: 0.3, x1: 0.7, y0: 0.09, y1: 0.235 }, x0: 0.14, x1: 0.86, floors: [0.735, 0.985], rowH: 0.24 },
   card: { cy: 0.42, art: 0.6 },
   tag: { x0: 0.42, x1: 0.92, y0: 0.35, y1: 0.85 },
   buy: { x0: 0.27, x1: 0.92 },
@@ -114,6 +132,8 @@ export const INSET = {
   codexFrame: { cx: 0.5, cy: 0.447, d: 0.52, name: { x0: 0.24, x1: 0.76, y0: 0.79, y1: 0.9 } },
   thoughtCard: { x0: 0.12, x1: 0.88, y0: 0.24, y1: 0.9 },
   titleRibbon: { x0: 0.2, x1: 0.8, y0: 0.16, y1: 0.58 },
+  /** 작은 팝업 틀 (cm-popup-small): 양피지 안쪽 */
+  popupSmall: { x0: 0.07, x1: 0.93, y0: 0.09, y1: 0.92 },
 };
 
 /** 배지 · 아이템 그림 (id → 그림). 비어 있으면 emoji */
@@ -186,6 +206,17 @@ export const ART: Partial<Record<string, ImageSourcePropType>> = {
   "wear.starShades": require("../../../assets/menus/wear-starShades.webp"),
   "wear.heartGlasses": require("../../../assets/menus/wear-heartGlasses.webp"),
   "wear.goggles": require("../../../assets/menus/wear-goggles.webp"),
+  // 섬 친구 (fr-<섬> 시트를 자른 것)
+  "friend.squirrel": require("../../../assets/menus/fr-blockBuilder-1.webp"),
+  "friend.turtle": require("../../../assets/menus/fr-blockBuilder-2.webp"),
+  "friend.snail": require("../../../assets/menus/fr-rotateLab-1.webp"),
+  "friend.pinwheelBird": require("../../../assets/menus/fr-rotateLab-2.webp"),
+  "friend.mole": require("../../../assets/menus/fr-secretArchitect-1.webp"),
+  "friend.owl": require("../../../assets/menus/fr-secretArchitect-2.webp"),
+  "friend.chameleon": require("../../../assets/menus/fr-patternMachine-1.webp"),
+  "friend.bee": require("../../../assets/menus/fr-patternMachine-2.webp"),
+  "friend.penguin": require("../../../assets/menus/fr-balanceLab-1.webp"),
+  "friend.hamster": require("../../../assets/menus/fr-balanceLab-2.webp"),
   // 퍼즐 테마
   "theme.animalBeans": require("../../../assets/menus/sh-themes-1.webp"),
   "theme.sparkleGems": require("../../../assets/menus/sh-themes-2.webp"),
