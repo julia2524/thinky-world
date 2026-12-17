@@ -8,10 +8,13 @@ import { games } from "../../data/games";
 import { A } from "../../constants/assets";
 import { haptic } from "../../utils/haptics";
 import { t, type TranslationKey } from "../../i18n";
-import { ACHIEVEMENTS, ITEMS, SLOTS, type ItemDef, type ItemId, type Slot as SlotName } from "../player/catalog";
+import { ACHIEVEMENTS, ITEMS, SLOTS, type ItemDef, type ItemId, type ShopUnlock, type Slot as SlotName } from "../player/catalog";
+import { getAllGameProgress, type GameProgress } from "../progress/progressStorage";
+import type { GameId } from "../../design-system";
 import { canUse, isWorn, markSeen, toggleItem, usePlayer, type PlayerState } from "../player/playerStore";
 import { ART, ASPECT, INSET, UI, WEAR_ANCHORS } from "./menuAssets";
 import { ArtOrEmoji, MenuScreen, NewTag, Slot, styles as K, Toast, useMenuScale, useToast, WOOD_DARK, PARCHMENT, Img } from "./MenuKit";
+import { playSfx } from "../../services/sfx";
 
 /**
  * 🎒 컬렉션 (시안: 오두막 방 + 둥근 받침 위 여우 + 오른쪽 탭 5개 · 칸 4×3)
@@ -42,7 +45,11 @@ export function sourceText(item: ItemDef): string {
     case "default":
       return t("src.default");
     case "shop":
-      return t("src.shop", { n: src.price });
+      return src.unlock && !shopArrived(src.unlock)
+        ? t("src.shopLater", { game: games.find((g) => g.id === src.unlock!.gameId)?.name ?? "", n: src.unlock.level })
+        : t("src.shop", { n: src.price });
+    case "shopAll":
+      return t("src.shopAll");
     case "achievement": {
       const a = ACHIEVEMENTS.find((x) => x.id === src.id);
       return t("src.achievement", { name: a ? t(`ach.${a.id}.name` as TranslationKey) : "" });
@@ -54,13 +61,28 @@ export function sourceText(item: ItemDef): string {
   }
 }
 
-const SOURCE_ICON: Record<ItemDef["source"]["kind"], string> = { default: "", shop: "🌰", achievement: "🏆", gift: "🎁", letter: "✉️" };
+const SOURCE_ICON: Record<ItemDef["source"]["kind"], string> = { default: "", shop: "🌰", achievement: "🏆", gift: "🎁", letter: "✉️", shopAll: "🦝" };
+
+/** 섬 탐험으로 들어오는 물건이 벌써 들어왔는지 (컬렉션 설명용, 앱 켤 때 한 번 읽어 둠) */
+let progressCache: Partial<Record<GameId, GameProgress>> = {};
+void getAllGameProgress().then((p) => (progressCache = p));
+function shopArrived(u: ShopUnlock) {
+  return (progressCache[u.gameId]?.clearedCount ?? 0) >= u.level;
+}
 
 /**
  * tryOn: 교환 가게에서 "입어 보기"로 왔을 때 그 아이템.
  * 그 탭을 열고, 화면이 뜬 다음 살짝 있다가 입혀서 변신하는 모습을 보여 준다.
  */
 export function CollectionScreen({ onBack, tryOn }: { onBack: () => void; tryOn?: ItemId }) {
+  // 섬 탐험으로 들어오는 물건의 설명("○○ 섬 레벨 5개를 깨면")을 최신 진행도로
+  const [, bump] = useState(0);
+  useEffect(() => {
+    void getAllGameProgress().then((p) => {
+      progressCache = p;
+      bump((n) => n + 1);
+    });
+  }, []);
   const player = usePlayer();
   const { W, H, s, padL, padR, padT, padB } = useMenuScale();
   const [tab, setTab] = useState<SlotName>("hat");
@@ -324,6 +346,7 @@ export function DressedFox({ w, h, equipped }: { w: number; h: number; equipped:
     const changed = (Object.keys(WEAR_ANCHORS) as (keyof typeof WEAR_ANCHORS)[]).some((k) => p[k] !== equipped[k]);
     if (!changed || !mounted.current) return;
     haptic.correct();
+    playSfx("wear");
     hop.setValue(0);
     burst.setValue(0);
     Animated.parallel([

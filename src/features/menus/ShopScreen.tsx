@@ -12,8 +12,13 @@ import {
   THEMES,
   type ItemId,
   type ShopEntry,
+  type ShopUnlock,
 } from "../player/catalog";
-import { exchange, usePlayer, type PlayerState } from "../player/playerStore";
+import { claimShopBonus, exchange, usePlayer, type PlayerState } from "../player/playerStore";
+import { getAllGameProgress, type GameProgress } from "../progress/progressStorage";
+import { games } from "../../data/games";
+import type { GameId } from "../../design-system";
+import { playSfx as playSfxNow } from "../../services/sfx";
 import { ART, ASPECT, INSET, SHOP_BG, UI } from "./menuAssets";
 import { PopIn, SparkleBurst } from "./CollectionScreen";
 import { haptic } from "../../utils/haptics";
@@ -29,7 +34,9 @@ import {
   GOLD,
   Img,
   WoodTitle,
+  NewTag,
 } from "./MenuKit";
+import { playSfx } from "../../services/sfx";
 
 /**
  * 🛒 너구리의 교환 가게 (시안: 나무 위 가게 · 줄무늬 차양 진열대 3×2 · 오른쪽 너구리)
@@ -61,6 +68,10 @@ function entryEmoji(e: ShopEntry) {
     : THEMES.find((x) => x.id === e.id)!.emoji;
 }
 
+/** 섬 탐험으로 들어오는 물건: 그 섬에서 레벨을 충분히 깼는지 */
+const arrived = (u: ShopUnlock | undefined, progress: Partial<Record<GameId, GameProgress>>) =>
+  !u || (progress[u.gameId]?.clearedCount ?? 0) >= u.level;
+
 /** 해마다 같은 주에 같은 물건이 오도록 주 번호로 고른다 */
 function weekIndex(d = new Date()) {
   const start = new Date(d.getFullYear(), 0, 1);
@@ -81,17 +92,36 @@ export function ShopScreen({
   const [say, setSay] = useState(t("shop.hello"));
   /** 방금 바꾼 것 → 축하 창 */
   const [got, setGot] = useState<ShopEntry | null>(null);
+  /** 전부 모았을 때 받는 특별 선물 (축하 창 다음에 한 번 더) */
+  const [bonus, setBonus] = useState<ItemId | null>(null);
+  const [progress, setProgress] = useState<Partial<Record<GameId, GameProgress>>>({});
+  useEffect(() => {
+    void getAllGameProgress().then(setProgress);
+  }, []);
 
-  // 진열: 아직 안 바꾼 것 중 앞에서 6개, 그중 하나를 "이번 주!"로 맨 앞에
-  const shelf = useMemo(() => {
-    const left = SHOP_ENTRIES.filter((e) => !ownedIn(player, e));
-    if (left.length === 0) return [];
+  // 진열: 아직 안 바꾼 것 중 (섬 탐험으로 들어온 것까지) 6개.
+  // 하나는 "이번 주!"로 맨 앞, 새로 들어온 것은 그다음에 먼저
+  const { shelf, fresh, waiting } = useMemo(() => {
+    const notOwned = SHOP_ENTRIES.filter((e) => !ownedIn(player, e));
+    const left = notOwned.filter((e) => arrived(e.unlock, progress));
+    const freshList = left.filter((e) => e.unlock);
+    const waitingCount = notOwned.length - left.length;
+    if (left.length === 0) return { shelf: [], fresh: freshList, waiting: waitingCount };
     const weekly = left[weekIndex() % left.length];
-    return [weekly, ...left.filter((e) => e !== weekly)].slice(
-      0,
-      SHOP_SHELF_SIZE,
-    );
-  }, [player]);
+    const rest = left.filter((e) => e !== weekly);
+    const ordered = [weekly, ...rest.filter((e) => e.unlock), ...rest.filter((e) => !e.unlock)];
+    return { shelf: ordered.slice(0, SHOP_SHELF_SIZE), fresh: freshList, waiting: waitingCount };
+  }, [player, progress]);
+  const freshKeys = useMemo(() => new Set(fresh.map(entryKey)), [fresh]);
+
+  // 새 물건이 들어와 있으면 너구리 아줌마가 먼저 알려 줌.
+  // 진열대가 비었는데 아직 들어올 물건이 남았으면 "섬을 더 탐험하면 새 물건이 들어와!"
+  useEffect(() => {
+    const f = fresh[0]?.unlock;
+    if (f) setSay(t("shop.newStock", { game: games.find((g) => g.id === f.gameId)?.name ?? "" }));
+    else if (shelf.length === 0 && waiting > 0) setSay(t("shop.moreSoon"));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fresh.length, shelf.length, waiting]);
   const weeklyKey = shelf[0] ? entryKey(shelf[0]) : null;
 
   // ── 자리 ──
@@ -143,7 +173,10 @@ export function ShopScreen({
       setPicked(null);
       setGot(e);
       haptic.correct();
+      playSfx("exchange");
       setSay(e.kind === "item" ? t("shop.done") : t("shop.doneTheme"));
+      const b = claimShopBonus();
+      if (b) setBonus(b);
     } else {
       setSay(t("shop.need"));
     }
@@ -208,7 +241,7 @@ export function ShopScreen({
             ]}
           >
             <Text style={[K.title, { fontSize: 16 * s, color: PARCHMENT }]}>
-              {t("shop.empty")}
+              {waiting > 0 ? "" : t("shop.empty")}
             </Text>
           </View>
         ) : (
@@ -278,6 +311,7 @@ export function ShopScreen({
                     </Text>
                   </View>
                 )}
+                {freshKeys.has(k) && <NewTag s={s} style={{ top: -4 * s, right: -4 * s }} />}
                 {/* 가격표 (sh-tag): 카드 오른쪽 아래에 걸림 */}
                 <View
                   pointerEvents="none"
@@ -457,6 +491,28 @@ export function ShopScreen({
         </View>
       )}
 
+      {/* 바꾼 것 축하 → (전부 모았으면) 특별 선물 축하 */}
+      {!got && bonus && (
+        <Celebrate
+          entry={{ kind: "item", id: bonus, price: 0 }}
+          s={s}
+          title={t("shop.bonusTitle")}
+          onShow={() => {
+            playSfxNow("achieve");
+            setSay(t("shop.bonusSay"));
+          }}
+          onClose={() => setBonus(null)}
+          onTryOn={
+            onTryOn
+              ? () => {
+                  const id = bonus;
+                  setBonus(null);
+                  onTryOn(id);
+                }
+              : undefined
+          }
+        />
+      )}
       {got && (
         <Celebrate
           entry={got}
@@ -485,11 +541,16 @@ export function ShopScreen({
 function Celebrate({
   entry,
   s,
+  title,
+  onShow,
   onClose,
   onTryOn,
 }: {
   entry: ShopEntry;
   s: number;
+  /** 기본은 "바꿨어!" */
+  title?: string;
+  onShow?: () => void;
   onClose: () => void;
   onTryOn?: () => void;
 }) {
@@ -502,6 +563,8 @@ function Celebrate({
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
+    onShow?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [burst]);
 
   // 작은 팝업 틀 (cm-popup-small) + 나무 리본 제목
@@ -546,7 +609,7 @@ function Celebrate({
               alignItems: "center",
             }}
           >
-            <WoodTitle text={t("shop.gotTitle")} s={s * 0.8} />
+            <WoodTitle text={title ?? t("shop.gotTitle")} s={s * 0.8} />
           </View>
 
           <View

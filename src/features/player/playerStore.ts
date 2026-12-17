@@ -15,6 +15,8 @@ import {
   GIFT_ITEMS,
   ITEM_BY_ID,
   LETTER_REWARD,
+  SHOP_BONUS,
+  SHOP_ENTRIES,
   type AchievementDef,
   type AchievementId,
   type ItemId,
@@ -296,6 +298,16 @@ export function exchange(entry: ShopEntry): boolean {
   else s.themes.push(entry.id);
   set(s);
   return true;
+}
+
+/** 교환 가게 물건(잠긴 것까지)을 전부 모았으면 특별 선물을 준다. 준 아이템 (이미 받았거나 아직이면 null) */
+export function claimShopBonus(): ItemId | null {
+  if (state.owned.includes(SHOP_BONUS)) return null;
+  if (!SHOP_ENTRIES.every((e) => isOwned(e))) return null;
+  const s = structuredCloneSafe(state);
+  giveItem(s, SHOP_BONUS);
+  set(s);
+  return SHOP_BONUS;
 }
 
 /** 입기 / 벗기 (같은 걸 다시 누르면 벗는다) */

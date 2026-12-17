@@ -11,6 +11,7 @@ import { dailyAvailable, openDailyGift, readLetter, usePlayer, type DailyGift } 
 import { ART, ASPECT, INSET, UI } from "./menuAssets";
 import { Acorn, ArtOrEmoji, GreenButton, Img, styles as K, clamp, PARCHMENT, WoodTitle } from "./MenuKit";
 import { itemName } from "./CollectionScreen";
+import { playSfx } from "../../services/sfx";
 
 /**
  * 🎁 선물 (시안: 덩굴 나무 액자 + 선물 상자 든 여우 + 초록 체크)
@@ -33,7 +34,9 @@ export function GiftSheet({ visible, onClose }: { visible: boolean; onClose: () 
   const [mode, setMode] = useState<Mode>({ kind: "box" });
 
   useEffect(() => {
-    if (visible) setMode(dailyAvailable() ? { kind: "box" } : { kind: "letters" });
+    if (!visible) return;
+    playSfx("popup");
+    setMode(dailyAvailable() ? { kind: "box" } : { kind: "letters" });
   }, [visible]);
 
   // 덩굴 액자 (gf-frame): 거의 정사각형
@@ -58,6 +61,10 @@ export function GiftSheet({ visible, onClose }: { visible: boolean; onClose: () 
           <View style={{ position: "absolute", left: inner.x, top: inner.y, width: inner.w, height: inner.h, alignItems: "center", justifyContent: "center" }}>
             {mode.kind === "box" && <ClosedBox size={inner.h * 0.62} s={s} onOpen={() => {
               const gift = openDailyGift();
+              if (gift) {
+                playSfx("gift");
+                setTimeout(() => playSfx("acorn"), 450);
+              }
               if (gift) setMode({ kind: "result", gift });
               else setMode({ kind: "letters" });
             }} />}
@@ -93,7 +100,11 @@ export function GiftSheet({ visible, onClose }: { visible: boolean; onClose: () 
                     {player.gifts.letters.map((l) => (
                       <Pressable
                         key={l.gameId}
-                        onPress={() => setMode({ kind: "letter", gameId: l.gameId, got: readLetter(l.gameId) })}
+                        onPress={() => {
+                          const got = readLetter(l.gameId);
+                          if (got && got.acorns > 0) setTimeout(() => playSfx(got.gotGift ? "achieve" : "acorn"), 200);
+                          setMode({ kind: "letter", gameId: l.gameId, got });
+                        }}
                         accessibilityRole="button"
                         accessibilityLabel={t("gift.letterTitle", { game: gameName(l.gameId) })}
                         style={({ pressed }) => ({ width: inner.w * 0.44, paddingVertical: 8 * s, alignItems: "center", backgroundColor: PARCHMENT, borderRadius: 12 * s, borderWidth: 2, borderColor: l.read ? "#C9A57A" : "#E5483B", transform: [{ scale: pressed ? 0.95 : 1 }] })}

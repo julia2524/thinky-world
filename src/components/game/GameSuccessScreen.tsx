@@ -20,6 +20,7 @@ import { useGameScale } from "../../hooks/useGameScale";
 import { Float, Twinkle } from "../common/Motion";
 import { HapticPressable as Pressable } from "../common/HapticPressable";
 import type { LevelRewards } from "../../features/player/playerStore";
+import { playSfx } from "../../services/sfx";
 
 const MODAL_RIBBON_FRAME = A.ui.modalRibbonFrame;
 const BTN_GREEN_EMPTY = A.ui.greenButton;
@@ -155,6 +156,30 @@ export function GameSuccessScreen({
       ),
     ]).start();
   }, [panelIn, starPops, stars]);
+
+  // 효과음: 팡파르 → 별이 뜰 때마다 띵 (음이 하나씩 높아짐) → 받은 보상
+  const starsDoneMs = 420 + 260 * Math.max(0, Math.min(MAX_STARS, stars));
+  useEffect(() => {
+    playSfx("clear");
+    const timers = Array.from({ length: Math.max(0, Math.min(MAX_STARS, stars)) }, (_, i) =>
+      setTimeout(() => playSfx("star", { pitch: 1 + i * 0.12 }), 420 + 260 * i + 120),
+    );
+    return () => timers.forEach(clearTimeout);
+  }, [stars]);
+  useEffect(() => {
+    if (!rewards) return;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    let at = starsDoneMs + 250;
+    if (rewards.acorns > 0) {
+      timers.push(setTimeout(() => playSfx("acorn"), at));
+      at += 450;
+    }
+    if (rewards.achievements.length > 0 || rewards.codex.length > 0 || rewards.items.length > 0 || rewards.letter) {
+      timers.push(setTimeout(() => playSfx("achieve"), at));
+    }
+    return () => timers.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rewards]);
 
   const clampedStars = Math.max(1, Math.min(MAX_STARS, stars));
 

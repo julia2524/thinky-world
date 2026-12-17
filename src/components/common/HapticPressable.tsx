@@ -4,9 +4,10 @@ import { Pressable, type PressableProps, type View } from "react-native";
 type PressableRef = React.ComponentRef<typeof View>;
 
 import { haptic } from "../../utils/haptics";
+import { playSfx } from "../../services/sfx";
 
 type Props = PressableProps & {
-  /** 누를 때 진동: "place" 톡(기본, 버튼) · "tap" 아주 가벼운 똑 · "none" 없음 */
+  /** 누를 때 진동 + "뽁" 소리: "place" 톡(기본, 버튼) · "tap" 아주 가벼운 똑 · "none" 진동도 소리도 없음 */
   hapticStyle?: "place" | "tap" | "none";
 };
 
@@ -27,7 +28,10 @@ export const HapticPressable = forwardRef<PressableRef, Props>(function HapticPr
       onPress={
         onPress
           ? (e) => {
-              if (hapticStyle !== "none") haptic[hapticStyle]();
+              if (hapticStyle !== "none") {
+                haptic[hapticStyle]();
+                playSfx("tap"); // 모든 버튼: 말랑한 "뽁"
+              }
               onPress(e);
             }
           : undefined

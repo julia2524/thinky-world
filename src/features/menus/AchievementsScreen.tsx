@@ -12,6 +12,7 @@ import { achievementProgress, markSeen, usePlayer } from "../player/playerStore"
 import { ART, ASPECT, INSET, UI } from "./menuAssets";
 import { Mascot } from "./Mascot";
 import { Acorn, ArtOrEmoji, MenuScreen, NewTag, Parchment, Progress, styles as K, useMenuScale, WOOD, WOOD_DARK, GOLD, Img } from "./MenuKit";
+import { playSfx } from "../../services/sfx";
 
 /**
  * 🏆 업적 (시안: 다락방 + 트로피 선반 4×3 + 왼쪽 큰 배지 패널 + 메달 든 여우)
@@ -42,12 +43,18 @@ export function AchievementsScreen({ onBack }: { onBack: () => void }) {
   useEffect(() => {
     void getAllGameProgress().then(setProgress);
     if (fresh.length > 0) {
+      playSfx("achieve"); // 새로 받은 게 있으면 반짝
       setPicked(ACHIEVEMENTS.find((a) => a.id === fresh[0]) ?? ACHIEVEMENTS[0]);
       markSeen("achievements");
     }
   }, [fresh]);
 
   // ── 자리: 왼쪽 패널 · 가운데 선반 · 오른쪽 여우 ──
+  // ✏️ 직접 고치기: PANEL_SHIFT = 왼쪽 패널을 오른쪽으로 옮기는 양 (클수록 오른쪽)
+  //               TEXT = 패널 안 글자 크기 배율 (1 = 처음 크기, 1.2 = 20% 크게)
+  const PANEL_SHIFT = 22;
+  const TEXT = 1.18;
+  const panelX = padL + PANEL_SHIFT * s;
   const top = padT + 58 * s;
   const areaH = H - top - padB;
   const panelH = areaH - 4 * s;
@@ -58,7 +65,7 @@ export function AchievementsScreen({ onBack }: { onBack: () => void }) {
   const foxW = foxH * ASPECT.foxMedal;
   // 트로피 선반 (ac-shelf): 패널과 여우 사이 가운데
   // 화면 가운데에 맞추되, 왼쪽 패널·오른쪽 여우와 겹치지 않는 폭까지만
-  const leftRoom = W / 2 - (padL + panelW) - 10 * s;
+  const leftRoom = W / 2 - (panelX + panelW) - 10 * s;
   const rightRoom = W - padR - 10 * s - foxW * 0.8 - W / 2;
   const half = Math.max(40 * s, Math.min(leftRoom, rightRoom));
   const shelfH = Math.min(areaH + 4 * s, (half * 2) / ASPECT.shelf);
@@ -75,40 +82,40 @@ export function AchievementsScreen({ onBack }: { onBack: () => void }) {
   return (
     <MenuScreen bg={UI.bgAchievements} title={t("ach.title")} onBack={onBack}>
       {/* 왼쪽: 고른 배지 크게 */}
-      <View style={{ position: "absolute", left: padL, top: top + (areaH - 4 * s - panelW / ASPECT.achPanel) / 2, width: panelW, height: panelW / ASPECT.achPanel }}>
+      <View style={{ position: "absolute", left: panelX, top: top + (areaH - 4 * s - panelW / ASPECT.achPanel) / 2, width: panelW, height: panelW / ASPECT.achPanel }}>
         <Img src={UI.achPanel} w={panelW} h={panelW / ASPECT.achPanel} mode="stretch" />
       </View>
-      <View style={{ position: "absolute", left: padL + pin.x0 * panelW, top: top + (areaH - 4 * s - panelW / ASPECT.achPanel) / 2 + pin.y0 * (panelW / ASPECT.achPanel), width: innerW, height: (pin.y1 - pin.y0) * (panelW / ASPECT.achPanel), alignItems: "center", paddingVertical: 6 * s, gap: 5 * s }}>
+      <View style={{ position: "absolute", left: panelX + pin.x0 * panelW, top: top + (areaH - 4 * s - panelW / ASPECT.achPanel) / 2 + pin.y0 * (panelW / ASPECT.achPanel), width: innerW, height: (pin.y1 - pin.y0) * (panelW / ASPECT.achPanel), alignItems: "center", paddingVertical: 6 * s, gap: 5 * s }}>
         <BadgeArt a={picked} size={innerW * 0.58} locked={!pp.done} />
         <View style={{ backgroundColor: WOOD, borderRadius: 10 * s, paddingHorizontal: 12 * s, paddingVertical: 3 * s, maxWidth: "100%" }}>
-          <Text style={[K.woodTitleText, { fontSize: 17 * s }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+          <Text style={[K.woodTitleText, { fontSize: 17 * s * TEXT }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {t(nameKey(picked))}
           </Text>
         </View>
-        <Text style={[K.body, { fontSize: 14 * s }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>
+        <Text style={[K.body, { fontSize: 14 * s * TEXT }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>
           {t(descKey(picked))}
         </Text>
         {pp.done ? (
-          <Text style={[K.title, { fontSize: 16 * s, color: "#4E9A2E" }]}>{t("ach.got")}</Text>
+          <Text style={[K.title, { fontSize: 16 * s * TEXT, color: "#4E9A2E" }]}>{t("ach.got")}</Text>
         ) : (
           <View style={{ alignItems: "center", gap: 3 * s }}>
             <Progress w={innerW * 0.85} h={10 * s} value={pp.cur / pp.goal} color={TIER_COLOR[picked.tier]} />
-            <Text style={[K.title, { fontSize: 14 * s }]} fontLang="en">
+            <Text style={[K.title, { fontSize: 14 * s * TEXT }]} fontLang="en">
               {pp.cur} / {pp.goal}
             </Text>
           </View>
         )}
         <View style={{ flex: 1 }} />
-        <Text style={[K.body, { fontSize: 12 * s }]}>{t("ach.reward")}</Text>
+        <Text style={[K.body, { fontSize: 12 * s * TEXT }]}>{t("ach.reward")}</Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 6 * s }}>
-          <Acorn size={24 * s} />
-          <Text style={[K.title, { fontSize: 16 * s }]} fontLang="en">
+          <Acorn size={24 * s * TEXT} />
+          <Text style={[K.title, { fontSize: 16 * s * TEXT }]} fontLang="en">
             {picked.acorns}
           </Text>
           {pickedItem && (
             <>
-              <Text style={[K.title, { fontSize: 16 * s }]}>+</Text>
-              <ArtOrEmoji art={ART[`item.${pickedItem.id}`]} emoji={pickedItem.emoji} size={26 * s} />
+              <Text style={[K.title, { fontSize: 16 * s * TEXT }]}>+</Text>
+              <ArtOrEmoji art={ART[`item.${pickedItem.id}`]} emoji={pickedItem.emoji} size={26 * s * TEXT} />
             </>
           )}
         </View>

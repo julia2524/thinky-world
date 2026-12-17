@@ -10,6 +10,7 @@ import { ratioOf } from "../../components/common/AssetImage";
 import { PopIn, SparkleBurst } from "./CollectionScreen";
 import { ART, ASPECT, INSET, UI } from "./menuAssets";
 import { Acorn, ArtOrEmoji, GreenButton, Img, styles as K, useMenuScale, WoodTitle } from "./MenuKit";
+import { playSfx } from "../../services/sfx";
 
 /**
  * 🌱 섬 친구: 스테이지 지도 구석에 숨어 있다가, 아이가 찾아 누르면 도감에 들어간다.
@@ -74,7 +75,10 @@ export function FriendSheet({ friend, isNew, acorns, onClose }: { friend: Friend
 
   useEffect(() => {
     if (!friend) return;
-    if (isNew) haptic.correct();
+    if (isNew) {
+      haptic.correct();
+      playSfx("friend");
+    }
     burst.setValue(0);
     Animated.timing(burst, { toValue: 1, duration: 900, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   }, [friend, isNew, burst]);

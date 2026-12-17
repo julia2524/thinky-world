@@ -11,6 +11,7 @@ import { markSeen, usePlayer } from "../player/playerStore";
 import { ART, ASPECT, INSET, UI, codexArt } from "./menuAssets";
 import { Mascot } from "./Mascot";
 import { ArtOrEmoji, Img, MenuScreen, NewTag, styles as K, useMenuScale } from "./MenuKit";
+import { playSfx } from "../../services/sfx";
 
 /**
  * 📖 도감 (시안: 책상 위 펼친 책 · 왼쪽 위 책갈피 4개 · 왼쪽 동그란 칸 · 오른쪽 금 액자 + 설명)
@@ -49,6 +50,7 @@ export function CodexScreen({ onBack }: { onBack: () => void }) {
   const fresh = useRef(player.unseen.codex).current;
   useEffect(() => {
     if (fresh.length > 0) {
+      playSfx("achieve"); // 새로 받은 게 있으면 반짝
       const first = CODEX.find((e) => e.id === fresh[0]);
       if (first) {
         setTab(first.tab);

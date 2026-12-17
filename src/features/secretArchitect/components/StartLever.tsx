@@ -11,6 +11,7 @@ import {
   secretArchitectAssets,
 } from "../theme/secretArchitectTheme";
 import { haptic } from "../../../utils/haptics";
+import { playSfx } from "../../../services/sfx";
 
 type Rect = { left: number; top: number; width: number; height: number };
 
@@ -205,6 +206,7 @@ export const StartLever = memo(function StartLever({
       useNativeDriver: true,
     }).start(() => {
       haptic.correct(); // 끝까지 당겨져 퍼즐이 섞이기 시작 → "토독"
+      playSfx("slide");
       onPullRef.current();
       Animated.sequence([
         Animated.delay(160),
@@ -240,6 +242,7 @@ export const StartLever = memo(function StartLever({
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: () => {
           haptic.thunk(); // 레버를 잡는 순간 "철컥"
+          playSfx("lever");
           nudge.stopAnimation();
           nudge.setValue(0);
         },

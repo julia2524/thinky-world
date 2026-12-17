@@ -20,6 +20,7 @@ import {
 } from "../logic/placement";
 import { addRotation, type PieceState } from "../logic/interaction";
 import { haptic } from "../../../utils/haptics";
+import { playSfx } from "../../../services/sfx";
 
 type Options = {
   puzzle: BlockBuilderPuzzle;
@@ -119,10 +120,13 @@ export function useBlockBuilderGame({
       if (checkSolved(puzzle.targetCells, placedBoardPieces(list))) {
         setSolved(true);
         haptic.correct();
+        playSfx("correct");
       } else if (changed && opts?.rotate) {
         haptic.tap(); // 돌리기: 판 위든 트레이든 가장 가벼운 "똑"
+        playSfx("rotate");
       } else if (changed && next.placement) {
         haptic.place(); // 블록을 판에 놓음: 조금 더 또렷한 "톡"
+        playSfx("place");
       }
     },
     [commit, placedBoardPieces, puzzle],

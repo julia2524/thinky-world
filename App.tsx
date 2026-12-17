@@ -20,6 +20,7 @@ import { loadPlayer } from "./src/features/player/playerStore";
 import { loadSettings } from "./src/features/settings/settingsStorage";
 import { settingsAssets } from "./src/features/settings/settingsAssets";
 import { menuPreload } from "./src/features/menus/menuAssets";
+import { preloadSfx } from "./src/services/sfx";
 
 export default function App() {
   const [isAssetsReady, setIsAssetsReady] = useState(false);
@@ -69,6 +70,9 @@ export default function App() {
     const fonts = Font.loadAsync(FONT_FILES)
       .then(() => markFontsReady(true))
       .catch((e) => console.warn("[FONTS]", e));
+
+    // 효과음을 미리 불러 둔다 (누르는 순간 바로 나게)
+    preloadSfx();
 
     Promise.all([preloadImageAssets(criticalAssets), initLanguage(), loadSettings(), loadPlayer(), fonts]).finally(() => {
       if (mounted) {

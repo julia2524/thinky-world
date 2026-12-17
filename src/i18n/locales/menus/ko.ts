@@ -191,6 +191,36 @@ export const koMenus = {
   "game.secretArchitect.name": "비밀 건축가",
   "game.patternMachine.name": "척척 규칙 기계",
   "game.balanceLab.name": "영차 저울",
+  // 보호자 확인
+  "gate.title": "보호자 확인",
+  "gate.ask": "어른이 풀어 주세요! 답을 골라 주세요.",
+  "gate.again": "앗, 다시 한 번 풀어 주세요.",
+  // 새 물건 · 교환 가게 입고
+  "item.mapleHat": "단풍잎 모자",
+  "item.blueBandana": "파란 반다나",
+  "item.purpleBandana": "보라 반다나",
+  "item.goldBandana": "황금 반다나",
+  "item.pinkScarf": "분홍 목도리",
+  "item.mintScarf": "민트 목도리",
+  "item.blueBowTie": "파란 나비넥타이",
+  "item.greenPack": "초록 배낭",
+  "item.pinkPack": "분홍 배낭",
+  "item.blueStarShades": "파란 별 안경",
+  "src.shopLater": "{game} 섬에서 레벨 {n}개를 깨면 교환 가게에 들어와요",
+  "src.shopAll": "교환 가게 물건을 모두 모으면",
+  "shop.newStock": "{game} 섬에서 새 물건이 들어왔어!",
+  "shop.moreSoon": "섬을 더 탐험하면 새 물건이 들어와!",
+  "shop.bonusTitle": "특별 선물!",
+  "shop.bonusSay": "다 모았구나! 이건 내 선물이야.",
+  // 2차 입고 새 물건
+  "item.blockHelmet": "블록 안전모",
+  "item.blockPack": "블록 배낭",
+  "item.propellerCap": "프로펠러 모자",
+  "item.blueprintScarf": "설계도 목도리",
+  "item.gemGlasses": "보석 안경",
+  "item.gearPack": "톱니 배낭",
+  "item.beanNecklace": "콩 목걸이",
+  "item.beanPouch": "콩주머니 가방",
 } as const;
 
 export type MenuKey = keyof typeof koMenus;

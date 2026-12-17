@@ -44,6 +44,8 @@ JOBS = {
     "it-bags": (300, 4, False),
     "it-glasses": (300, 4, False),
     "it-home": (300, 8, False),
+    # 2차 입고 새 물건 (블록 안전모 · 블록 배낭 · 프로펠러 모자 · 설계도 목도리 · 보석 안경 · 톱니 배낭 · 콩 목걸이 · 콩주머니 가방)
+    "it-new": (300, 8, False),
     "sh-bg": (1344, 0, True),
     "sh-stall": (1000, 0, False),
     "sh-raccoon": (600, 0, False),
@@ -68,7 +70,7 @@ JOBS = {
 # 그림별 추가 처리
 #   glow : 뒤에 은은한 빛이 있는 그림 → 색이 조금씩 변하는 곳을 따라 배경을 넓힌다 (외곽선에서 멈춤)
 #   holes: 안쪽에 갇힌 순백색 구멍(자물쇠 고리 안 등)도 투명하게
-EXTRA = {"gf-box-closed": {"glow"}, "cm-lock": {"holes"}, "cl-tabs": {"glow"}, "cl-tiles": {"glow"}, "cl-check": {"glow"}, "it-glasses": {"holes"}, "it-hats": {"holes-small"}, "it-neck": {"holes-small"}, "cl-pedestal": {"glow", "greyshadow"}}
+EXTRA = {"gf-box-closed": {"glow"}, "cm-lock": {"holes"}, "cl-tabs": {"glow"}, "cl-tiles": {"glow"}, "cl-check": {"glow"}, "it-glasses": {"holes"}, "it-new": {"holes"}, "it-hats": {"holes-small"}, "it-neck": {"holes-small"}, "cl-pedestal": {"glow", "greyshadow"}}
 
 
 def glow_bg(rgb: np.ndarray) -> np.ndarray:

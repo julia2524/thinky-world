@@ -30,6 +30,7 @@ import {
 import { HapticPressable as Pressable } from "../components/common/HapticPressable";
 import { menuDots, usePlayer } from "../features/player/playerStore";
 import { GiftSheet } from "../features/menus/GiftSheet";
+import { ParentGate } from "../features/menus/ParentGate";
 import { Mascot } from "../features/menus/Mascot";
 import { Dot } from "../features/menus/MenuKit";
 import { UI } from "../features/menus/menuAssets";
@@ -132,6 +133,8 @@ export function MainWorldScreen({
   const player = usePlayer();
   const dots = menuDots(player);
   const [giftOpen, setGiftOpen] = useState(false);
+  // 설정은 보호자 확인(곱셈 문제)을 통과해야 열린다
+  const [gateOpen, setGateOpen] = useState(false);
   const insets = useSafeAreaInsets();
   const { width: W, height: H } = useWindowDimensions();
   const [isReady, setIsReady] = useState(false);
@@ -394,7 +397,7 @@ export function MainWorldScreen({
         <RoundIconButton
           icon={A.icons.settings}
           label={t("home.settings")}
-          onPress={onOpenSettings}
+          onPress={() => setGateOpen(true)}
           size={46 * s}
           s={s}
         />
@@ -491,9 +494,10 @@ export function MainWorldScreen({
             style={{
               flex: 1,
               height: missionH * 0.7,
-              justifyContent: "flex-start",
-              gap: missionH * 0.045,
+              // 제목은 위, 바로 가기는 그림 상자 아랫선에 맞춰 카드 안쪽에
+              justifyContent: "space-between",
               paddingTop: 5 * s,
+              paddingRight: missionW * 0.03,
             }}
           >
             <View style={[styles.missionRow, { gap: 4 * s }]}>
@@ -538,16 +542,16 @@ export function MainWorldScreen({
               style={[
                 styles.missionGo,
                 {
-                  paddingHorizontal: 12 * s,
-                  paddingVertical: 3 * s,
-                  borderRadius: 14 * s,
+                  paddingHorizontal: 10 * s,
+                  paddingVertical: 2 * s,
+                  borderRadius: 12 * s,
                 },
               ]}
             >
               <Text
                 style={[
                   styles.missionGoText,
-                  { fontSize: Math.min(14 * s, missionH * 0.125) },
+                  { fontSize: Math.min(13 * s, missionH * 0.115) },
                 ]}
               >
                 {t("mission.go")} {">"}
@@ -558,6 +562,14 @@ export function MainWorldScreen({
       </Pressable>
 
       <GiftSheet visible={giftOpen} onClose={() => setGiftOpen(false)} />
+      <ParentGate
+        visible={gateOpen}
+        onClose={() => setGateOpen(false)}
+        onPass={() => {
+          setGateOpen(false);
+          onOpenSettings?.();
+        }}
+      />
 
       {SHOW_GUIDES && (
         <Guides stageW={stageW} stageH={stageH} stageLeft={stageLeft} />

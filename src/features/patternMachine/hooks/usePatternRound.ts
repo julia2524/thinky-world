@@ -5,6 +5,7 @@ import type { PatternPuzzle } from "../types/patternMachine.types";
 import { canPlace, openSlots, suggestion, type Placed } from "../engine";
 import { pmTiming } from "../theme/patternMachineTheme";
 import { haptic } from "../../../utils/haptics";
+import { playSfx } from "../../../services/sfx";
 
 type Options = {
   onRoundCleared: () => void;
@@ -42,6 +43,7 @@ export function usePatternRound(puzzle: PatternPuzzle, { onRoundCleared, onInter
     if (solvedRef.current) return;
     cb.current.onInteractionStart?.();
     haptic.tap();
+    playSfx("pick");
     void itemId;
   }, []);
 
@@ -54,6 +56,7 @@ export function usePatternRound(puzzle: PatternPuzzle, { onRoundCleared, onInter
         return "ok";
       }
       haptic.wrong();
+      playSfx("wrong");
       return "wrong";
     },
     [puzzle],
@@ -67,6 +70,7 @@ export function usePatternRound(puzzle: PatternPuzzle, { onRoundCleared, onInter
     setSuggested(null);
     setSelected(null);
     haptic.correct();
+    playSfx("correct");
     Animated.timing(solved, { toValue: 1, duration: 1100, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
     later(() => cb.current.onRoundCleared(), pmTiming.solvedHoldMs);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -84,6 +88,7 @@ export function usePatternRound(puzzle: PatternPuzzle, { onRoundCleared, onInter
       setSuggested(null);
       setSelected(null);
       haptic.place();
+      playSfx("machine"); // 보석이 칸에 들어감: 톱니 "찰칵"
       if (openSlots(puzzle, next).length === 0) solve();
     },
     [puzzle, solve],
@@ -97,9 +102,11 @@ export function usePatternRound(puzzle: PatternPuzzle, { onRoundCleared, onInter
       if (i === puzzle.wrongIndex) {
         setSelected(i);
         haptic.tap();
+        playSfx("pick");
       } else {
         setShakes((s) => ({ ...s, [i]: (s[i] ?? 0) + 1 }));
         haptic.wrong();
+        playSfx("wrong");
       }
     },
     [puzzle],
@@ -118,6 +125,7 @@ export function usePatternRound(puzzle: PatternPuzzle, { onRoundCleared, onInter
         setHintCells(puzzle.hintCells);
         later(() => setHintCells([]), pmTiming.hintGlowMs);
         haptic.place();
+        playSfx("popup");
         return true;
       }
       if (level === 2) {
@@ -127,6 +135,7 @@ export function usePatternRound(puzzle: PatternPuzzle, { onRoundCleared, onInter
           eliminatedRef.current = [...eliminatedRef.current, next];
           setEliminated(eliminatedRef.current);
           haptic.place();
+          playSfx("popup");
           return true;
         }
       }
@@ -135,6 +144,7 @@ export function usePatternRound(puzzle: PatternPuzzle, { onRoundCleared, onInter
       setSuggested(s);
       if (puzzle.mode === "fix") setSelected(puzzle.wrongIndex ?? null);
       haptic.place();
+      playSfx("popup");
       return true;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

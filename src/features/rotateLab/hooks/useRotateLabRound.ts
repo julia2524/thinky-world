@@ -5,6 +5,7 @@ import type { AnyRotatePuzzle } from "../types/rotateLab.types";
 import { rlTiming } from "../theme/rotateLabTheme";
 import { PLAY_ONCE_UNTIL_LEVEL } from "../stages/levelConfigs";
 import { haptic } from "../../../utils/haptics";
+import { playSfx } from "../../../services/sfx";
 
 /**
  * 한 Round 의 상태 머신 (지침서 §6).
@@ -165,6 +166,7 @@ export function useRotateLabRound(
     if (!unlockedRef.current || p === "dragging" || p === "correct" || p === "solved") return;
     setPhase("dragging");
     haptic.tap();
+    playSfx("pick");
     callbacks.current.onInteractionStart?.();
   }, []);
 
@@ -175,10 +177,12 @@ export function useRotateLabRound(
       if (callbacks.current.judge(choiceId)) {
         setPhase("correct"); // 이 순간부터 다른 카드는 잡히지 않음
         haptic.correct();
+        playSfx("correct");
         return true;
       }
       setPhase("wrong");
       haptic.wrong();
+      playSfx("wrong");
       later(() => phaseRef.current === "wrong" && setPhase("observing"), 420);
       return false;
     },

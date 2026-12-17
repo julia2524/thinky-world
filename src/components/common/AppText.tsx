@@ -16,9 +16,29 @@ type Props = TextProps & {
  * 직접 만든 글꼴은 굵기(fontWeight)를 함께 주면 안드로이드에서 기본 글꼴로 돌아가 버려서,
  * 글꼴을 입힐 때는 굵기를 "normal" 로 맞춘다 (글꼴 자체가 이미 굵다).
  */
-export function Text({ style, fontLang, ...rest }: Props) {
+export function Text({ style, fontLang, children, ...rest }: Props) {
   const lang = useLanguage();
   const family = fontFamilyFor(fontLang ?? lang);
-  if (!family) return <RNText style={style} {...rest} />;
-  return <RNText style={[style, { fontFamily: family, fontWeight: "normal" }]} {...rest} />;
+  // 한국어는 낱말 중간에서 줄이 바뀌지 않게 (띄어쓰기에서만 줄바꿈)
+  const ko = (fontLang ?? lang) === "ko";
+  const body = ko ? keepWords(children) : children;
+  const extra = ko ? ({ lineBreakStrategyIOS: "hangul-word" } as const) : null;
+  if (!family) return <RNText style={style} {...extra} {...rest}>{body}</RNText>;
+  return (
+    <RNText style={[style, { fontFamily: family, fontWeight: "normal" }]} {...extra} {...rest}>
+      {body}
+    </RNText>
+  );
+}
+
+/**
+ * 안드로이드는 한글을 글자 단위로 줄바꿈해서 "모양/을"처럼 낱말이 잘린다.
+ * 띄어쓰기가 아닌 글자 사이마다 보이지 않는 "붙여 쓰기" 표시(U+2060 WORD JOINER)를 넣어
+ * 띄어쓰기에서만 줄이 바뀌게 한다. (아이폰은 lineBreakStrategyIOS="hangul-word" 로 같은 효과)
+ */
+const JOIN = "\u2060";
+function keepWords(node: React.ReactNode): React.ReactNode {
+  if (typeof node === "string") return node.replace(/(\S)(?=\S)/gu, `$1${JOIN}`);
+  if (Array.isArray(node)) return React.Children.map(node, (n) => (typeof n === "string" ? keepWords(n) : n));
+  return node;
 }

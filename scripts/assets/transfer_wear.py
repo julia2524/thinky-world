@@ -26,9 +26,9 @@ POSES = {
 }
 FLIP = {"medal"}  # 기본 여우와 반대쪽을 보는 자세
 ITEMS = {
-    "hat": ["leafHat", "pirateHat", "flowerCrown", "pithHelmet", "beanie", "wizardHat", "crown"],
-    "glasses": ["roundGlasses", "starShades", "heartGlasses", "goggles"],
-    "neck": ["redScarf", "starCape", "yellowScarf", "bowTie", "flowerLei"],
+    "hat": ["leafHat", "pirateHat", "flowerCrown", "pithHelmet", "beanie", "wizardHat", "crown", "blockHelmet", "propellerCap"],
+    "glasses": ["roundGlasses", "starShades", "heartGlasses", "goggles", "gemGlasses"],
+    "neck": ["redScarf", "starCape", "yellowScarf", "bowTie", "flowerLei", "blueprintScarf", "beanNecklace"],
 }
 
 

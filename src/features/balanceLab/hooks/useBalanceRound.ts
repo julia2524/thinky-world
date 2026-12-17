@@ -5,6 +5,7 @@ import type { BalancePuzzle, Piece } from "../types/balanceLab.types";
 import { SLOTS, tiltDegrees, torque } from "../engine/physics";
 import { blTiming } from "../theme/balanceLabTheme";
 import { haptic } from "../../../utils/haptics";
+import { playSfx } from "../../../services/sfx";
 
 type Options = {
   onRoundCleared: () => void;
@@ -81,6 +82,7 @@ export function useBalanceRound(puzzle: BalancePuzzle, { onRoundCleared, onInter
     setGlowButton(null);
     setShowDistance(false);
     haptic.correct();
+    playSfx("correct");
     tiltTo(0);
     Animated.timing(solved, { toValue: 1, duration: 1300, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
     later(() => cb.current.onRoundCleared(), blTiming.solvedHoldMs);
@@ -102,6 +104,7 @@ export function useBalanceRound(puzzle: BalancePuzzle, { onRoundCleared, onInter
     if (phaseRef.current === "solved") return;
     cb.current.onInteractionStart?.();
     haptic.tap();
+    playSfx("pick");
   }, []);
 
   /** 조각을 칸(또는 트레이 null)으로 옮긴 뒤: 시소를 다시 기울이고 판정 */
@@ -113,6 +116,7 @@ export function useBalanceRound(puzzle: BalancePuzzle, { onRoundCleared, onInter
       setGlowPieces([]);
       setGlowSlots([]);
       haptic.place();
+      playSfx("seesaw");
       const t = torque(boardFor(next));
       tiltTo(tiltDegrees(t));
       const trayAllPlaced = puzzle.tray.every((p) => next[p.id] !== null && next[p.id] !== undefined);
@@ -145,6 +149,7 @@ export function useBalanceRound(puzzle: BalancePuzzle, { onRoundCleared, onInter
       }
       // 틀림: 실제 결과를 보여 준 뒤 다시 붙잡아서 다시 고를 수 있게 (벌점 없음)
       haptic.wrong();
+      playSfx("wrong");
       phaseRef.current = "reveal";
       setPhase("reveal");
       later(() => {
@@ -174,17 +179,20 @@ export function useBalanceRound(puzzle: BalancePuzzle, { onRoundCleared, onInter
         setGlowPieces(ids);
         later(() => setGlowPieces([]), blTiming.hintGlowMs);
         haptic.place();
+        playSfx("popup");
         return true;
       }
       if (level === 2) {
         setShowDistance(true);
         later(() => setShowDistance(false), blTiming.hintGlowMs);
         haptic.place();
+        playSfx("popup");
         return true;
       }
       if (predictMode) {
         setGlowButton(puzzle.predictAnswer ?? null);
         haptic.place();
+        playSfx("popup");
         return true;
       }
       // 아직 정답 자리에 있지 않은 조각 하나
@@ -193,6 +201,7 @@ export function useBalanceRound(puzzle: BalancePuzzle, { onRoundCleared, onInter
       setGlowPieces([entry[0]]);
       setGlowSlots([entry[1]]);
       haptic.place();
+      playSfx("popup");
       return true;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

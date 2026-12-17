@@ -2,8 +2,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { setHapticsEnabled } from "../../utils/haptics";
 import { setMusicEnabled } from "../../services/bgm";
+import { setSoundEnabled } from "../../services/sfx";
 
-/** 아이가 켜고 끄는 설정 (배경음악 · 효과음은 소리 기능을 붙일 때 이 값을 읽는다) */
+/** 아이가 켜고 끄는 설정 (배경음악 → services/bgm, 효과음 → services/sfx) */
 export type AppSettings = {
   music: boolean;
   sound: boolean;
@@ -27,6 +28,7 @@ export async function loadSettings(): Promise<AppSettings> {
   }
   setHapticsEnabled(current.haptics);
   setMusicEnabled(current.music);
+  setSoundEnabled(current.sound);
   return current;
 }
 
@@ -34,6 +36,7 @@ export async function updateSettings(patch: Partial<AppSettings>): Promise<AppSe
   current = { ...current, ...patch };
   setHapticsEnabled(current.haptics);
   setMusicEnabled(current.music);
+  setSoundEnabled(current.sound);
   try {
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(current));
   } catch {

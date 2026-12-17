@@ -71,10 +71,15 @@ export const SLOTS: Slot[] = ["hat", "neck", "bag", "glasses"];
 
 export type ItemSource =
   | { kind: "default" }
-  | { kind: "shop"; price: number }
+  /** unlock: 그 섬에서 level 개를 깨면 교환 가게에 들어온다 (없으면 처음부터) */
+  | { kind: "shop"; price: number; unlock?: ShopUnlock }
+  /** 교환 가게 물건을 전부 모으면 너구리 아줌마가 주는 선물 */
+  | { kind: "shopAll" }
   | { kind: "achievement"; id: AchievementId }
   | { kind: "gift"; nth: number }
   | { kind: "letter"; gameId: GameId };
+
+export type ShopUnlock = { gameId: GameId; level: number };
 
 export type ItemId =
   // 모자
@@ -84,11 +89,22 @@ export type ItemId =
   // 가방
   | "brownPack" | "bluePack" | "starSatchel" | "acornBag"
   // 안경
-  | "roundGlasses" | "starShades" | "heartGlasses" | "goggles";
+  | "roundGlasses" | "starShades" | "heartGlasses" | "goggles"
+  // 색 바꾼 버전 (scripts/assets/recolor_items.py)
+  | "mapleHat" | "blueBandana" | "purpleBandana" | "goldBandana" | "pinkScarf" | "mintScarf" | "blueBowTie"
+  | "greenPack" | "pinkPack" | "blueStarShades"
+  // 2차 입고: 새 그림 (섬을 끝까지 깨면)
+  | "blockHelmet" | "blockPack" | "propellerCap" | "blueprintScarf" | "gemGlasses" | "gearPack" | "beanNecklace" | "beanPouch";
 
 export type ItemDef = { id: ItemId; slot: Slot; emoji: string; source: ItemSource };
 
-const shop = (price: number): ItemSource => ({ kind: "shop", price });
+const shop = (price: number, unlock?: ShopUnlock): ItemSource => ({ kind: "shop", price, unlock });
+/** 섬에서 레벨 5개를 깨면 새 물건이 들어온다 */
+const NEW_STOCK_LEVEL = 5;
+const after = (gameId: GameId): ShopUnlock => ({ gameId, level: NEW_STOCK_LEVEL });
+/** 섬을 끝까지(25레벨) 깨면 들어오는 2차 입고 */
+const ISLAND_DONE_LEVEL = 25;
+const cleared = (gameId: GameId): ShopUnlock => ({ gameId, level: ISLAND_DONE_LEVEL });
 
 export const ITEMS: ItemDef[] = [
   { id: "leafHat", slot: "hat", emoji: "🍃", source: shop(20) },
@@ -115,6 +131,28 @@ export const ITEMS: ItemDef[] = [
   { id: "heartGlasses", slot: "glasses", emoji: "💗", source: { kind: "gift", nth: 20 } },
   { id: "goggles", slot: "glasses", emoji: "🥽", source: { kind: "letter", gameId: "patternMachine" } },
 
+  // ── 섬을 탐험하면 교환 가게에 새로 들어오는 것 (색 바꾼 버전) ──
+  { id: "mapleHat", slot: "hat", emoji: "🍁", source: shop(30, after("blockBuilder")) },
+  { id: "greenPack", slot: "bag", emoji: "💚", source: shop(30, after("blockBuilder")) },
+  { id: "blueBowTie", slot: "neck", emoji: "💙", source: shop(30, after("rotateLab")) },
+  { id: "blueStarShades", slot: "glasses", emoji: "🕶️", source: shop(30, after("rotateLab")) },
+  { id: "pinkScarf", slot: "neck", emoji: "🩷", source: shop(30, after("secretArchitect")) },
+  { id: "purpleBandana", slot: "neck", emoji: "💜", source: shop(30, after("secretArchitect")) },
+  { id: "mintScarf", slot: "neck", emoji: "🩵", source: shop(30, after("patternMachine")) },
+  { id: "pinkPack", slot: "bag", emoji: "🌸", source: shop(30, after("patternMachine")) },
+  { id: "blueBandana", slot: "neck", emoji: "🔵", source: shop(30, after("balanceLab")) },
+  // ── 섬을 끝까지 깨면 들어오는 새 물건 (2차 입고) ──
+  { id: "blockHelmet", slot: "hat", emoji: "⛑️", source: shop(40, cleared("blockBuilder")) },
+  { id: "blockPack", slot: "bag", emoji: "🧱", source: shop(40, cleared("blockBuilder")) },
+  { id: "propellerCap", slot: "hat", emoji: "🧢", source: shop(40, cleared("rotateLab")) },
+  { id: "blueprintScarf", slot: "neck", emoji: "📘", source: shop(40, cleared("secretArchitect")) },
+  { id: "gemGlasses", slot: "glasses", emoji: "💎", source: shop(40, cleared("patternMachine")) },
+  { id: "gearPack", slot: "bag", emoji: "⚙️", source: shop(40, cleared("patternMachine")) },
+  { id: "beanNecklace", slot: "neck", emoji: "🫘", source: shop(40, cleared("balanceLab")) },
+  { id: "beanPouch", slot: "bag", emoji: "👝", source: shop(40, cleared("balanceLab")) },
+  // 교환 가게 물건을 전부 모으면 받는 특별 선물
+  { id: "goldBandana", slot: "neck", emoji: "✨", source: { kind: "shopAll" } },
+
 ];
 
 export const ITEM_BY_ID = Object.fromEntries(ITEMS.map((i) => [i.id, i])) as Record<ItemId, ItemDef>;
@@ -135,11 +173,16 @@ export const THEMES: ThemeDef[] = [
   { id: "colorBlocks", emoji: "🧱", price: 80, gameId: "blockBuilder" },
 ];
 
-export type ShopEntry = { kind: "item"; id: ItemId; price: number } | { kind: "theme"; id: ThemeId; price: number };
+export type ShopEntry =
+  | { kind: "item"; id: ItemId; price: number; unlock?: ShopUnlock }
+  | { kind: "theme"; id: ThemeId; price: number; unlock?: ShopUnlock };
+
+/** 교환 가게 물건을 전부 모으면 받는 선물 */
+export const SHOP_BONUS: ItemId = "goldBandana";
 
 /** 진열 순서 (산 것은 빠지고 다음 것이 올라온다) */
 export const SHOP_ENTRIES: ShopEntry[] = [
-  ...ITEMS.flatMap((i) => (i.source.kind === "shop" ? [{ kind: "item" as const, id: i.id, price: i.source.price }] : [])),
+  ...ITEMS.flatMap((i) => (i.source.kind === "shop" ? [{ kind: "item" as const, id: i.id, price: i.source.price, unlock: i.source.unlock }] : [])),
   ...THEMES.filter((th) => !th.letter).map((th) => ({ kind: "theme" as const, id: th.id, price: th.price })),
 ].sort((a, b) => a.price - b.price);
 
