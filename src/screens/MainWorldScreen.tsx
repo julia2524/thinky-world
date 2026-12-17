@@ -196,7 +196,8 @@ export function MainWorldScreen({
   const gap = Math.round(12 * s);
   const padL = insets.left + gap;
   const padR = insets.right + gap;
-  const padB = Math.max(insets.bottom, 8) + Math.round(6 * s);
+  // 아래 여백: 가로 화면의 제스처 막대는 가운데에만 있어서, 시스템 여백을 다 쓰지 않고 조금만 (메뉴바·카드는 양 끝)
+  const padB = Math.min(Math.max(insets.bottom, 4), 10) + Math.round(6 * s);
   const padT = insets.top + Math.round(8 * s);
   const safeW = W - padL - padR;
   // 다음 모험: 아직 다 못 깬 게임 중 가장 많이 한 게임 (없으면 처음 게임)
@@ -221,6 +222,23 @@ export function MainWorldScreen({
   let missionW = Math.min(safeW * 0.26, 260 * s);
   missionW = Math.min(missionW, safeW - barW - gap);
   missionW = Math.min(missionW, barH * 1.75 * missionRatio);
+  // 섬 명패와 겹치지 않게: 카드와 좌우가 겹치는 섬이 있으면, 그 섬(그림 + 명패) 아래까지만 카드가 올라오게
+  const lmH0 = stageH * 0.2;
+  const plaqueH0 = (lmH0 * 1.75) / ratioOf(A.ui.namePlaque);
+  const cardRoom = (cardW: number) => {
+    const cardL = W - padR - cardW;
+    let top = 0;
+    for (const g of games) {
+      const groupW = Math.max(lmH0 * 1.75, lmH0 * ratioOf(A.landmarks[g.id]));
+      const cx = sx(g.pos.x);
+      if (cx + groupW / 2 < cardL) continue; // 왼쪽에 있는 섬은 상관없음
+      const groupBottom = sy(g.pos.y) + (lmH0 + plaqueH0 - lmH0 * 0.1) / 2 + 6 * s; // 둥실 움직임만큼 여유
+      top = Math.max(top, groupBottom);
+    }
+    return H - padB - top - 4 * s;
+  };
+  const room = cardRoom(missionW);
+  if (room < missionW / missionRatio) missionW = Math.max(room, barH * 1.2) * missionRatio;
   const missionH = missionW / missionRatio;
 
   // 좌측 세로 예산: 프로필 → 로고 → 여우
