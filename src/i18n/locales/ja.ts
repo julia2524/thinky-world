@@ -19,6 +19,7 @@ export const ja: Dictionary = {
   "home.next": "つぎのぼうけん",
   "home.nextA11y": "つぎのぼうけん: {game} レベル {level}",
   "home.nextLevel": "{game} · レベル {level}",
+  "home.levelOnly": "レベル {level}",
   "home.complete": "クリア!",
   "home.islandA11y": "{game}、ほし {stars} / {max}",
 

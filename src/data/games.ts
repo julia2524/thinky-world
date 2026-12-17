@@ -1,4 +1,5 @@
 import { GameId } from "../design-system";
+import { t, type TranslationKey } from "../i18n";
 
 export type Game = {
   id: GameId;
@@ -10,7 +11,7 @@ export type Game = {
   // iPad 에서도 화면 안에 들어오게 확인함. (가운데 섬은 다른 랜드마크와 겹쳐서 비워 둠)
 };
 
-export const games: Game[] = [
+const GAMES: Game[] = [
   {
     id: "blockBuilder",
     name: "Block Builder",
@@ -48,3 +49,16 @@ export const games: Game[] = [
     pos: { x: 0.504, y: 0.65 },
   },
 ];
+
+/**
+ * 게임 이름은 언어마다 다르다 (번역 파일의 game.<id>.name, 예: 한국어 "뚝딱 블록").
+ * 위의 name 은 영어 이름(번역이 없을 때 대신 쓰는 값)이고, 읽을 때마다 지금 언어로 바뀐다.
+ */
+export const games: Game[] = GAMES.map((g) => ({
+  ...g,
+  get name() {
+    const key = `game.${g.id}.name` as TranslationKey;
+    const v = t(key);
+    return v === key ? g.name : v;
+  },
+}));

@@ -19,6 +19,7 @@ export const fa_IR: Dictionary = {
   "home.next": "ماجراجویی بعدی",
   "home.nextA11y": "ماجراجویی بعدی: {game} مرحله {level}",
   "home.nextLevel": "{game} · مرحله {level}",
+  "home.levelOnly": "مرحله {level}",
   "home.complete": "تمام شد!",
   "home.islandA11y": "{game}، {stars} از {max} ستاره",
 

@@ -19,6 +19,7 @@ export const ha: Dictionary = {
   "home.next": "Kasada ta gaba",
   "home.nextA11y": "Kasada ta gaba: {game} mataki na {level}",
   "home.nextLevel": "{game} · Mataki na {level}",
+  "home.levelOnly": "Mataki na {level}",
   "home.complete": "An gama!",
   "home.islandA11y": "{game}, taurari {stars} cikin {max}",
 

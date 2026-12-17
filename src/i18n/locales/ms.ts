@@ -19,6 +19,7 @@ export const ms: Dictionary = {
   "home.next": "Pengembaraan seterusnya",
   "home.nextA11y": "Pengembaraan seterusnya: {game} tahap {level}",
   "home.nextLevel": "{game} · Tahap {level}",
+  "home.levelOnly": "Tahap {level}",
   "home.complete": "Selesai!",
   "home.islandA11y": "{game}, {stars} daripada {max} bintang",
 

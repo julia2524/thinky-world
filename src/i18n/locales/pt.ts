@@ -19,6 +19,7 @@ export const pt: Dictionary = {
   "home.next": "Próxima aventura",
   "home.nextA11y": "Próxima aventura: {game} nível {level}",
   "home.nextLevel": "{game} · Nível {level}",
+  "home.levelOnly": "Nível {level}",
   "home.complete": "Completo!",
   "home.islandA11y": "{game}, {stars} de {max} estrelas",
 

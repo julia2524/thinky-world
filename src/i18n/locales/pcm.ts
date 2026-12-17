@@ -19,6 +19,7 @@ export const pcm: Dictionary = {
   "home.next": "Next waka",
   "home.nextA11y": "Next waka: {game} level {level}",
   "home.nextLevel": "{game} · Level {level}",
+  "home.levelOnly": "Level {level}",
   "home.complete": "E don finish!",
   "home.islandA11y": "{game}, {stars} star out of {max}",
 

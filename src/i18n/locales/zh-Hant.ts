@@ -19,6 +19,7 @@ export const zh_Hant: Dictionary = {
   "home.next": "下一場冒險",
   "home.nextA11y": "下一場冒險：{game} 第 {level} 關",
   "home.nextLevel": "{game} · 第 {level} 關",
+  "home.levelOnly": "第 {level} 關",
   "home.complete": "完成!",
   "home.islandA11y": "{game}，星星 {stars} / {max}",
 

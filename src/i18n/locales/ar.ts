@@ -19,6 +19,7 @@ export const ar: Dictionary = {
   "home.next": "المغامرة التالية",
   "home.nextA11y": "المغامرة التالية: {game} المستوى {level}",
   "home.nextLevel": "{game} · المستوى {level}",
+  "home.levelOnly": "المستوى {level}",
   "home.complete": "اكتمل!",
   "home.islandA11y": "{game}، {stars} من {max} نجمة",
 

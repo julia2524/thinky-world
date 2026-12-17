@@ -11,7 +11,6 @@ import { dailyAvailable, openDailyGift, readLetter, usePlayer, type DailyGift } 
 import { ART, ASPECT, INSET, UI } from "./menuAssets";
 import { Acorn, ArtOrEmoji, GreenButton, Img, styles as K, clamp, PARCHMENT, WoodTitle } from "./MenuKit";
 import { itemName } from "./CollectionScreen";
-import { Mascot } from "./Mascot";
 
 /**
  * 🎁 선물 (시안: 덩굴 나무 액자 + 선물 상자 든 여우 + 초록 체크)
@@ -42,8 +41,7 @@ export function GiftSheet({ visible, onClose }: { visible: boolean; onClose: () 
   const w = h * ASPECT.giftFrame;
   const r = INSET.giftFrame;
   const inner = { x: r.x0 * w, y: r.y0 * h, w: (r.x1 - r.x0) * w, h: (r.y1 - r.y0) * h };
-  const close = h * 0.14;
-  const foxH = Math.min(inner.h * 0.78, (inner.w * 0.48) / ASPECT.foxGift);
+  const close = h * 0.13;
 
   const afterResult = () => (player.gifts.letters.length > 0 ? setMode({ kind: "letters" }) : onClose());
 
@@ -65,29 +63,25 @@ export function GiftSheet({ visible, onClose }: { visible: boolean; onClose: () 
             }} />}
 
             {mode.kind === "result" && (
-              <View style={{ flexDirection: "row", alignItems: "center", gap: inner.w * 0.04 }}>
-                <View style={{ width: foxH * ASPECT.foxGift, height: foxH }}>
-                  <Mascot pose="gift" height={foxH} />
+              // 여우 없이 받은 것만 가운데 크게: 도토리 · 설명 · (아이템) · 좋아!
+              <View style={{ alignItems: "center", justifyContent: "center", gap: 12 * s, width: "100%" }}>
+                <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", justifyContent: "center", gap: 2 * s }}>
+                  {Array.from({ length: mode.gift.acorns }, (_, i) => (
+                    <Acorn key={i} size={Math.min(52 * s, (inner.w * 0.8) / mode.gift.acorns)} />
+                  ))}
                 </View>
-                <View style={{ alignItems: "center", gap: 6 * s, width: inner.w * 0.48 }}>
-                  <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", justifyContent: "center" }}>
-                    {Array.from({ length: mode.gift.acorns }, (_, i) => (
-                      <Acorn key={i} size={Math.min(26 * s, (inner.w * 0.46) / mode.gift.acorns)} />
-                    ))}
+                <Text style={[K.title, { fontSize: 28 * s }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+                  {t("gift.got", { n: mode.gift.acorns })}
+                </Text>
+                {mode.gift.item && (
+                  <View style={{ alignItems: "center", gap: 4 * s }}>
+                    <ArtOrEmoji art={ART[`item.${mode.gift.item}`]} emoji={ITEM_BY_ID[mode.gift.item].emoji} size={56 * s} />
+                    <Text style={[K.body, { fontSize: 18 * s }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>
+                      {t("gift.alsoItem", { item: itemName(mode.gift.item) })}
+                    </Text>
                   </View>
-                  <Text style={[K.title, { fontSize: 20 * s }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
-                    {t("gift.got", { n: mode.gift.acorns })}
-                  </Text>
-                  {mode.gift.item && (
-                    <View style={{ alignItems: "center", gap: 2 * s }}>
-                      <ArtOrEmoji art={ART[`item.${mode.gift.item}`]} emoji={ITEM_BY_ID[mode.gift.item].emoji} size={38 * s} />
-                      <Text style={[K.body, { fontSize: 13 * s }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>
-                        {t("gift.alsoItem", { item: itemName(mode.gift.item) })}
-                      </Text>
-                    </View>
-                  )}
-                  <GreenButton label={t("gift.ok")} width={Math.min(120 * s, inner.w * 0.44)} onPress={afterResult} />
-                </View>
+                )}
+                <GreenButton label={t("gift.ok")} width={Math.min(170 * s, inner.w * 0.55)} onPress={afterResult} />
               </View>
             )}
 
@@ -147,7 +141,8 @@ export function GiftSheet({ visible, onClose }: { visible: boolean; onClose: () 
             accessibilityRole="button"
             accessibilityLabel={t("common.close")}
             hitSlop={8}
-            style={({ pressed }) => ({ position: "absolute", right: -close * 0.2, top: h * 0.07, width: close, height: close, transform: [{ scale: pressed ? 0.9 : 1 }] })}
+            // 액자 오른쪽 위 나무 꼭지점에 걸치게
+            style={({ pressed }) => ({ position: "absolute", left: w * 0.935 - close / 2, top: h * 0.075 - close / 2, width: close, height: close, transform: [{ scale: pressed ? 0.9 : 1 }] })}
           >
             <Img src={UI.closeButton} w={close} h={close} />
           </Pressable>

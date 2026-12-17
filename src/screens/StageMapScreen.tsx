@@ -482,6 +482,8 @@ export function StageMapScreen({ navigation, route }: Props) {
           <Text
             style={[styles.gameTitle, { fontSize: 18 * s }]}
             numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
           >
             {game.name}
           </Text>
@@ -511,32 +513,6 @@ export function StageMapScreen({ navigation, route }: Props) {
           {totalStars}
         </Text>
       </View>
-
-      {/* =================================
-          4. 고정 하단 우측 선물 상자
-          ================================= */}
-
-      <Pressable
-        onPress={() => console.log("stage reward gift")}
-        accessibilityRole="button"
-        accessibilityLabel={t("stageMap.gift")}
-        style={({ pressed }) => [
-          {
-            position: "absolute",
-            right: padR - 30,
-            bottom: padB - 20,
-            width: 150 * s,
-            height: 100 * s,
-            transform: [{ scale: pressed ? 0.94 : 1 }],
-          },
-        ]}
-      >
-        <AssetImage
-          source={A.icons.giftTray}
-          width={150 * s}
-          height={100 * s}
-        />
-      </Pressable>
 
       <FriendSheet friend={met?.friend ?? null} isNew={!!met?.isNew} acorns={met?.acorns ?? 0} onClose={() => setMet(null)} />
     </View>

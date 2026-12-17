@@ -1,4 +1,9 @@
-import { t, textDirectionStyle, useLanguage } from "../i18n";
+import {
+  t,
+  textDirectionStyle,
+  useLanguage,
+  type TranslationKey,
+} from "../i18n";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   Image,
@@ -83,17 +88,46 @@ type Props = {
 // 홈·모험 지도는 뺐다: 메인 화면 자체가 홈이자 지도 (섬마다 진행 팻말)
 export type MenuKey = "achievements" | "encyclopedia" | "collection" | "shop";
 
-const MENU: Array<{ key: MenuKey; label: string; icon: ImageSourcePropType }> = [
-  { key: "achievements", get label() { return t("home.achievements"); }, icon: A.icons.trophy },
-  { key: "encyclopedia", get label() { return t("home.encyclopedia"); }, icon: A.icons.book },
-  { key: "collection", get label() { return t("home.collection"); }, icon: A.icons.album },
-  { key: "shop", get label() { return t("home.shop"); }, icon: A.icons.shop },
-];
+const MENU: Array<{ key: MenuKey; label: string; icon: ImageSourcePropType }> =
+  [
+    {
+      key: "achievements",
+      get label() {
+        return t("home.achievements");
+      },
+      icon: A.icons.trophy,
+    },
+    {
+      key: "encyclopedia",
+      get label() {
+        return t("home.encyclopedia");
+      },
+      icon: A.icons.book,
+    },
+    {
+      key: "collection",
+      get label() {
+        return t("home.collection");
+      },
+      icon: A.icons.album,
+    },
+    {
+      key: "shop",
+      get label() {
+        return t("home.shop");
+      },
+      icon: A.icons.shop,
+    },
+  ];
 
 const clamp = (v: number, lo: number, hi: number) =>
   Math.max(lo, Math.min(hi, v));
 
-export function MainWorldScreen({ onSelectGame, onOpenSettings, onOpenMenu }: Props) {
+export function MainWorldScreen({
+  onSelectGame,
+  onOpenSettings,
+  onOpenMenu,
+}: Props) {
   useLanguage(); // 언어가 바뀌면 다시 그리기
   const player = usePlayer();
   const dots = menuDots(player);
@@ -166,8 +200,11 @@ export function MainWorldScreen({ onSelectGame, onOpenSettings, onOpenMenu }: Pr
   const nextGame =
     [...games]
       .filter((g) => (progressByGame[g.id]?.clearedCount ?? 0) < g.total)
-      .sort((a, b) => (progressByGame[b.id]?.clearedCount ?? 0) - (progressByGame[a.id]?.clearedCount ?? 0))[0] ??
-    games[0];
+      .sort(
+        (a, b) =>
+          (progressByGame[b.id]?.clearedCount ?? 0) -
+          (progressByGame[a.id]?.clearedCount ?? 0),
+      )[0] ?? games[0];
   const nextLevel = progressByGame[nextGame.id]?.unlockedLevel ?? 1;
   const totalStars = games.reduce(
     (sum, game) => sum + (progressByGame[game.id]?.totalStars ?? 0),
@@ -177,9 +214,10 @@ export function MainWorldScreen({ onSelectGame, onOpenSettings, onOpenMenu }: Pr
   const barW = Math.min(safeW * 0.62, 580 * s) * (MENU.length / 5);
   const barH = barW / ratioOf(A.ui.menuBar);
   const missionRatio = ratioOf(A.ui.missionCard);
-  let missionW = Math.min(safeW * 0.33, 285 * s);
+  // 미션 카드: 메뉴바의 1.75배 높이까지 (Pattern Machine 명패와 겹치지 않게)
+  let missionW = Math.min(safeW * 0.26, 260 * s);
   missionW = Math.min(missionW, safeW - barW - gap);
-  missionW = Math.min(missionW, barH * 1.15 * missionRatio);
+  missionW = Math.min(missionW, barH * 1.75 * missionRatio);
   const missionH = missionW / missionRatio;
 
   // 좌측 세로 예산: 프로필 → 로고 → 여우
@@ -265,19 +303,19 @@ export function MainWorldScreen({ onSelectGame, onOpenSettings, onOpenMenu }: Pr
         .map((g, i) => ({ g, i }))
         .sort((a, b) => b.g.pos.y - a.g.pos.y)
         .map(({ g, i }) => (
-        <Landmark
-          key={g.id}
-          game={g}
-          progress={progressByGame[g.id]}
-          cx={sx(g.pos.x)}
-          cy={sy(g.pos.y)}
-          lmH={lmH}
-          plaqueW={plaqueW}
-          s={s}
-          index={i}
-          onPress={() => onSelectGame?.(g.id)}
-        />
-      ))}
+          <Landmark
+            key={g.id}
+            game={g}
+            progress={progressByGame[g.id]}
+            cx={sx(g.pos.x)}
+            cy={sy(g.pos.y)}
+            lmH={lmH}
+            plaqueW={plaqueW}
+            s={s}
+            index={i}
+            onPress={() => onSelectGame?.(g.id)}
+          />
+        ))}
 
       {/* 앞쪽 나뭇잎 장식은 새 배경에 꽃·잎이 그려져 있어서 뺌 (A.deco.leaves) */}
 
@@ -324,12 +362,18 @@ export function MainWorldScreen({ onSelectGame, onOpenSettings, onOpenMenu }: Pr
             {/* 별 · 도토리 */}
             <View style={[styles.starRow, { gap: 4 * s }]}>
               <AssetImage source={A.icons.star} height={16 * s} />
-              <Text style={[styles.pillStars, { fontSize: 13.5 * s }]} fontLang="en">
+              <Text
+                style={[styles.pillStars, { fontSize: 13.5 * s }]}
+                fontLang="en"
+              >
                 {totalStars}
               </Text>
               <View style={{ width: 8 * s }} />
               <AssetImage source={UI.acorn!} height={16 * s} />
-              <Text style={[styles.pillStars, { fontSize: 13.5 * s }]} fontLang="en">
+              <Text
+                style={[styles.pillStars, { fontSize: 13.5 * s }]}
+                fontLang="en"
+              >
                 {player.acorns}
               </Text>
             </View>
@@ -340,17 +384,17 @@ export function MainWorldScreen({ onSelectGame, onOpenSettings, onOpenMenu }: Pr
       {/* 우측 상단 버튼 (라벨 추가) */}
       <View style={[styles.topRight, { top: padT, right: padR, gap: 8 * s }]}>
         <RoundIconButton
-          icon={A.icons.settings}
-          label={t("home.settings")}
-          onPress={onOpenSettings}
-          size={46 * s}
-          s={s}
-        />
-        <RoundIconButton
           icon={A.icons.gift}
           label={t("home.gift")}
           onPress={() => setGiftOpen(true)}
           dot={dots.gift}
+          size={46 * s}
+          s={s}
+        />
+        <RoundIconButton
+          icon={A.icons.settings}
+          label={t("home.settings")}
+          onPress={onOpenSettings}
           size={46 * s}
           s={s}
         />
@@ -385,7 +429,10 @@ export function MainWorldScreen({ onSelectGame, onOpenSettings, onOpenMenu }: Pr
       <Pressable
         onPress={() => onSelectGame?.(nextGame.id)}
         accessibilityRole="button"
-        accessibilityLabel={t("home.nextA11y", { game: nextGame.name, level: nextLevel })}
+        accessibilityLabel={t("home.nextA11y", {
+          game: nextGame.name,
+          level: nextLevel,
+        })}
         style={({ pressed }) => ({
           position: "absolute",
           right: padR,
@@ -394,41 +441,118 @@ export function MainWorldScreen({ onSelectGame, onOpenSettings, onOpenMenu }: Pr
         })}
       >
         <AssetImage source={A.ui.missionCard} width={missionW} />
+        {/* 왼쪽 섬 그림 · 오른쪽 (★ 다음 모험 / 미션 한 줄 / 바로 가기) */}
         <View
           style={[
             StyleSheet.absoluteFill,
             styles.missionRow,
             {
-              paddingHorizontal: missionW * 0.07,
-              paddingVertical: missionH * 0.1,
+              paddingHorizontal: missionW * 0.06,
+              paddingVertical: missionH * 0.11,
+              gap: missionW * 0.045,
             },
           ]}
         >
-          <AssetImage
-            source={A.icons.star}
-            height={Math.min(missionH * 0.44, 34 * s)}
-          />
-          <View style={{ flex: 1, marginLeft: 8 * s }}>
-            <Text
-              style={[styles.missionTitle, textDirectionStyle(), { fontSize: 19 * s }]}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.7}
+          <View
+            style={[
+              styles.missionThumb,
+              {
+                width: missionH * 0.7,
+                height: missionH * 0.7,
+                borderRadius: 12 * s,
+              },
+            ]}
+          >
+            <AssetImage
+              source={A.landmarks[nextGame.id]}
+              width={missionH * 0.62}
+              height={missionH * 0.56}
+            />
+            <View
+              style={[
+                styles.missionLevel,
+                {
+                  bottom: -6 * s,
+                  paddingHorizontal: 7 * s,
+                  borderRadius: 9 * s,
+                },
+              ]}
             >
-              {t("home.next")}
-            </Text>
+              <Text
+                style={[styles.missionLevelText, { fontSize: 11 * s }]}
+                numberOfLines={1}
+              >
+                {t("home.levelOnly", { level: nextLevel })}
+              </Text>
+            </View>
+          </View>
+          {/* 제목 줄 윗선 = 왼쪽 그림 상자 윗선 (오른쪽 칸을 그림 상자와 같은 높이로) */}
+          <View
+            style={{
+              flex: 1,
+              height: missionH * 0.7,
+              justifyContent: "flex-start",
+              gap: missionH * 0.045,
+              paddingTop: 5 * s,
+            }}
+          >
+            <View style={[styles.missionRow, { gap: 4 * s }]}>
+              <AssetImage
+                source={A.icons.star}
+                height={Math.min(19 * s, missionH * 0.17)}
+              />
+              <Text
+                style={[
+                  styles.missionTitle,
+                  textDirectionStyle(),
+                  {
+                    flexShrink: 1,
+                    fontSize: Math.min(17 * s, missionH * 0.15),
+                    lineHeight: Math.min(21 * s, missionH * 0.19),
+                  },
+                ]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}
+              >
+                {t("home.next")}
+              </Text>
+            </View>
             <Text
               style={[
                 styles.missionBody,
                 textDirectionStyle(),
-                { fontSize: 18 * s, lineHeight: 22 * s, marginTop: 1 * s },
+                {
+                  fontSize: Math.min(15 * s, missionH * 0.13),
+                  lineHeight: Math.min(19 * s, missionH * 0.165),
+                },
               ]}
-              numberOfLines={1}
+              numberOfLines={2}
+              lineBreakStrategyIOS="hangul-word"
               adjustsFontSizeToFit
               minimumFontScale={0.7}
             >
-              {t("home.nextLevel", { game: nextGame.name, level: nextLevel })}
+              {t(`mission.${nextGame.id}` as TranslationKey)}
             </Text>
+            <View
+              style={[
+                styles.missionGo,
+                {
+                  paddingHorizontal: 12 * s,
+                  paddingVertical: 3 * s,
+                  borderRadius: 14 * s,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.missionGoText,
+                  { fontSize: Math.min(14 * s, missionH * 0.125) },
+                ]}
+              >
+                {t("mission.go")} {">"}
+              </Text>
+            </View>
           </View>
         </View>
       </Pressable>
@@ -481,7 +605,11 @@ function Landmark({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={t("home.islandA11y", { game: game.name, stars, max: maxStars })}
+      accessibilityLabel={t("home.islandA11y", {
+        game: game.name,
+        stars,
+        max: maxStars,
+      })}
       style={({ pressed }) => [
         styles.landmark,
         {
@@ -505,7 +633,15 @@ function Landmark({
             { x: 0.78, y: 0.0, w: 0.18, d: 500 },
             { x: 0.62, y: 0.55, w: 0.14, d: 900 },
           ].map((sp, k) => (
-            <Twinkle key={k} delay={sp.d} style={{ position: "absolute", left: sp.x * lmW, top: sp.y * lmH }}>
+            <Twinkle
+              key={k}
+              delay={sp.d}
+              style={{
+                position: "absolute",
+                left: sp.x * lmW,
+                top: sp.y * lmH,
+              }}
+            >
               <AssetImage source={A.deco.sparkle} width={sp.w * lmW} />
             </Twinkle>
           ))}
@@ -513,7 +649,13 @@ function Landmark({
 
       <View style={{ marginTop: -overlap }}>
         <AssetImage source={A.ui.namePlaque} width={plaqueW} />
-        <View style={[StyleSheet.absoluteFill, styles.center, { paddingTop: plaqueH * 0.02 }]}>
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            styles.center,
+            { paddingTop: plaqueH * 0.02 },
+          ]}
+        >
           <View style={{ width: plaqueW * 0.84, alignItems: "center" }}>
             <Text
               style={[
@@ -525,7 +667,7 @@ function Landmark({
               ]}
               numberOfLines={1}
               adjustsFontSizeToFit
-              minimumFontScale={0.75}
+              minimumFontScale={0.55}
             >
               {game.name}
             </Text>
@@ -533,12 +675,20 @@ function Landmark({
             <View
               style={[
                 styles.progressTrack,
-                { width: barW, height: barH, borderRadius: barH / 2, marginTop: 4 * s },
+                {
+                  width: barW,
+                  height: barH,
+                  borderRadius: barH / 2,
+                  marginTop: 4 * s,
+                },
               ]}
             >
               <View
                 style={{
-                  width: Math.max(cleared > 0 ? barH : 0, (barW - 2) * (cleared / game.total)),
+                  width: Math.max(
+                    cleared > 0 ? barH : 0,
+                    (barW - 2) * (cleared / game.total),
+                  ),
                   height: "100%",
                   borderRadius: barH / 2,
                   backgroundColor: complete ? colors.goldLight : "#8FD16A",
@@ -775,6 +925,28 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   missionRow: { flexDirection: "row", alignItems: "center" },
+  missionThumb: {
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#D7EEF5",
+    borderWidth: 2.5,
+    borderColor: "#C98B4A",
+  },
+  missionLevel: {
+    position: "absolute",
+    backgroundColor: "#8B5A2B",
+    paddingVertical: 1,
+  },
+  missionLevelText: { color: "#FFF6E3", fontWeight: "900" },
+  missionGo: {
+    alignSelf: "flex-end",
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FFF6E3",
+    borderWidth: 2,
+    borderColor: "#C98B4A",
+  },
+  missionGoText: { color: "#8B5A2B", fontWeight: "900" },
   missionTitle: { color: colors.textPrimary, fontWeight: "900" },
   missionBody: { color: colors.textPrimary, fontWeight: "600" },
 });

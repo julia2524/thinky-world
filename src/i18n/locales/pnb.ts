@@ -20,6 +20,7 @@ export const pnb: Dictionary = {
   "home.next": "اگلی مہم",
   "home.nextA11y": "اگلی مہم: {game} لیول {level}",
   "home.nextLevel": "{game} · لیول {level}",
+  "home.levelOnly": "لیول {level}",
   "home.complete": "پورا ہو گیا!",
   "home.islandA11y": "{game}، {max} وچوں {stars} تارے",
 

@@ -1,6 +1,8 @@
 import React from "react";
 
-import { NavigationContainer } from "@react-navigation/native";
+import { NavigationContainer, type NavigationState } from "@react-navigation/native";
+
+import { playBgm, trackForRoute } from "../services/bgm";
 
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
@@ -20,6 +22,13 @@ import type { RootStackParamList } from "./navigationTypes";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
+/** 지금 보이는 화면에 맞는 배경음악 */
+function bgmFor(state: NavigationState | undefined) {
+  const route = state?.routes[state.index];
+  if (!route) return;
+  playBgm(trackForRoute(route.name, route.params as { gameId?: GameId } | undefined));
+}
+
 export function AppNavigator() {
   const handleSelectGame = (
     navigation: {
@@ -31,7 +40,7 @@ export function AppNavigator() {
   };
 
   return (
-    <NavigationContainer>
+    <NavigationContainer onReady={() => playBgm("home")} onStateChange={bgmFor}>
       <Stack.Navigator
         initialRouteName="MainWorld"
         screenOptions={{

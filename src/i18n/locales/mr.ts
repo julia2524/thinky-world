@@ -19,6 +19,7 @@ export const mr: Dictionary = {
   "home.next": "पुढचं साहस",
   "home.nextA11y": "पुढचं साहस: {game} लेव्हल {level}",
   "home.nextLevel": "{game} · लेव्हल {level}",
+  "home.levelOnly": "लेव्हल {level}",
   "home.complete": "पूर्ण झालं!",
   "home.islandA11y": "{game}, {max} पैकी {stars} तारे",
 

@@ -140,7 +140,7 @@ export function GameHeader({
                   },
                 ]}
               >
-                {gameName} · LEVEL {levelNumber}
+                {gameName} · {t("home.levelOnly", { level: levelNumber })}
               </Text>
             </View>
           );

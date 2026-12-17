@@ -19,6 +19,7 @@ export const ta: Dictionary = {
   "home.next": "அடுத்த சாகசம்",
   "home.nextA11y": "அடுத்த சாகசம்: {game} நிலை {level}",
   "home.nextLevel": "{game} · நிலை {level}",
+  "home.levelOnly": "நிலை {level}",
   "home.complete": "முடிந்தது!",
   "home.islandA11y": "{game}, {max}-இல் {stars} நட்சத்திரங்கள்",
 

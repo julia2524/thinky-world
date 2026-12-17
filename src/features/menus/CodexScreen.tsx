@@ -62,8 +62,8 @@ export function CodexScreen({ onBack }: { onBack: () => void }) {
   // 책갈피: 아이콘이 그림 위쪽에 있어서 자르지 않고 조금 작게
   const ribW = 35 * s;
   const ribImgH = ribW / ASPECT.ribbon;
-  const ribH = ribImgH;
-  const ribAbove = ribH * 0.3; // 책갈피가 책 위로 나온 길이
+  const ribH = ribImgH * 0.78; // 아래쪽을 잘라 띠지를 짧게 (아이콘은 위쪽)
+  const ribAbove = ribImgH * 0.3; // 책갈피가 책 위로 나온 길이
   const topGap = 14 * s; // 화면 위쪽과 책갈피 사이 여백
   const bookTop = padT + topGap + ribAbove;
   const bookH = Math.min(H - bookTop - padB, (W - padL - padR - 60 * s) / ASPECT.book);
@@ -77,7 +77,7 @@ export function CodexScreen({ onBack }: { onBack: () => void }) {
 
   // 왼쪽 페이지: 책갈피 아래부터 칸
   const gridTop = bookTop + (ribH - ribAbove) + 6 * s;
-  const countH = 22 * s;
+  const countH = 26 * s;
   const gridH = pageY + pageH - gridTop - countH;
   const cols = 3; // 한 줄에 3개 (덜 답답하게)
   const gap = 8 * s;
@@ -121,21 +121,20 @@ export function CodexScreen({ onBack }: { onBack: () => void }) {
         </ScrollView>
       </View>
       <View pointerEvents="none" style={{ position: "absolute", left: left.x, width: left.w, top: pageY + pageH - countH, height: countH, alignItems: "center", justifyContent: "center" }}>
-        <Text style={[K.title, { fontSize: 14 * s }]}>
+        <Text style={[K.title, { fontSize: 17 * s }]}>
           {t(`codex.tab.${tab}` as TranslationKey)} · {list.filter(found).length} / {list.length}
         </Text>
       </View>
 
       {/* 오른쪽 페이지: 고른 것 */}
       <View style={{ position: "absolute", left: right.x, top: pageY, width: right.w, height: pageH, alignItems: "center", justifyContent: "center" }}>
-        {sel ? <Detail e={sel} found={found(sel)} w={right.w} h={pageH} s={s} /> : <Text style={[K.body, { fontSize: 15 * s, paddingHorizontal: 12 * s }]}>{t("codex.empty")}</Text>}
+        {sel ? <Detail e={sel} found={found(sel)} w={right.w} h={pageH} s={s} /> : <Text style={[K.body, { fontSize: 18 * s, paddingHorizontal: 12 * s }]}>{t("codex.empty")}</Text>}
       </View>
 
       {/* 책갈피 4개 (cx-ribbons): 책 위로 튀어나와 왼쪽 페이지에 걸침 */}
       <View style={{ position: "absolute", left: left.x + 4 * s, top: bookTop - ribAbove, flexDirection: "row", gap: 8 * s }}>
         {CODEX_TABS.map((tb) => {
           const on = tb === tab;
-          const hasNew = fresh.some((id) => CODEX.find((e) => e.id === id)?.tab === tb);
           return (
             <Pressable
               key={tb}
@@ -149,7 +148,6 @@ export function CodexScreen({ onBack }: { onBack: () => void }) {
               style={{ width: ribW, height: ribH, marginTop: on ? 0 : -8 * s, opacity: on ? 1 : 0.92, overflow: "hidden" }}
             >
               <Img src={ART[`codexTab.${tb}`]!} w={ribW} h={ribImgH} />
-              {hasNew && <NewTag s={s} style={{ bottom: 6 * s, right: -6 * s }} />}
             </Pressable>
           );
         })}
@@ -177,8 +175,8 @@ function Detail({ e, found, w, h, s }: { e: CodexEntry; found: boolean; w: numbe
         <View style={{ width: d * 1.3, height: d * 1.3 }}>
           <Img src={UI.slotUnknown} w={d * 1.3} h={d * 1.3} />
         </View>
-        <Text style={[K.title, { fontSize: 18 * s }]}>{t("codex.unknown")}</Text>
-        <Text style={[K.body, { fontSize: 14 * s, paddingHorizontal: 10 * s }]}>{e.friend ? t("codex.friendWhere", { game: gameName(e.gameId) }) : t("codex.where", { game: gameName(e.gameId), level: e.level })}</Text>
+        <Text style={[K.title, { fontSize: 22 * s }]}>{t("codex.unknown")}</Text>
+        <Text style={[K.body, { fontSize: 17 * s, lineHeight: 23 * s, paddingHorizontal: 10 * s }]}>{e.friend ? t("codex.friendWhere", { game: gameName(e.gameId) }) : t("codex.where", { game: gameName(e.gameId), level: e.level })}</Text>
       </View>
     );
   }
@@ -193,10 +191,10 @@ function Detail({ e, found, w, h, s }: { e: CodexEntry; found: boolean; w: numbe
       <View style={{ width: cardW, height: ch }}>
         <Img src={UI.thoughtCard} w={cardW} h={ch} />
         <View style={{ position: "absolute", left: ci.x0 * cardW, width: (ci.x1 - ci.x0) * cardW, top: ci.y0 * ch, height: (ci.y1 - ci.y0) * ch, alignItems: "center", justifyContent: "center", gap: 10 * s }}>
-          <Text style={[K.title, { fontSize: 18 * s, lineHeight: 26 * s }]} adjustsFontSizeToFit minimumFontScale={0.7}>
+          <Text style={[K.title, { fontSize: 22 * s, lineHeight: 30 * s }]} adjustsFontSizeToFit minimumFontScale={0.7}>
             {t(e.id as TranslationKey)}
           </Text>
-          <Text style={[K.body, { fontSize: 12 * s }]}>{entryDesc(e)}</Text>
+          <Text style={[K.body, { fontSize: 15 * s }]}>{entryDesc(e)}</Text>
         </View>
       </View>
     );
@@ -211,7 +209,7 @@ function Detail({ e, found, w, h, s }: { e: CodexEntry; found: boolean; w: numbe
           <ArtOrEmoji art={codexArt(e.id)} emoji={e.emoji ?? "❔"} size={d * 0.72} />
         </View>
         <View style={{ position: "absolute", left: fr.name.x0 * frameW, width: (fr.name.x1 - fr.name.x0) * frameW, top: fr.name.y0 * frameH, height: (fr.name.y1 - fr.name.y0) * frameH, alignItems: "center", justifyContent: "center" }}>
-          <Text style={[K.woodTitleText, { fontSize: frameH * 0.075 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.55}>
+          <Text style={[K.woodTitleText, { fontSize: frameH * 0.092 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.55}>
             {entryName(e)}
           </Text>
         </View>
@@ -219,7 +217,7 @@ function Detail({ e, found, w, h, s }: { e: CodexEntry; found: boolean; w: numbe
       {/* 설명 상자 (cx-textbox) */}
       <View style={{ width: boxW, height: boxH, alignItems: "center", justifyContent: "center", paddingHorizontal: boxW * 0.08 }}>
         <Img src={UI.textbox} w={boxW} h={boxH} mode="stretch" />
-        <Text style={[K.body, { fontSize: 14 * s, color: "#6E5642" }]} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={0.7}>
+        <Text style={[K.body, { fontSize: 17 * s, lineHeight: 22 * s, color: "#6E5642" }]} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={0.7}>
           {entryDesc(e)}
         </Text>
       </View>

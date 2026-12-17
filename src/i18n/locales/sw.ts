@@ -19,6 +19,7 @@ export const sw: Dictionary = {
   "home.next": "Safari inayofuata",
   "home.nextA11y": "Safari inayofuata: {game} kiwango {level}",
   "home.nextLevel": "{game} · Kiwango {level}",
+  "home.levelOnly": "Kiwango {level}",
   "home.complete": "Imekamilika!",
   "home.islandA11y": "{game}, nyota {stars} kati ya {max}",
 

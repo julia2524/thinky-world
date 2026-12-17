@@ -1,8 +1,7 @@
 /**
  * 업적 · 컬렉션 · 도감 · 상점 · 선물 글자 (한국어 기준)
  *
- * 아직 내용이 바뀌는 중이라 한국어 · 영어만 있다.
- * 다른 언어는 영어로 보인다. 내용이 정해지면 다른 언어 파일을 이 폴더에 추가한다.
+ * 38개 언어 파일이 이 폴더에 있다. 여기 글자를 바꾸거나 더하면 다른 언어 파일도 같이 고친다.
  */
 export const koMenus = {
   "menu.acorns": "도토리 {n}개",
@@ -29,15 +28,15 @@ export const koMenus = {
   "ach.cardCollector.name": "생각 카드 수집가",
   "ach.cardCollector.desc": "생각 카드 10장 모으기",
   "ach.blockMaster.name": "블록 장인",
-  "ach.blockMaster.desc": "Block Builder 섬 완주",
+  "ach.blockMaster.desc": "뚝딱 블록 섬 완주",
   "ach.rotateDoctor.name": "회전 박사",
-  "ach.rotateDoctor.desc": "Rotate Lab 섬 완주",
+  "ach.rotateDoctor.desc": "빙글빙글 연구소 섬 완주",
   "ach.secretArchitect.name": "비밀 설계자",
-  "ach.secretArchitect.desc": "Secret Architect 섬 완주",
+  "ach.secretArchitect.desc": "비밀 건축가 섬 완주",
   "ach.patternDetective.name": "규칙 탐정",
-  "ach.patternDetective.desc": "Pattern Machine 섬 완주",
+  "ach.patternDetective.desc": "척척 규칙 기계 섬 완주",
   "ach.balanceMaster.name": "균형의 달인",
-  "ach.balanceMaster.desc": "Balance Lab 섬 완주",
+  "ach.balanceMaster.desc": "영차 저울 섬 완주",
   "ach.greatExplorer.name": "위대한 탐험가",
   "ach.greatExplorer.desc": "다섯 섬을 모두 완주",
 
@@ -102,8 +101,8 @@ export const koMenus = {
   "codex.where": "{game} {level}레벨을 깨면 만날 수 있어요",
   "codex.empty": "아직 빈 페이지예요. 탐험하면 채워져요!",
   "codex.gemName": "{shape} {color}",
-  "codex.gemDesc": "Pattern Machine에서 찾은 보석이에요.",
-  "codex.beanDesc": "Balance Lab 시소에 올리는 콩이에요.",
+  "codex.gemDesc": "척척 규칙 기계에서 찾은 보석이에요.",
+  "codex.beanDesc": "영차 저울 시소에 올리는 콩이에요.",
   "codex.cardDesc": "{game}에서 발견한 생각이에요.",
   "gem.ruby": "루비",
   "gem.amber": "호박 보석",
@@ -170,7 +169,7 @@ export const koMenus = {
   "gift.ok": "좋아!",
   "letter.blockBuilder": "블록을 하나하나 맞춰서 탑을 완성했구나! 네 손이 생각을 따라 움직였어. 선물로 별 마법사 모자를 줄게.",
   "letter.rotateLab": "빙글빙글 돌리면서 모양을 끝까지 지켜봤지? 정말 끈기 있는 탐험가야! 별 가방을 받아 줘.",
-  "letter.secretArchitect": "숨은 길을 찾아 문을 모두 열었어! 너는 진짜 설계자야. 선물로 반짝 보석 테마를 줄게. Pattern Machine 보석이 반짝반짝 빛날 거야.",
+  "letter.secretArchitect": "숨은 길을 찾아 문을 모두 열었어! 너는 진짜 설계자야. 선물로 반짝 보석 테마를 줄게. 척척 규칙 기계 보석이 반짝반짝 빛날 거야.",
   "letter.patternMachine": "보석 속에 숨은 규칙을 모두 찾아냈어! 탐정처럼 꼼꼼했어. 탐험 고글을 선물할게.",
   "letter.balanceLab": "무거운 콩, 가벼운 콩으로 시소를 딱 맞췄어! 균형의 달인이야. 선물로 동물 콩 테마를 줄게. 콩들이 귀여운 동물로 변할 거야.",
 
@@ -179,6 +178,19 @@ export const koMenus = {
   "reward.codex": "도감 새 페이지!",
   "reward.item": "새 아이템!",
   "reward.letter": "여우 편지가 왔어!",
+  // 홈 "다음 모험" 카드
+  "mission.go": "바로 가기",
+  "mission.blockBuilder": "블록으로 모양을 채워 봐요!",
+  "mission.rotateLab": "돌려서 같은 모양을 찾아요!",
+  "mission.secretArchitect": "비밀 건물을 완성해요!",
+  "mission.patternMachine": "규칙을 찾아 보석을 놓아요!",
+  "mission.balanceLab": "저울의 균형을 맞춰요!",
+  // 게임(섬) 이름
+  "game.blockBuilder.name": "뚝딱 블록",
+  "game.rotateLab.name": "빙글빙글 연구소",
+  "game.secretArchitect.name": "비밀 건축가",
+  "game.patternMachine.name": "척척 규칙 기계",
+  "game.balanceLab.name": "영차 저울",
 } as const;
 
 export type MenuKey = keyof typeof koMenus;

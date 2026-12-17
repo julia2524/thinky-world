@@ -81,7 +81,7 @@ export function FriendSheet({ friend, isNew, acorns, onClose }: { friend: Friend
 
   if (!friend) return null;
 
-  const w = Math.min(W * 0.5, H * 0.82 * ASPECT.popupSmall);
+  const w = Math.min(W * 0.5, H * 0.76 * ASPECT.popupSmall);
   const h = w / ASPECT.popupSmall;
   const r = INSET.popupSmall;
   const inner = { x: r.x0 * w, y: r.y0 * h, w: (r.x1 - r.x0) * w, h: (r.y1 - r.y0) * h };
@@ -91,7 +91,8 @@ export function FriendSheet({ friend, isNew, acorns, onClose }: { friend: Friend
   return (
     <Modal visible transparent animationType="fade" statusBarTranslucent navigationBarTranslucent supportedOrientations={["landscape", "landscape-left", "landscape-right"]} onRequestClose={onClose}>
       <View style={[StyleSheet.absoluteFill, K.center, { backgroundColor: "rgba(40,24,10,0.6)" }]}>
-        <View style={{ width: w, height: h }}>
+        {/* 제목 리본이 위로 튀어나온 만큼 내려서, 리본까지 합친 덩어리가 화면 가운데 */}
+        <View style={{ width: w, height: h, transform: [{ translateY: h * 0.07 }] }}>
           <Img src={UI.popupSmall} w={w} h={h} mode="stretch" />
           <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: -h * 0.14, alignItems: "center" }}>
             <WoodTitle text={isNew ? t("friend.found") : t("friend.hello")} s={s * 0.8} />
@@ -108,7 +109,7 @@ export function FriendSheet({ friend, isNew, acorns, onClose }: { friend: Friend
               <Text style={[K.title, { fontSize: 22 * s }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
                 {friendName(friend)}
               </Text>
-              <Text style={[K.body, { fontSize: 15 * s, color: "#8C735C" }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>
+              <Text style={[K.body, { fontSize: 18 * s, lineHeight: 23 * s, color: "#8C735C" }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>
                 {friendDesc(friend)}
               </Text>
             </View>

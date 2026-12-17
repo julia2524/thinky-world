@@ -24,7 +24,8 @@
     "plugins": [
       "expo-asset",
       "expo-localization",
-      "expo-font"
+      "expo-font",
+      "expo-audio"
     ]
   }
 }

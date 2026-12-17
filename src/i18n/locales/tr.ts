@@ -19,6 +19,7 @@ export const tr: Dictionary = {
   "home.next": "Sıradaki macera",
   "home.nextA11y": "Sıradaki macera: {game} seviye {level}",
   "home.nextLevel": "{game} · Seviye {level}",
+  "home.levelOnly": "Seviye {level}",
   "home.complete": "Tamamlandı!",
   "home.islandA11y": "{game}, {max} yıldızdan {stars}",
 

@@ -57,10 +57,12 @@ export function AchievementsScreen({ onBack }: { onBack: () => void }) {
   const foxH = Math.min(areaH * 0.62, 190 * s);
   const foxW = foxH * ASPECT.foxMedal;
   // 트로피 선반 (ac-shelf): 패널과 여우 사이 가운데
-  const room = W - (padL + panelW) - padR - foxW * 0.92;
-  const shelfH = Math.min(areaH + 4 * s, (room - 12 * s) / ASPECT.shelf);
+  // 화면 가운데에 맞추되, 왼쪽 패널·오른쪽 여우와 겹치지 않는 폭까지만
+  const leftRoom = W / 2 - (padL + panelW) - 10 * s;
+  const rightRoom = W - padR - 10 * s - foxW * 0.8 - W / 2;
+  const half = Math.max(40 * s, Math.min(leftRoom, rightRoom));
+  const shelfH = Math.min(areaH + 4 * s, (half * 2) / ASPECT.shelf);
   const shelfW = shelfH * ASPECT.shelf;
-  const shelfX = padL + panelW + (room - shelfW) / 2;
   const shelfY = top + (areaH - shelfH) / 2 + 2 * s;
   const sh = INSET.shelf;
   const cols = 4;
@@ -113,7 +115,9 @@ export function AchievementsScreen({ onBack }: { onBack: () => void }) {
       </View>
 
       {/* 가운데: 트로피 선반 — 칸마다 배지가 빨간 받침 위에 서고, 받침 앞에 진행 막대 */}
-      <View style={{ position: "absolute", left: shelfX, top: shelfY, width: shelfW, height: shelfH }}>
+      {/* 제목 리본과 같은 기준(실제 화면 전체 너비)의 가운데. useWindowDimensions 너비는 안드로이드 내비게이션 바 폭이 빠져 있어서 W/2 로 잡으면 왼쪽으로 밀린다 */}
+      <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, top: shelfY, height: shelfH, alignItems: "center" }}>
+      <View style={{ width: shelfW, height: shelfH }}>
         <Img src={UI.shelf} w={shelfW} h={shelfH} mode="stretch" />
         {ACHIEVEMENTS.map((a, i) => {
           const p = achievementProgress(a, player, progress);
@@ -138,6 +142,7 @@ export function AchievementsScreen({ onBack }: { onBack: () => void }) {
             </Pressable>
           );
         })}
+      </View>
       </View>
 
       {/* 오른쪽 아래: 메달 든 여우 */}

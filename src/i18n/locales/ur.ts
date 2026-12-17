@@ -19,6 +19,7 @@ export const ur: Dictionary = {
   "home.next": "اگلی مہم",
   "home.nextA11y": "اگلی مہم: {game} لیول {level}",
   "home.nextLevel": "{game} · لیول {level}",
+  "home.levelOnly": "لیول {level}",
   "home.complete": "مکمل!",
   "home.islandA11y": "{game}، {max} میں سے {stars} ستارے",
 

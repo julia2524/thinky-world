@@ -168,4 +168,17 @@ export const enMenus: MenuDictionary = {
   "reward.codex": "New page!",
   "reward.item": "New item!",
   "reward.letter": "A fox letter arrived!",
+  // 홈 "다음 모험" 카드
+  "mission.go": "Let's go",
+  "mission.blockBuilder": "Fill the shape with blocks!",
+  "mission.rotateLab": "Turn it to find the match!",
+  "mission.secretArchitect": "Finish the secret building!",
+  "mission.patternMachine": "Find the rule, place the gem!",
+  "mission.balanceLab": "Make the scale balance!",
+  // 게임(섬) 이름
+  "game.blockBuilder.name": "Block Builder",
+  "game.rotateLab.name": "Rotate Lab",
+  "game.secretArchitect.name": "Secret Architect",
+  "game.patternMachine.name": "Pattern Machine",
+  "game.balanceLab.name": "Balance Lab",
 };
