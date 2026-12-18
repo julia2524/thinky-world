@@ -204,4 +204,9 @@ export const teMenus: MenuDictionary = {
   "item.gearPack": "గేర్ల సంచి",
   "item.beanNecklace": "చిక్కుడు గింజల హారం",
   "item.beanPouch": "చిక్కుడు గింజల సంచి",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "పజిల్ అలంకరణ",
+  "col.themeOn": "ఆటలో ఆన్ · ఆఫ్ చేయడానికి తాకు",
+  "col.themeOff": "ఆఫ్ · ఆన్ చేయడానికి తాకు",
+  "col.themeHint": "నీ పజిల్ ముక్కలను అలంకరించు!",
 };

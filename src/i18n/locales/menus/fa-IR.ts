@@ -204,4 +204,9 @@ export const fa_IRMenus: MenuDictionary = {
   "item.gearPack": "کوله‌پشتی چرخ‌دنده‌ای",
   "item.beanNecklace": "گردنبند لوبیایی",
   "item.beanPouch": "کیسه‌ی لوبیا",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "تزئین قطعه‌ها",
+  "col.themeOn": "در بازی روشن است · برای خاموش کردن لمس کن",
+  "col.themeOff": "خاموش است · برای روشن کردن لمس کن",
+  "col.themeHint": "قطعه‌های پازل را تزئین کن!",
 };

@@ -93,6 +93,7 @@ export const zh_Hans: Dictionary = {
   "bb.fit": "正好合适!",
   "bb.fitRound": "正好合适!（{round}/{total}）",
   "bb.rotateA11y": "旋转选中的积木",
+  "bb.tapRotate": "点一下就转！",
   "rl.choiceA11y": "选项 {id}",
   "sa.leverA11y": "START 拉杆",
 

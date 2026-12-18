@@ -52,6 +52,8 @@ export type PlayerState = {
   owned: ItemId[];
   equipped: Partial<Record<Slot, ItemId>>;
   themes: ThemeId[];
+  /** 가지고 있지만 컬렉션에서 꺼 둔 테마 (가진 테마는 처음부터 켜짐) */
+  themeOff: ThemeId[];
   codex: string[];
   gifts: { lastDay: string | null; count: number; letters: Letter[] };
   /** 아직 확인 안 한 새것 (메뉴 빨간 점) */
@@ -67,6 +69,7 @@ function emptyState(): PlayerState {
     owned: [...DEFAULT_ITEMS],
     equipped: { ...DEFAULT_EQUIPPED },
     themes: [],
+    themeOff: [],
     codex: [],
     gifts: { lastDay: null, count: 0, letters: [] },
     unseen: { achievements: [], items: [], codex: [] },
@@ -298,6 +301,19 @@ export function exchange(entry: ShopEntry): boolean {
   else s.themes.push(entry.id);
   set(s);
   return true;
+}
+
+/** 이 테마를 게임에서 쓰는지: 가졌고 꺼 두지 않았으면 */
+export function themeOn(id: ThemeId, s: PlayerState = state) {
+  return s.themes.includes(id) && !(s.themeOff ?? []).includes(id);
+}
+
+/** 컬렉션에서 테마 켜기 / 끄기 */
+export function toggleTheme(id: ThemeId) {
+  if (!state.themes.includes(id)) return;
+  const s = structuredCloneSafe(state);
+  s.themeOff = s.themeOff.includes(id) ? s.themeOff.filter((x) => x !== id) : [...s.themeOff, id];
+  set(s);
 }
 
 /** 교환 가게 물건(잠긴 것까지)을 전부 모았으면 특별 선물을 준다. 준 아이템 (이미 받았거나 아직이면 null) */

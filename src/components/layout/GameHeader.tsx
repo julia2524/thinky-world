@@ -8,7 +8,7 @@ import {
   View,
 } from "react-native";
 import { Text } from "../common/AppText";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useHudInsets } from "../../hooks/useHudInsets";
 
 import { colors, GameId, jelly, shadows } from "../../design-system";
 import { games } from "../../data/games";
@@ -43,19 +43,19 @@ export function GameHeader({
   onTitleCenterChange,
 }: Props) {
   const s = useGameScale();
-  const insets = useSafeAreaInsets();
+  const insets = useHudInsets();
   const { width: W, height: H } = useWindowDimensions();
 
   // StageMapScreen과 동일한 기준 스케일 및 목표 스크린 좌표
-  const mapScale = clamp(Math.min(W / 844, H / 390), 0.75, 1.25);
+  const mapScale = clamp(Math.min(W / 844, H / 390), 0.55, 1.25);
   const backButtonSize = 44 * mapScale;
 
   const targetScreenLeft = insets.left + Math.round(14 * mapScale);
-  const targetScreenTop = insets.top + Math.round(10 * mapScale);
+  const targetScreenTop = insets.top + Math.round(6 * mapScale); // 지도 화면 padT 와 같게
 
   // GameLayout의 styles.safe 패딩을 뺀 헤더 내부 상대 좌표
   const safeLeft = Math.max(insets.left, insets.right, 0) + 14 * s;
-  const safeTop = Math.max(insets.top, 8 * s);
+  const safeTop = Math.max(insets.top, 5 * s);
 
   const backLeft = targetScreenLeft - safeLeft;
   const backTop = targetScreenTop - safeTop;
@@ -128,14 +128,17 @@ export function GameHeader({
               <Text
                 numberOfLines={1}
                 adjustsFontSizeToFit
-                minimumFontScale={0.7}
+                minimumFontScale={0.5}
                 style={[
                   styles.titleText,
                   {
+                    // 리본 너비 안에서만: 긴 이름(Pattern Machine · Level 12)은 글자가 줄어든다
                     position: "absolute",
+                    left: bannerWidth * 0.1,
+                    right: bannerWidth * 0.1,
+                    textAlign: "center",
                     fontSize: 16 * s,
                     lineHeight: 20 * s,
-                    paddingHorizontal: 22 * s,
                     color: "#4A2E1B",
                   },
                 ]}

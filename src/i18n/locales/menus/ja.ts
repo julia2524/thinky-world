@@ -204,4 +204,9 @@ export const jaMenus: MenuDictionary = {
   "item.gearPack": "はぐるまの リュック",
   "item.beanNecklace": "まめの ネックレス",
   "item.beanPouch": "まめぶくろ バッグ",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "パズルの きせかえ",
+  "col.themeOn": "ゲームで つかってるよ · おすと オフ",
+  "col.themeOff": "オフに してるよ · おすと オン",
+  "col.themeHint": "パズルの コマを かざろう!",
 };

@@ -204,4 +204,9 @@ export const ptMenus: MenuDictionary = {
   "item.gearPack": "Mochila de engrenagens",
   "item.beanNecklace": "Colar de feijões",
   "item.beanPouch": "Saquinho de feijões",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "Estilo das peças",
+  "col.themeOn": "Ligado · toque para desligar",
+  "col.themeOff": "Desligado · toque para ligar",
+  "col.themeHint": "Enfeite suas peças de quebra-cabeça!",
 };

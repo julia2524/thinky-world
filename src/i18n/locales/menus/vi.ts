@@ -204,4 +204,9 @@ export const viMenus: MenuDictionary = {
   "item.gearPack": "Ba lô bánh răng",
   "item.beanNecklace": "Vòng cổ hạt đậu",
   "item.beanPouch": "Túi đậu",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "Trang trí mảnh ghép",
+  "col.themeOn": "Đang dùng · chạm để tắt",
+  "col.themeOff": "Đã tắt · chạm để bật",
+  "col.themeHint": "Trang trí mảnh ghép của con nào!",
 };

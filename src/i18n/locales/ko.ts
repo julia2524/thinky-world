@@ -103,6 +103,7 @@ export const ko = {
   "bb.fit": "딱 맞았어요!",
   "bb.fitRound": "딱 맞았어요! ({round}/{total})",
   "bb.rotateA11y": "선택한 조각 돌리기",
+  "bb.tapRotate": "톡 누르면 빙글!",
   "rl.choiceA11y": "선택지 {id}",
   "sa.leverA11y": "START 레버",
 

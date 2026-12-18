@@ -204,4 +204,9 @@ export const svMenus: MenuDictionary = {
   "item.gearPack": "Kugghjulsryggsäck",
   "item.beanNecklace": "Bönhalsband",
   "item.beanPouch": "Bönpåse",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "Pusselstil",
+  "col.themeOn": "På i spelet · tryck för att stänga av",
+  "col.themeOff": "Av · tryck för att slå på",
+  "col.themeHint": "Pynta dina pusselbitar!",
 };

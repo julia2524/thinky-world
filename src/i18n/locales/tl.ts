@@ -93,6 +93,7 @@ export const tl: Dictionary = {
   "bb.fit": "Saktong-sakto!",
   "bb.fitRound": "Saktong-sakto! ({round}/{total})",
   "bb.rotateA11y": "Iikot ang napiling piraso",
+  "bb.tapRotate": "Pindutin para umikot!",
   "rl.choiceA11y": "Pagpipilian {id}",
   "sa.leverA11y": "START na pingga",
 

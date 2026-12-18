@@ -93,6 +93,7 @@ export const ru: Dictionary = {
   "bb.fit": "Подошло идеально!",
   "bb.fitRound": "Подошло идеально! ({round}/{total})",
   "bb.rotateA11y": "Повернуть выбранную деталь",
+  "bb.tapRotate": "Нажми — и повернётся!",
   "rl.choiceA11y": "Вариант {id}",
   "sa.leverA11y": "Рычаг START",
 

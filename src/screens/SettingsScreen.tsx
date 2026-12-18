@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { Text } from "../components/common/AppText";
 import { Mascot } from "../features/menus/Mascot";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useHudInsets } from "../hooks/useHudInsets";
 
 import { A } from "../constants/assets";
 import { colors, type GameId } from "../design-system";
@@ -58,9 +58,9 @@ function Img({ src, x = 0, y = 0, w, h, mode = "stretch" }: { src: ImageSourcePr
  */
 export function SettingsScreen({ onBack }: Props) {
   const lang = useLanguage();
-  const insets = useSafeAreaInsets();
+  const insets = useHudInsets();
   const { width: W, height: H } = useWindowDimensions();
-  const s = clamp(Math.min(W / 844, H / 390), 0.75, 1.25);
+  const s = clamp(Math.min(W / 844, H / 390), 0.55, 1.25);
 
   const [settings, setSettings] = useState<AppSettings>(getSettings());
   const [langOpen, setLangOpen] = useState(false);

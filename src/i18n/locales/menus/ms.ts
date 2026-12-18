@@ -204,4 +204,9 @@ export const msMenus: MenuDictionary = {
   "item.gearPack": "Beg Galas Gear",
   "item.beanNecklace": "Rantai Kacang",
   "item.beanPouch": "Uncang Kacang",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "Gaya Kepingan",
+  "col.themeOn": "Aktif dalam permainan · ketik untuk matikan",
+  "col.themeOff": "Mati · ketik untuk hidupkan",
+  "col.themeHint": "Hias kepingan teka-teki kamu!",
 };

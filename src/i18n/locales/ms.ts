@@ -93,6 +93,7 @@ export const ms: Dictionary = {
   "bb.fit": "Muat tepat!",
   "bb.fitRound": "Muat tepat! ({round}/{total})",
   "bb.rotateA11y": "Pusingkan kepingan yang dipilih",
+  "bb.tapRotate": "Ketik untuk pusing!",
   "rl.choiceA11y": "Pilihan {id}",
   "sa.leverA11y": "Tuil START",
 

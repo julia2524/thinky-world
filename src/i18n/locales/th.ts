@@ -93,6 +93,7 @@ export const th: Dictionary = {
   "bb.fit": "พอดีเป๊ะ!",
   "bb.fitRound": "พอดีเป๊ะ! ({round}/{total})",
   "bb.rotateA11y": "หมุนชิ้นที่เลือก",
+  "bb.tapRotate": "แตะเพื่อหมุน!",
   "rl.choiceA11y": "ตัวเลือก {id}",
   "sa.leverA11y": "คันโยก START",
 

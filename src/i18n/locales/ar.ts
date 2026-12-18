@@ -93,6 +93,7 @@ export const ar: Dictionary = {
   "bb.fit": "مناسبة تمامًا!",
   "bb.fitRound": "مناسبة تمامًا! ({round}/{total})",
   "bb.rotateA11y": "أدِر القطعة المختارة",
+  "bb.tapRotate": "المس لتدور!",
   "rl.choiceA11y": "الخيار {id}",
   "sa.leverA11y": "ذراع START",
 

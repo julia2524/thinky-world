@@ -93,6 +93,7 @@ export const arz: Dictionary = {
   "bb.fit": "مظبوطة بالظبط!",
   "bb.fitRound": "مظبوطة بالظبط! ({round}/{total})",
   "bb.rotateA11y": "لف الحتة اللي اخترتها",
+  "bb.tapRotate": "دوس عشان تلف!",
   "rl.choiceA11y": "الاختيار {id}",
   "sa.leverA11y": "دراع START",
 

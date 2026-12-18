@@ -93,6 +93,7 @@ export const ja: Dictionary = {
   "bb.fit": "ぴったり!",
   "bb.fitRound": "ぴったり! ({round}/{total})",
   "bb.rotateA11y": "えらんだ ピースを まわす",
+  "bb.tapRotate": "タップで くるっ!",
   "rl.choiceA11y": "せんたくし {id}",
   "sa.leverA11y": "STARTレバー",
 

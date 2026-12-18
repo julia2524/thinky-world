@@ -93,6 +93,7 @@ export const fr: Dictionary = {
   "bb.fit": "Ça rentre parfaitement !",
   "bb.fitRound": "Ça rentre parfaitement ! ({round}/{total})",
   "bb.rotateA11y": "Tourner la pièce choisie",
+  "bb.tapRotate": "Touche pour tourner !",
   "rl.choiceA11y": "Choix {id}",
   "sa.leverA11y": "Levier START",
 

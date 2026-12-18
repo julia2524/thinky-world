@@ -8,6 +8,7 @@ import {
   pieceColors,
   type PieceColorKey,
 } from "../theme/blockBuilderTheme";
+import { COLOR_BLOCK_CELLS, useTheme } from "../../player/themeArt";
 
 type Props = {
   /** 회전이 적용된 정규화 셀 */
@@ -36,7 +37,9 @@ export const BlockBuilderPiece = memo(function BlockBuilderPiece({
 }: Props) {
   const { width, height } = getBounds(cells);
   const color = pieceColors[colorKey];
-  const tile = blockBuilderAssets.pieceCells[colorKey];
+  // 알록달록 블록 테마를 켜 두면 테마 그림 (없는 색은 원래 나무 블록)
+  const themed = useTheme("colorBlocks");
+  const tile = (themed ? COLOR_BLOCK_CELLS[colorKey] : undefined) ?? blockBuilderAssets.pieceCells[colorKey];
 
   const nodes = useMemo(() => {
     const set = new Set(cells.map((c) => `${c.x},${c.y}`));

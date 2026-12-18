@@ -221,6 +221,11 @@ export const koMenus = {
   "item.gearPack": "톱니 배낭",
   "item.beanNecklace": "콩 목걸이",
   "item.beanPouch": "콩주머니 가방",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "퍼즐 꾸미기",
+  "col.themeOn": "게임에 나와요! 누르면 꺼져요",
+  "col.themeOff": "꺼 뒀어요. 누르면 켜져요",
+  "col.themeHint": "퍼즐 조각을 꾸며 봐요!",
 } as const;
 
 export type MenuKey = keyof typeof koMenus;

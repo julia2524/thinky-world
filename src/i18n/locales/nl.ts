@@ -93,6 +93,7 @@ export const nl: Dictionary = {
   "bb.fit": "Past precies!",
   "bb.fitRound": "Past precies! ({round}/{total})",
   "bb.rotateA11y": "Gekozen stuk draaien",
+  "bb.tapRotate": "Tik om te draaien!",
   "rl.choiceA11y": "Keuze {id}",
   "sa.leverA11y": "START-hendel",
 

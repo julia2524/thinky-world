@@ -204,4 +204,9 @@ export const pnbMenus: MenuDictionary = {
   "item.gearPack": "گیئر والا بستہ",
   "item.beanNecklace": "پھلیاں دا ہار",
   "item.beanPouch": "پھلیاں دی تھیلی",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "بجھارت دی سجاوٹ",
+  "col.themeOn": "کھیڈ وچ چالو · بند کرن لئی چھوہو",
+  "col.themeOff": "بند · چالو کرن لئی چھوہو",
+  "col.themeHint": "اپنی بجھارت دے ٹکڑے سجاؤ!",
 };

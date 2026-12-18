@@ -93,6 +93,7 @@ export const bn: Dictionary = {
   "bb.fit": "একদম মিলে গেছে!",
   "bb.fitRound": "একদম মিলে গেছে! ({round}/{total})",
   "bb.rotateA11y": "বাছাই করা টুকরো ঘোরাও",
+  "bb.tapRotate": "ছোঁও, ঘোরাও!",
   "rl.choiceA11y": "বিকল্প {id}",
   "sa.leverA11y": "START লিভার",
 

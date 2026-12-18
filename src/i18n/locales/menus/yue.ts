@@ -204,4 +204,9 @@ export const yueMenus: MenuDictionary = {
   "item.gearPack": "齒輪背囊",
   "item.beanNecklace": "豆仔頸鏈",
   "item.beanPouch": "豆仔布袋",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "拼圖扮靚",
+  "col.themeOn": "遊戲入面用緊 · 撳一下熄",
+  "col.themeOff": "熄咗 · 撳一下開",
+  "col.themeHint": "嚟扮靚啲拼圖塊啦！",
 };

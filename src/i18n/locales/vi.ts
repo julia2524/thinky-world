@@ -93,6 +93,7 @@ export const vi: Dictionary = {
   "bb.fit": "Vừa khít!",
   "bb.fitRound": "Vừa khít! ({round}/{total})",
   "bb.rotateA11y": "Xoay mảnh đã chọn",
+  "bb.tapRotate": "Chạm để xoay!",
   "rl.choiceA11y": "Lựa chọn {id}",
   "sa.leverA11y": "Cần gạt START",
 

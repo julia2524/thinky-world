@@ -204,4 +204,9 @@ export const arzMenus: MenuDictionary = {
   "item.gearPack": "شنطة التروس",
   "item.beanNecklace": "عقد الفاصوليا",
   "item.beanPouch": "كيس الفاصوليا",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "زينة القطع",
+  "col.themeOn": "شغّال في اللعبة · دوس عشان تقفله",
+  "col.themeOff": "مقفول · دوس عشان تشغّله",
+  "col.themeHint": "زيّن حتت اللغز!",
 };

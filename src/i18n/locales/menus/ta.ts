@@ -204,4 +204,9 @@ export const taMenus: MenuDictionary = {
   "item.gearPack": "பல்சக்கரப் பை",
   "item.beanNecklace": "பீன்ஸ் மாலை",
   "item.beanPouch": "பீன்ஸ் பை",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "புதிர் அலங்காரம்",
+  "col.themeOn": "விளையாட்டில் இயக்கம் · அணைக்கத் தொடு",
+  "col.themeOff": "அணைந்துள்ளது · இயக்கத் தொடு",
+  "col.themeHint": "உன் புதிர்த் துண்டுகளை அலங்கரி!",
 };

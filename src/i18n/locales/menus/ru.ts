@@ -204,4 +204,9 @@ export const ruMenus: MenuDictionary = {
   "item.gearPack": "Рюкзак с шестерёнками",
   "item.beanNecklace": "Бусы из фасолинок",
   "item.beanPouch": "Мешочек с фасолью",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "Наряд для деталей",
+  "col.themeOn": "Включено · нажми, чтобы выключить",
+  "col.themeOff": "Выключено · нажми, чтобы включить",
+  "col.themeHint": "Укрась детали головоломки!",
 };

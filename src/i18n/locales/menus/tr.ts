@@ -204,4 +204,9 @@ export const trMenus: MenuDictionary = {
   "item.gearPack": "Dişli Sırt Çantası",
   "item.beanNecklace": "Fasulye Kolye",
   "item.beanPouch": "Fasulye Kesesi",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "Parça Süsü",
+  "col.themeOn": "Oyunda açık · kapatmak için dokun",
+  "col.themeOff": "Kapalı · açmak için dokun",
+  "col.themeHint": "Bulmaca parçalarını süsle!",
 };

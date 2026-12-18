@@ -156,7 +156,8 @@ import React, {
   useImperativeHandle,
   useState,
 } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../common/AppText";
 
 import { colors, radius, shadows, typography } from "../../design-system";
 import { games } from "../../data/games";

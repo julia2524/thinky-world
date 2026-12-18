@@ -204,4 +204,9 @@ export const swMenus: MenuDictionary = {
   "item.gearPack": "Begi la Gia",
   "item.beanNecklace": "Mkufu wa Maharagwe",
   "item.beanPouch": "Kifuko cha Maharagwe",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "Mtindo wa Vipande",
+  "col.themeOn": "Kimewashwa · gusa kuzima",
+  "col.themeOff": "Kimezimwa · gusa kuwasha",
+  "col.themeHint": "Pamba vipande vyako vya fumbo!",
 };

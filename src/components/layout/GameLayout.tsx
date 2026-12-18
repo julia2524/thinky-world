@@ -8,7 +8,7 @@ import {
   ViewStyle,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useHudInsets } from "../../hooks/useHudInsets";
 
 import { colors } from "../../design-system";
 import { useGameScale } from "../../hooks/useGameScale";
@@ -58,7 +58,7 @@ export function GameLayout({
   backgroundColor = colors.skyLight,
   style,
 }: Props) {
-  const insets = useSafeAreaInsets();
+  const insets = useHudInsets();
   const s = useGameScale();
 
   const horizontalPadding = Math.max(insets.left, insets.right, 0) + 14 * s;
@@ -99,7 +99,7 @@ export function GameLayout({
           {
             paddingLeft: horizontalPadding,
             paddingRight: horizontalPadding,
-            paddingTop: Math.max(insets.top, 8 * s),
+            paddingTop: Math.max(insets.top, 5 * s),
             paddingBottom: Math.max(insets.bottom, 10 * s),
             gap: 8 * s,
           },

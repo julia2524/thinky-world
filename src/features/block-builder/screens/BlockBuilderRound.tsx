@@ -48,8 +48,10 @@ import {
 } from "../theme/blockBuilderTheme";
 import { A } from "../../../constants/assets";
 
-/** 회전 보조 버튼 (설계서 §3.3 / §13). 두 손가락 회전이 어려운 아이를 위한 보조 수단 */
-const SHOW_ROTATE_ASSIST_BUTTON = true;
+/*
+ * 돌리기: 조각을 톡 누르면 90° (구석의 회전 버튼은 없앰 — 비공개 테스트 피드백).
+ * 두 손가락 비틀기는 숨은 기능으로 그대로 둔다.
+ */
 
 export type BlockBuilderRoundHandle = {
   undo: () => void;
@@ -182,6 +184,46 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
       [],
     );
 
+    /* ───────── 톡 → 빙글 (돌린 조각이 -90° 에서 0° 로 돌아 들어옴) ───────── */
+
+    const spinAnim = useRef(new Animated.Value(0)).current;
+    useEffect(() => {
+      if (!game.spin) return;
+      spinAnim.setValue(-1);
+      Animated.timing(spinAnim, {
+        toValue: 0,
+        duration: 220,
+        easing: Easing.out(Easing.back(1.6)),
+        useNativeDriver: true,
+      }).start();
+    }, [game.spin, spinAnim]);
+    const spinRotate = spinAnim.interpolate({
+      inputRange: [-1, 0],
+      outputRange: ["-90deg", "0deg"],
+    });
+    const spinStyle = (id: string) =>
+      game.spin?.id === id ? { transform: [{ rotate: spinRotate }] } : null;
+
+    /* ───────── 1레벨 첫 판: "톡 누르면 빙글!" 손가락 안내 (한 번 돌리면 사라짐) ───────── */
+
+    const [tutor, setTutor] = useState(puzzle.level === 1 && puzzle.round === 1);
+    useEffect(() => {
+      if (game.spin || dragView) setTutor(false);
+    }, [game.spin, dragView]);
+    const tapAnim = useRef(new Animated.Value(0)).current;
+    useEffect(() => {
+      if (!tutor) return;
+      const loop = Animated.loop(
+        Animated.sequence([
+          Animated.timing(tapAnim, { toValue: 1, duration: 260, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+          Animated.timing(tapAnim, { toValue: 0, duration: 260, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+          Animated.delay(520),
+        ]),
+      );
+      loop.start();
+      return () => loop.stop();
+    }, [tutor, tapAnim]);
+
     /* ───────── 성공 연출 → 다음 라운드 ───────── */
 
     const isLastRound = round >= totalRounds;
@@ -235,7 +277,6 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
     const selectedSlot = game.selectedId
       ? game.pieces.findIndex((p) => p.id === game.selectedId)
       : -1;
-    const buttonSize = Math.round(46 * s);
 
     const cellStyle = (c: Cell) => ({
       position: "absolute" as const,
@@ -319,10 +360,10 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
             if (dragging) return null;
             const tl = boardPieceTopLeft(layout, p.placement.x, p.placement.y);
             return (
-              <View
+              <Animated.View
                 key={p.id}
                 pointerEvents="none"
-                style={{ position: "absolute", left: tl.x, top: tl.y }}
+                style={[{ position: "absolute", left: tl.x, top: tl.y }, spinStyle(p.id)]}
               >
                 <BlockBuilderPiece
                   cells={cells}
@@ -330,15 +371,15 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
                   colorKey={color}
                   selected={game.selectedId === p.id}
                 />
-              </View>
+              </Animated.View>
             );
           }
           const tl = trayPieceTopLeft(layout, i, b);
           return (
-            <View
+            <Animated.View
               key={p.id}
               pointerEvents="none"
-              style={{ position: "absolute", left: tl.x, top: tl.y }}
+              style={[{ position: "absolute", left: tl.x, top: tl.y }, dragging ? null : spinStyle(p.id)]}
             >
               <BlockBuilderPiece
                 cells={cells}
@@ -353,7 +394,7 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
                     : undefined
                 }
               />
-            </View>
+            </Animated.View>
           );
         })}
 
@@ -428,6 +469,64 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
               ]}
             />
           ))}
+
+        {/* 1레벨 첫 판 안내: 조각 위에서 손가락이 톡톡 + 말풍선은 조각 위쪽 (트레이 아래로 잘리지 않게) */}
+        {tutor &&
+          !game.solved &&
+          (() => {
+            const i = game.pieces.findIndex((p) => !p.placement);
+            if (i < 0) return null;
+            const r = layout.slots[i];
+            const hand = Math.round(40 * s);
+            const bubbleW = 180 * s;
+            const bubbleH = 30 * s;
+            const cx = r.x + r.w / 2;
+            return (
+              <>
+                <View
+                  pointerEvents="none"
+                  style={[
+                    styles.tutor,
+                    styles.tutorBubble,
+                    {
+                      left: Math.max(4, Math.min(width - bubbleW - 4, cx - bubbleW / 2)),
+                      top: Math.max(4, r.y - bubbleH - 6 * s),
+                      width: bubbleW,
+                      height: bubbleH,
+                      justifyContent: "center",
+                      paddingHorizontal: 10 * s,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={{ fontSize: 15 * s, color: "#6B3F16", textAlign: "center" }}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.6}
+                  >
+                    {t("bb.tapRotate")}
+                  </Text>
+                </View>
+                <Animated.View
+                  pointerEvents="none"
+                  style={[
+                    styles.tutor,
+                    {
+                      left: cx - hand / 2,
+                      // 손가락 끝이 조각 가운데쯤, 손은 트레이 안에 머물게
+                      top: Math.min(r.y + r.h / 2 - hand * 0.15, height - hand * 1.25),
+                      transform: [
+                        { translateY: tapAnim.interpolate({ inputRange: [0, 1], outputRange: [0, -hand * 0.25] }) },
+                        { scale: tapAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 0.86] }) },
+                      ],
+                    },
+                  ]}
+                >
+                  <Text style={{ fontSize: hand, lineHeight: hand * 1.2 }}>👆</Text>
+                </Animated.View>
+              </>
+            );
+          })()}
 
         {/* 지금 들고 있는 조각 */}
         {dragView && (
@@ -548,35 +647,6 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
         {/* 터치 입력 (모든 조각 위에서 한 번에 처리: 손가락 1개 = 이동, 2개 = 회전) */}
         <View style={StyleSheet.absoluteFill} {...touchHandlers} />
 
-        {SHOW_ROTATE_ASSIST_BUTTON && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t("bb.rotateA11y")}
-            onPress={() => {
-              onInteractionStart?.();
-              game.rotateSelected();
-            }}
-            hitSlop={8}
-            style={({ pressed }) => [
-              styles.rotateButton,
-              {
-                width: buttonSize,
-                height: buttonSize,
-                borderRadius: buttonSize / 2,
-                right: 20 * s,
-                top: layout.boardPanel.h - buttonSize - 8 * s,
-                opacity: game.selectedId ? 1 : 0.55,
-              },
-              pressed && { transform: [{ translateY: 2 }] },
-            ]}
-          >
-            <Image
-              source={A.icons.rotate}
-              style={{ width: buttonSize * 0.9, height: buttonSize * 0.9 }}
-              resizeMode="contain"
-            />
-          </Pressable>
-        )}
       </View>
     );
   },
@@ -605,13 +675,11 @@ const styles = StyleSheet.create({
     // borderColor: colors.gold,
   },
   bannerText: { color: colors.woodDeep, fontWeight: "800" },
-  rotateButton: {
-    position: "absolute",
-    alignItems: "center",
-    justifyContent: "center",
-    // backgroundColor: colors.goldLight,
-    // borderWidth: 2,
-    // borderBottomWidth: 5,
-    // borderColor: colors.goldDeep,
+  tutor: { position: "absolute", alignItems: "center" },
+  tutorBubble: {
+    backgroundColor: "#FFF8E1",
+    borderWidth: 2,
+    borderColor: "#C98A3B",
+    borderRadius: 14,
   },
 });

@@ -204,4 +204,9 @@ export const haMenus: MenuDictionary = {
   "item.gearPack": "Jakar Baya Mai Giya",
   "item.beanNecklace": "Sarƙar Wake",
   "item.beanPouch": "Ƙaramar Jakar Wake",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "Kwalliyar Guntaye",
+  "col.themeOn": "A kunne a wasa · taɓa don kashewa",
+  "col.themeOff": "A kashe · taɓa don kunnawa",
+  "col.themeHint": "Yi wa guntayen wasa kwalliya!",
 };

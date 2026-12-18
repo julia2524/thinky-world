@@ -60,6 +60,26 @@ type Runtime = {
   lastAngle: number;
   angleAccum: number;
   ghostKey: string;
+  /** 톡 판정용: 집은 시각 · 손가락이 처음 닿은 곳 · 많이 움직였는지 · 두 손가락으로 돌렸는지 */
+  downAt: number;
+  down: { x: number; y: number };
+  moved: boolean;
+  twisted: boolean;
+};
+
+/** 이만큼(px) 안 움직이고 떼면 "톡" = 돌리기 */
+const TAP_SLOP = 12;
+/** 이만큼(ms) 누르고 있으면 움직이지 않아도 조각을 집는다 */
+const HOLD_MS = 260;
+/** 집은 뒤라도 안 움직이고 이 안에 떼면 "톡"으로 본다 */
+const TAP_MAX_MS = 450;
+
+type Pending = {
+  hit: HitResult;
+  x: number;
+  y: number;
+  at: number;
+  timer: ReturnType<typeof setTimeout> | null;
 };
 
 const angleOf = (
@@ -89,6 +109,8 @@ export function useBlockBuilderGestures({
   onStartRef.current = onInteractionStart;
 
   const runtime = useRef<Runtime | null>(null);
+  /** 손가락이 닿았지만 아직 "톡"인지 "끌기"인지 모르는 상태 */
+  const pending = useRef<Pending | null>(null);
   const pendingFinish = useRef<(() => void) | null>(null);
 
   const pos = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current; // 드래그 뷰 왼쪽 위 (px)
@@ -142,6 +164,7 @@ export function useBlockBuilderGestures({
   const startDrag = (
     hit: HitResult,
     p: { locationX: number; locationY: number },
+    downAt = Date.now(),
   ) => {
     const L = layoutRef.current!;
     const g = gameRef.current;
@@ -189,6 +212,10 @@ export function useBlockBuilderGestures({
       lastAngle: 0,
       angleAccum: 0,
       ghostKey: "",
+      downAt,
+      down: { x: p.locationX, y: p.locationY },
+      moved: false,
+      twisted: false,
     };
     runtime.current = rt;
 
@@ -253,6 +280,7 @@ export function useBlockBuilderGestures({
     touches: ReadonlyArray<{ locationX: number; locationY: number }>,
   ) => {
     rt.mode = "rotate";
+    rt.twisted = true;
     rt.lastAngle = angleOf(touches[0], touches[1]);
     rt.angleAccum = 0;
   };
@@ -376,11 +404,42 @@ export function useBlockBuilderGestures({
     ]).start(() => finalize());
   };
 
+  /* ───────── 톡 = 돌리기 ───────── */
+
+  const clearPending = () => {
+    const pd = pending.current;
+    if (pd?.timer) clearTimeout(pd.timer);
+    pending.current = null;
+  };
+
+  /** 기다리던 손가락을 "끌기"로 확정 */
+  const promotePending = () => {
+    const pd = pending.current;
+    if (!pd) return null;
+    clearPending();
+    if (lockedRef.current || !layoutRef.current) return null;
+    startDrag(pd.hit, { locationX: pd.x, locationY: pd.y }, pd.at);
+    return runtime.current;
+  };
+
+  const tapRotate = (pieceId: PieceId) => {
+    onStartRef.current?.();
+    gameRef.current.rotatePiece(pieceId);
+  };
+
   /* ───────── 터치 이벤트 ───────── */
 
   const onTouchStart = (e: GestureResponderEvent) => {
     if (lockedRef.current || !layoutRef.current) return;
     const ne = e.nativeEvent;
+    if (pending.current) {
+      // 기다리는 중에 두 번째 손가락 → 집어서 두 손가락 돌리기
+      if (ne.touches.length >= 2) {
+        const r = promotePending();
+        if (r) enterRotate(r, ne.touches);
+      }
+      return;
+    }
     const rt = runtime.current;
 
     if (rt && rt.mode === "settling") {
@@ -407,10 +466,26 @@ export function useBlockBuilderGestures({
       t.locationX,
       t.locationY,
     );
-    if (hit) startDrag(hit, t);
+    if (!hit) return;
+    // 바로 집지 않고 잠깐 기다린다: 움직이면 끌기, 그냥 떼면 톡(돌리기)
+    const pd: Pending = { hit, x: t.locationX, y: t.locationY, at: Date.now(), timer: null };
+    pd.timer = setTimeout(() => {
+      if (pending.current === pd) promotePending();
+    }, HOLD_MS);
+    pending.current = pd;
   };
 
   const onTouchMove = (e: GestureResponderEvent) => {
+    const pd = pending.current;
+    if (pd) {
+      const ts = e.nativeEvent.touches;
+      if (ts.length === 0) return;
+      const f = ts[0];
+      const far = Math.hypot(f.locationX - pd.x, f.locationY - pd.y) > TAP_SLOP;
+      if (ts.length < 2 && !far) return;
+      const r = promotePending();
+      if (r && ts.length >= 2) enterRotate(r, ts);
+    }
     const rt = runtime.current;
     if (!rt || rt.mode === "settling" || !layoutRef.current) return;
     const touches = e.nativeEvent.touches;
@@ -429,15 +504,39 @@ export function useBlockBuilderGestures({
 
     if (rt.mode !== "drag") return;
     const f = touches[0];
+    if (!rt.moved && Math.hypot(f.locationX - rt.down.x, f.locationY - rt.down.y) > TAP_SLOP)
+      rt.moved = true;
     rt.center = { x: f.locationX + rt.grab.x, y: f.locationY + rt.grab.y };
     setTopLeftFromCenter(rt.center, cellsAt(rt.pieceId, rt.rotation));
     updateGhost(rt);
   };
 
   const onTouchEnd = (e: GestureResponderEvent) => {
+    const pd = pending.current;
+    if (pd) {
+      // 움직이지 않고 금방 뗌 → 톡: 돌리기
+      clearPending();
+      if (e.nativeEvent.touches.length === 0 && !lockedRef.current) tapRotate(pd.hit.pieceId);
+      return;
+    }
     const rt = runtime.current;
     if (!rt || rt.mode === "settling") return;
     const touches = e.nativeEvent.touches;
+
+    if (
+      touches.length === 0 &&
+      rt.mode === "drag" &&
+      !rt.moved &&
+      !rt.twisted &&
+      rt.rotation === rt.startState.rotation &&
+      Date.now() - rt.downAt <= TAP_MAX_MS
+    ) {
+      // 잠깐 집혔지만 움직이지 않음 → 이것도 톡
+      finishDrag(true);
+      finalizeNow();
+      tapRotate(rt.pieceId);
+      return;
+    }
 
     if (touches.length >= 2) return;
     if (touches.length === 1) {
@@ -455,6 +554,7 @@ export function useBlockBuilderGestures({
   };
 
   const onTouchCancel = () => {
+    clearPending();
     const rt = runtime.current;
     if (!rt || rt.mode === "settling") return;
     finishDrag(true);
@@ -462,6 +562,7 @@ export function useBlockBuilderGestures({
 
   // 화면을 벗어나거나 잠기면 들고 있던 조각을 정리
   useEffect(() => {
+    if (locked) clearPending();
     if (locked && runtime.current && runtime.current.mode !== "settling")
       finishDrag(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -473,7 +574,9 @@ export function useBlockBuilderGestures({
       lift.stopAnimation();
       scale.stopAnimation();
       pendingFinish.current = null;
+      clearPending();
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [pos, lift, scale],
   );
 

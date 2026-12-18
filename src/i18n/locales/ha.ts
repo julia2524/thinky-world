@@ -93,6 +93,7 @@ export const ha: Dictionary = {
   "bb.fit": "Ya dace sosai!",
   "bb.fitRound": "Ya dace sosai! ({round}/{total})",
   "bb.rotateA11y": "Juya yankin da aka zaɓa",
+  "bb.tapRotate": "Taɓa don juyawa!",
   "rl.choiceA11y": "Zaɓi na {id}",
   "sa.leverA11y": "Liba ta START",
 

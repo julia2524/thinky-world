@@ -204,4 +204,9 @@ export const hiMenus: MenuDictionary = {
   "item.gearPack": "गियर वाला बैग",
   "item.beanNecklace": "बीन्स की माला",
   "item.beanPouch": "बीन्स की थैली",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "पहेली सजावट",
+  "col.themeOn": "खेल में चालू · बंद करने के लिए छुएँ",
+  "col.themeOff": "बंद · चालू करने के लिए छुएँ",
+  "col.themeHint": "अपनी पहेली के टुकड़े सजाओ!",
 };

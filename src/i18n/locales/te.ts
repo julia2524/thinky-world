@@ -93,6 +93,7 @@ export const te: Dictionary = {
   "bb.fit": "సరిగ్గా సరిపోయింది!",
   "bb.fitRound": "సరిగ్గా సరిపోయింది! ({round}/{total})",
   "bb.rotateA11y": "ఎంచుకున్న ముక్కను తిప్పు",
+  "bb.tapRotate": "తాకితే తిరుగుతుంది!",
   "rl.choiceA11y": "ఎంపిక {id}",
   "sa.leverA11y": "START లీవర్",
 

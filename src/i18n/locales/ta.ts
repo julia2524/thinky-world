@@ -93,6 +93,7 @@ export const ta: Dictionary = {
   "bb.fit": "சரியாகப் பொருந்தியது!",
   "bb.fitRound": "சரியாகப் பொருந்தியது! ({round}/{total})",
   "bb.rotateA11y": "தேர்ந்தெடுத்த துண்டைச் சுழற்று",
+  "bb.tapRotate": "தொட்டால் சுழலும்!",
   "rl.choiceA11y": "தேர்வு {id}",
   "sa.leverA11y": "START நெம்புகோல்",
 

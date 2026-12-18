@@ -93,6 +93,7 @@ export const ro: Dictionary = {
   "bb.fit": "Se potrivește perfect!",
   "bb.fitRound": "Se potrivește perfect! ({round}/{total})",
   "bb.rotateA11y": "Rotește piesa aleasă",
+  "bb.tapRotate": "Atinge ca să rotești!",
   "rl.choiceA11y": "Varianta {id}",
   "sa.leverA11y": "Maneta START",
 

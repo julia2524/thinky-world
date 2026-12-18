@@ -211,4 +211,9 @@ export const enMenus: MenuDictionary = {
   "item.gearPack": "Gear Backpack",
   "item.beanNecklace": "Bean Necklace",
   "item.beanPouch": "Bean Pouch",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "Puzzle Style",
+  "col.themeOn": "On in the game · tap to turn off",
+  "col.themeOff": "Off · tap to turn on",
+  "col.themeHint": "Dress up your puzzle pieces!",
 };

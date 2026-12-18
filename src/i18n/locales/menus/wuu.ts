@@ -204,4 +204,9 @@ export const wuuMenus: MenuDictionary = {
   "item.gearPack": "齿轮背包",
   "item.beanNecklace": "豆子项链",
   "item.beanPouch": "豆子小布袋",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "拼图打扮",
+  "col.themeOn": "游戏里用勒海 · 点一记关脱",
+  "col.themeOff": "关脱了 · 点一记开",
+  "col.themeHint": "来打扮拼图块吧！",
 };

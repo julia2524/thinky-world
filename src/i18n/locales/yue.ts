@@ -93,6 +93,7 @@ export const yue: Dictionary = {
   "bb.fit": "啱啱好!",
   "bb.fitRound": "啱啱好!（{round}/{total}）",
   "bb.rotateA11y": "轉揀咗嘅積木",
+  "bb.tapRotate": "撳一下就轉！",
   "rl.choiceA11y": "選項 {id}",
   "sa.leverA11y": "START 拉桿",
 

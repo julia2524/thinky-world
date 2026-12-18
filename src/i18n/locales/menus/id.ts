@@ -204,4 +204,9 @@ export const idMenus: MenuDictionary = {
   "item.gearPack": "Ransel Roda Gigi",
   "item.beanNecklace": "Kalung Kacang",
   "item.beanPouch": "Kantong Kacang",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "Gaya Kepingan",
+  "col.themeOn": "Aktif di game · ketuk untuk mematikan",
+  "col.themeOff": "Mati · ketuk untuk menyalakan",
+  "col.themeHint": "Hias kepingan puzzle-mu!",
 };

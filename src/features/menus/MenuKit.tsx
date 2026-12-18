@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Image, StyleSheet, useWindowDimensions, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useHudInsets } from "../../hooks/useHudInsets";
 
 import { Text } from "../../components/common/AppText";
 import { HapticPressable as Pressable } from "../../components/common/HapticPressable";
@@ -26,11 +26,11 @@ export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.mi
 /** 화면 비율 (설정 화면과 같은 기준) */
 export function useMenuScale() {
   const { width: W, height: H } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
-  const s = clamp(Math.min(W / 844, H / 390), 0.75, 1.25);
+  const insets = useHudInsets();
+  const s = clamp(Math.min(W / 844, H / 390), 0.55, 1.25);
   const padL = Math.max(insets.left, 12);
   const padR = Math.max(insets.right, 12);
-  const padT = Math.max(insets.top, 8);
+  const padT = Math.max(insets.top, 5);
   const padB = Math.max(insets.bottom, 8);
   return { W, H, s, padL, padR, padT, padB };
 }

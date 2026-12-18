@@ -93,6 +93,7 @@ export const en: Dictionary = {
   "bb.fit": "Perfect fit!",
   "bb.fitRound": "Perfect fit! ({round}/{total})",
   "bb.rotateA11y": "Turn the selected piece",
+  "bb.tapRotate": "Tap to turn!",
   "rl.choiceA11y": "Choice {id}",
   "sa.leverA11y": "START lever",
 

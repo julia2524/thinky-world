@@ -204,4 +204,9 @@ export const elMenus: MenuDictionary = {
   "item.gearPack": "Σακίδιο με γρανάζια",
   "item.beanNecklace": "Κολιέ από φασόλια",
   "item.beanPouch": "Σακουλάκι με φασόλια",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "Στυλ κομματιών",
+  "col.themeOn": "Ενεργό · πάτα για απενεργοποίηση",
+  "col.themeOff": "Ανενεργό · πάτα για ενεργοποίηση",
+  "col.themeHint": "Στόλισε τα κομμάτια του παζλ!",
 };

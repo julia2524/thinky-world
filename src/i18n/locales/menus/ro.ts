@@ -204,4 +204,9 @@ export const roMenus: MenuDictionary = {
   "item.gearPack": "Rucsac cu roți dințate",
   "item.beanNecklace": "Colier de fasole",
   "item.beanPouch": "Săculeț de fasole",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "Stilul pieselor",
+  "col.themeOn": "Pornit · atinge ca să oprești",
+  "col.themeOff": "Oprit · atinge ca să pornești",
+  "col.themeHint": "Decorează piesele puzzle-ului!",
 };

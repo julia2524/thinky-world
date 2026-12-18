@@ -204,4 +204,9 @@ export const deMenus: MenuDictionary = {
   "item.gearPack": "Zahnrad-Rucksack",
   "item.beanNecklace": "Bohnenkette",
   "item.beanPouch": "Bohnenbeutel",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "Puzzle-Look",
+  "col.themeOn": "Im Spiel an · tippen zum Ausschalten",
+  "col.themeOff": "Aus · tippen zum Einschalten",
+  "col.themeHint": "Verschönere deine Puzzleteile!",
 };

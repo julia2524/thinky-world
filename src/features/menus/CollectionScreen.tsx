@@ -8,10 +8,10 @@ import { games } from "../../data/games";
 import { A } from "../../constants/assets";
 import { haptic } from "../../utils/haptics";
 import { t, type TranslationKey } from "../../i18n";
-import { ACHIEVEMENTS, ITEMS, SLOTS, type ItemDef, type ItemId, type ShopUnlock, type Slot as SlotName } from "../player/catalog";
+import { ACHIEVEMENTS, ITEMS, SLOTS, THEMES, type ItemDef, type ItemId, type ShopUnlock, type Slot as SlotName, type ThemeDef } from "../player/catalog";
 import { getAllGameProgress, type GameProgress } from "../progress/progressStorage";
 import type { GameId } from "../../design-system";
-import { canUse, isWorn, markSeen, toggleItem, usePlayer, type PlayerState } from "../player/playerStore";
+import { canUse, isWorn, markSeen, themeOn, toggleItem, toggleTheme, usePlayer, type PlayerState } from "../player/playerStore";
 import { ART, ASPECT, INSET, UI, WEAR_ANCHORS } from "./menuAssets";
 import { ArtOrEmoji, MenuScreen, NewTag, Slot, styles as K, Toast, useMenuScale, useToast, WOOD_DARK, PARCHMENT, Img } from "./MenuKit";
 import { playSfx } from "../../services/sfx";
@@ -31,9 +31,17 @@ import { playSfx } from "../../services/sfx";
  */
 
 /** 탭 아이콘 크기 (목도리 · 가방 그림은 작게 그려져 있어서 키움) */
-const TAB_ICON_SCALE: Record<SlotName, number> = { hat: 1, neck: 1.3, bag: 1.25, glasses: 1 };
+const TAB_ICON_SCALE: Record<Tab, number> = { hat: 1, neck: 1.3, bag: 1.25, glasses: 1, theme: 1 };
 
-const SLOT_EMOJI: Record<SlotName, string> = { hat: "🎩", neck: "🧣", bag: "🎒", glasses: "👓" };
+/** 탭: 옷 4가지 + 퍼즐 꾸미기(테마) */
+type Tab = SlotName | "theme";
+const TABS: Tab[] = [...SLOTS, "theme"];
+const SLOT_EMOJI: Record<Tab, string> = { hat: "🎩", neck: "🧣", bag: "🎒", glasses: "👓", theme: "🧩" };
+
+/** 테마를 얻는 곳 (교환 가게 · 섬 완주 편지) */
+function themeSource(th: ThemeDef): string {
+  return th.letter ? t("src.letter", { game: games.find((g) => g.id === th.letter)?.name ?? "" }) : t("src.shop", { n: th.price });
+}
 
 export function itemName(id: ItemId) {
   return t(`item.${id}` as TranslationKey);
@@ -85,8 +93,9 @@ export function CollectionScreen({ onBack, tryOn }: { onBack: () => void; tryOn?
   }, []);
   const player = usePlayer();
   const { W, H, s, padL, padR, padT, padB } = useMenuScale();
-  const [tab, setTab] = useState<SlotName>("hat");
+  const [tab, setTab] = useState<Tab>("hat");
   const [picked, setPicked] = useState<ItemDef | null>(null);
+  const [pickedTheme, setPickedTheme] = useState<ThemeDef | null>(null);
   const [toast, setToast] = useToast();
 
   const fresh = useRef(player.unseen.items).current;
@@ -127,7 +136,7 @@ export function CollectionScreen({ onBack, tryOn }: { onBack: () => void; tryOn?
   const gridDrop = 8 * s; // 칸들을 살짝 아래로
   const cell = Math.min((inner.w - sidePad * 2 - 3 * gap) / 4, (inner.h - infoH - gridDrop - 2 * gap) / 3);
   const gridW = cell * 4 + gap * 3 + 1; // 한 줄에 딱 4칸
-  const tabW = Math.min((inner.w - (SLOTS.length - 1) * 4 * s) / SLOTS.length, tabShow * 1.7);
+  const tabW = Math.min((inner.w - (TABS.length - 1) * 4 * s) / TABS.length, tabShow * 1.7);
   const tabImgH = tabW / ASPECT.tab;
 
   const roomX = padL;
@@ -140,7 +149,17 @@ export function CollectionScreen({ onBack, tryOn }: { onBack: () => void; tryOn?
   const pedH = pedW / ASPECT.pedestal;
   const pedBottom = roomH * 0.02;
 
-  const list = ITEMS.filter((i) => i.slot === tab);
+  const list = tab === "theme" ? [] : ITEMS.filter((i) => i.slot === tab);
+
+  // 퍼즐 꾸미기: 가진 테마는 눌러서 켜기 / 끄기, 없는 테마는 얻는 곳 안내
+  const onTheme = (th: ThemeDef) => {
+    setPickedTheme(th);
+    if (!player.themes.includes(th.id)) {
+      setToast(`${th.letter ? "✉️" : "🌰"} ${themeSource(th)}`);
+      return;
+    }
+    toggleTheme(th.id);
+  };
 
   const onItem = (item: ItemDef) => {
     setPicked(item);
@@ -167,9 +186,9 @@ export function CollectionScreen({ onBack, tryOn }: { onBack: () => void; tryOn?
       {/* 오른쪽: 탭 5개 (→ cl-tabs · cl-tab-icons) */}
       {/* 탭 줄: 패널 안쪽 폭 가운데에 */}
       <View style={{ position: "absolute", left: inner.x, width: inner.w, top: panelTop - tabShow, flexDirection: "row", justifyContent: "center", gap: 4 * s }}>
-        {SLOTS.map((sl) => {
+        {TABS.map((sl) => {
           const on = sl === tab;
-          const hasNew = fresh.some((id) => ITEMS.find((i) => i.id === id)?.slot === sl);
+          const hasNew = sl !== "theme" && fresh.some((id) => ITEMS.find((i) => i.id === id)?.slot === sl);
           return (
             <Pressable
               key={sl}
@@ -203,6 +222,34 @@ export function CollectionScreen({ onBack, tryOn }: { onBack: () => void; tryOn?
       </View>
       <View style={{ position: "absolute", left: inner.x, top: inner.y, width: inner.w, height: inner.h }}>
         <View style={{ width: gridW, alignSelf: "center", flexDirection: "row", flexWrap: "wrap", gap, marginTop: gridDrop }}>
+          {tab === "theme" &&
+            THEMES.map((th) => {
+              const owned = player.themes.includes(th.id);
+              const using = themeOn(th.id, player);
+              return (
+                <Slot
+                  key={th.id}
+                  size={cell}
+                  selected={using}
+                  locked={!owned}
+                  onPress={() => onTheme(th)}
+                  label={t(`theme.${th.id}` as TranslationKey)}
+                  badge={
+                    <>
+                      {using && <Check size={cell * 0.3} />}
+                      {!owned && <Corner text={th.letter ? "✉️" : "🌰"} size={cell * 0.3} />}
+                    </>
+                  }
+                >
+                  <ArtOrEmoji art={ART[`theme.${th.id}`]} emoji={th.emoji} size={cell * 0.62} grey={!owned} />
+                  {!owned && (
+                    <View style={{ position: "absolute" }}>
+                      <ArtOrEmoji art={UI.lock} emoji="🔒" size={cell * 0.36} />
+                    </View>
+                  )}
+                </Slot>
+              );
+            })}
           {list.map((item) => {
             const owned = canUse(item.id, player);
             const worn = owned && isWorn(item.id);
@@ -233,7 +280,11 @@ export function CollectionScreen({ onBack, tryOn }: { onBack: () => void; tryOn?
           })}
         </View>
         <View style={{ flex: 1 }} />
-        <ItemInfo item={picked && picked.slot === tab ? picked : null} player={player} s={s} h={infoH} />
+        {tab === "theme" ? (
+          <ThemeInfo theme={pickedTheme} player={player} s={s} h={infoH} />
+        ) : (
+          <ItemInfo item={picked && picked.slot === tab ? picked : null} player={player} s={s} h={infoH} />
+        )}
       </View>
 
       <Toast text={toast} s={s} bottom={padB + 8 * s} />
@@ -253,6 +304,30 @@ function ItemInfo({ item, player, s, h }: { item: ItemDef | null; player: Player
       </Text>
       <Text style={[K.body, { fontSize: 13 * s, flexShrink: 1 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
         {owned ? `· ${status}` : `· ${t("col.where")}: ${status}`}
+      </Text>
+    </View>
+  );
+}
+
+function ThemeInfo({ theme, player, s, h }: { theme: ThemeDef | null; player: PlayerState; s: number; h: number }) {
+  if (!theme) {
+    return (
+      <View style={{ height: h, alignItems: "center", justifyContent: "center", borderTopWidth: 2, borderColor: "rgba(138,90,43,0.35)" }}>
+        <Text style={[K.body, { fontSize: 13 * s }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+          {t("col.themeHint")}
+        </Text>
+      </View>
+    );
+  }
+  const owned = player.themes.includes(theme.id);
+  const status = !owned ? `${t("col.where")}: ${themeSource(theme)}` : themeOn(theme.id, player) ? t("col.themeOn") : t("col.themeOff");
+  return (
+    <View style={{ height: h, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 * s, borderTopWidth: 2, borderColor: "rgba(138,90,43,0.35)" }}>
+      <Text style={[K.title, { fontSize: 17 * s }]} numberOfLines={1}>
+        {t(`theme.${theme.id}` as TranslationKey)}
+      </Text>
+      <Text style={[K.body, { fontSize: 13 * s, flexShrink: 1 }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+        {`· ${status}`}
       </Text>
     </View>
   );

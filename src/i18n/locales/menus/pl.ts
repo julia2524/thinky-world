@@ -204,4 +204,9 @@ export const plMenus: MenuDictionary = {
   "item.gearPack": "Plecak z zębatkami",
   "item.beanNecklace": "Naszyjnik z fasolek",
   "item.beanPouch": "Woreczek na fasolki",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "Wygląd klocków",
+  "col.themeOn": "Włączone · dotknij, by wyłączyć",
+  "col.themeOff": "Wyłączone · dotknij, by włączyć",
+  "col.themeHint": "Udekoruj elementy łamigłówki!",
 };

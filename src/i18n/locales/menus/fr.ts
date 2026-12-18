@@ -204,4 +204,9 @@ export const frMenus: MenuDictionary = {
   "item.gearPack": "Sac à dos à engrenages",
   "item.beanNecklace": "Collier de haricots",
   "item.beanPouch": "Pochette à haricots",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "Style des pièces",
+  "col.themeOn": "Activé · touche pour désactiver",
+  "col.themeOff": "Désactivé · touche pour activer",
+  "col.themeHint": "Décore tes pièces de puzzle !",
 };

@@ -204,4 +204,9 @@ export const pcmMenus: MenuDictionary = {
   "item.gearPack": "Gear Backpack",
   "item.beanNecklace": "Beans Necklace",
   "item.beanPouch": "Beans Small Bag",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "Puzzle Style",
+  "col.themeOn": "E dey on for game · touch am to off",
+  "col.themeOff": "E don off · touch am to on",
+  "col.themeHint": "Make your puzzle pieces fine!",
 };

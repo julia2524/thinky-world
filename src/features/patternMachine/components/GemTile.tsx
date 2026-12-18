@@ -5,6 +5,7 @@ import Svg, { Circle, ClipPath, Defs, G, Line, Path } from "react-native-svg";
 import type { Piece } from "../types/patternMachine.types";
 import { pmTheme } from "../theme/patternMachineTheme";
 import { GEM_IMAGES, pmImages, TRIANGLE_DIR_IMAGES } from "../theme/patternMachineAssets";
+import { SPARKLE_GEMS, SPARKLE_TRIANGLES, useTheme } from "../../player/themeArt";
 
 type Props = {
   /** null = 빈 자리(보석 홈) */
@@ -106,6 +107,7 @@ const abs = (left: number, top: number, w: number, h: number) => ({ position: "a
  * 돌판 · 빈 자리 · 보석은 그림(assets/patternMachine), 무늬 · 금빛 테두리 · 방향 · 개수 · 크기는 코드로 입힌다.
  */
 export const GemTile = memo(function GemTile({ piece, size, showDir = false, plate = true, empty = "slot" }: Props) {
+  const sparkle = useTheme("sparkleGems");
   const raw = useId();
   const id = raw.replace(/[^a-zA-Z0-9]/g, "");
   const k = size / 100; // 100×100 좌표 → 화면
@@ -125,9 +127,19 @@ export const GemTile = memo(function GemTile({ piece, size, showDir = false, pla
     const box = r * 2.25; // 보석 그림 상자 한 변 (그림은 상자의 94%)
     // 세모의 방향은 미리 돌려 둔 그림으로 (화면에서 돌리지 않음)
     const dirImage = showDir && piece.shape === 1;
-    const src = dirImage
-      ? (TRIANGLE_DIR_IMAGES[piece.color]?.[piece.dir] ?? GEM_IMAGES[0][1])
-      : (GEM_IMAGES[piece.color]?.[piece.shape] ?? GEM_IMAGES[0][0]);
+    // 반짝 보석 테마를 켜 두면 테마 그림 (없는 칸은 원래 보석)
+    const sparkleSrc = sparkle
+      ? dirImage
+        ? piece.dir === 0
+          ? SPARKLE_GEMS[piece.color]?.[1]
+          : SPARKLE_TRIANGLES[piece.color]?.[piece.dir]
+        : SPARKLE_GEMS[piece.color]?.[piece.shape]
+      : undefined;
+    const src =
+      sparkleSrc ??
+      (dirImage
+        ? (TRIANGLE_DIR_IMAGES[piece.color]?.[piece.dir] ?? GEM_IMAGES[0][1])
+        : (GEM_IMAGES[piece.color]?.[piece.shape] ?? GEM_IMAGES[0][0]));
     spots.forEach(([x, y], j) =>
       gems.push(
         <View key={j} style={abs((x - box / 2) * k, (y - box / 2) * k, box * k, box * k)}>

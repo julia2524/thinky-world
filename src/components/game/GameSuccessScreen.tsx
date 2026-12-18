@@ -15,6 +15,7 @@ import { MAX_STARS } from "../../data/gameGuides";
 import { foxPoses, sparkleIcon, starIcon } from "../../constants/gameAssets";
 import { Mascot } from "../../features/menus/Mascot";
 import { A } from "../../constants/assets";
+import { ratioOf } from "../common/AssetImage";
 import { useGameScale } from "../../hooks/useGameScale";
 
 import { Float, Twinkle } from "../common/Motion";
@@ -53,6 +54,8 @@ type WoodActionButtonProps = {
   source: any;
   onPress: () => void;
   scale: number;
+  /** 이 너비보다 커지지 않게 (버튼 줄이 틀 밖으로 넘치지 않도록) */
+  maxWidth?: number;
   style?: any;
 };
 
@@ -64,13 +67,15 @@ function WoodActionButton({
   source,
   onPress,
   scale,
+  maxWidth,
   style,
 }: WoodActionButtonProps) {
   const asset = Image.resolveAssetSource(source);
   const aspect = asset?.width && asset?.height ? asset.width / asset.height : 3;
 
-  const h = BTN_HEIGHT * scale;
-  const w = h * aspect;
+  const w = Math.min(BTN_HEIGHT * scale * aspect, maxWidth ?? Infinity);
+  const h = w / aspect;
+  const k = h / (BTN_HEIGHT * scale); // 원래 크기 대비 (줄었으면 1보다 작음)
 
   return (
     <Pressable
@@ -86,21 +91,23 @@ function WoodActionButton({
         resizeMode="contain"
         style={{ position: "absolute", width: w, height: h }}
       />
-      <View style={styles.actionBtnInner}>
+      {/* 버튼이 줄어들면 글자도 버튼 안에서 같이 줄어든다 */}
+      <View style={[styles.actionBtnInner, { width: w, paddingHorizontal: w * 0.09, justifyContent: "center" }]}>
         {icon && (
           <MaterialCommunityIcons
             name={icon}
-            size={14 * scale}
+            size={14 * scale * k}
             color="#FFF8E7"
           />
         )}
         <Text
           numberOfLines={1}
           adjustsFontSizeToFit
+          minimumFontScale={0.6}
           style={[
             typography.bodyLarge,
             styles.actionBtnLabel,
-            { fontSize: 14 * scale, lineHeight: 18 * scale },
+            { flexShrink: 1, fontSize: 14 * scale * k, lineHeight: 18 * scale * k },
           ]}
         >
           {label}
@@ -187,8 +194,18 @@ export function GameSuccessScreen({
   // 1. 프레임 크기: 가로를 넓히고 높이는 낮게
   const modalWidth = Math.min(width * 0.72, 620);
   const modalHeight = Math.min(modalWidth * 0.64, height * 0.76);
-  const foxHeight = modalHeight * 0.82;
-  const foxWidth = foxHeight * 0.78;
+  // 여우는 틀 왼쪽에 걸치되, 버튼 줄(틀 왼쪽에서 25%부터)을 가리지 않게.
+  // 가로로 긴 폰에서는 틀이 넓고 낮아져서 여우가 커 보이므로, 버튼 시작선까지만 오도록 크기를 맞춘다.
+  const foxAspect = ratioOf(A.foxSuccess);
+  const buttonsLeft = modalWidth * 0.25;
+  const foxMaxByButtons = (spacing.md + buttonsLeft - 6 * s) / (0.8 * foxAspect);
+  const foxHeight = Math.min(modalHeight * 0.82, foxMaxByButtons);
+  const foxWidth = foxHeight * foxAspect;
+  // 버튼 줄: 여우 오른쪽(틀의 25%)부터 틀 오른쪽 15% 앞까지. 버튼이 그 안에 다 들어가게 너비를 나눠 준다
+  // (가운데 정렬이라 넘치면 양옆으로 삐져나와 여우 밑으로 들어갔었다)
+  const buttonCount = isLastStage ? 2 : 3;
+  const buttonGap = 6 * s;
+  const buttonMaxW = (modalWidth * (1 - 0.25 - 0.15) - buttonGap * (buttonCount - 1)) / buttonCount;
 
   return (
     <View style={styles.overlay}>
@@ -229,7 +246,7 @@ export function GameSuccessScreen({
               style={[
                 styles.levelClearBox,
                 {
-                  top: modalHeight * 0.04, // 👈 리본 세로 위치 조절용
+                  top: modalHeight * 0.085, // 👈 리본 세로 위치 조절용 (리본 가운데에 오게)
                   left: "25%", // 👈 리본 가로 범위 조절용
                   right: "25%",
                 },
@@ -346,10 +363,10 @@ export function GameSuccessScreen({
               style={[
                 styles.buttonRow,
                 {
-                  left: modalWidth * 0.25,
+                  left: buttonsLeft,
                   right: modalWidth * 0.15,
                   bottom: modalHeight * 0.13,
-                  gap: 6 * s,
+                  gap: buttonGap,
                 },
               ]}
             >
@@ -358,6 +375,7 @@ export function GameSuccessScreen({
                 source={BTN_GREEN_EMPTY}
                 onPress={isLastStage ? onExit : onNextStage}
                 scale={s}
+                maxWidth={buttonMaxW}
               />
               <WoodActionButton
                 label={t("success.retry")}
@@ -365,6 +383,7 @@ export function GameSuccessScreen({
                 source={BTN_AMBER_EMPTY}
                 onPress={onRetry}
                 scale={s}
+                maxWidth={buttonMaxW}
               />
               {!isLastStage && (
                 <WoodActionButton
@@ -373,6 +392,7 @@ export function GameSuccessScreen({
                   source={BTN_BROWN_EMPTY}
                   onPress={onExit}
                   scale={s}
+                  maxWidth={buttonMaxW}
                 />
               )}
             </View>

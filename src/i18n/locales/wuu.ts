@@ -94,6 +94,7 @@ export const wuu: Dictionary = {
   "bb.fit": "正正好!",
   "bb.fitRound": "正正好!（{round}/{total}）",
   "bb.rotateA11y": "转一转选好额积木",
+  "bb.tapRotate": "点一记就转！",
   "rl.choiceA11y": "选项 {id}",
   "sa.leverA11y": "START 拉杆",
 

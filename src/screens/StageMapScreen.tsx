@@ -21,7 +21,7 @@ import { FriendSheet, HiddenFriend } from "../features/menus/Friends";
 import { FRIENDS, type FriendDef } from "../features/player/catalog";
 import { findFriend, usePlayer } from "../features/player/playerStore";
 
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useHudInsets } from "../hooks/useHudInsets";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useFocusEffect } from "@react-navigation/native";
 
@@ -197,7 +197,7 @@ export function StageMapScreen({ navigation, route }: Props) {
 
   // 배너 자리: 왼쪽 위 버튼 묶음의 오른쪽 끝 ~ 오른쪽 위 별 표시의 왼쪽 끝
 
-  const insets = useSafeAreaInsets();
+  const insets = useHudInsets();
   const { width: W, height: H } = useWindowDimensions();
 
   // 게임 진행도 불러오기
@@ -233,11 +233,11 @@ export function StageMapScreen({ navigation, route }: Props) {
   // 반응형 스케일 (기준 844 × 390)
   // ─────────────────────────────────────
 
-  const s = clamp(Math.min(W / 844, H / 390), 0.75, 1.25);
+  const s = clamp(Math.min(W / 844, H / 390), 0.55, 1.25);
 
   const padL = insets.left + Math.round(14 * s);
   const padR = insets.right + Math.round(14 * s);
-  const padT = insets.top + Math.round(10 * s);
+  const padT = insets.top + Math.round(6 * s);
   const padB = Math.max(insets.bottom, 8) + Math.round(8 * s);
 
   // ─────────────────────────────────────

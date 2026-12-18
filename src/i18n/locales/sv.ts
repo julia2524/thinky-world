@@ -93,6 +93,7 @@ export const sv: Dictionary = {
   "bb.fit": "Passar perfekt!",
   "bb.fitRound": "Passar perfekt! ({round}/{total})",
   "bb.rotateA11y": "Vrid den valda biten",
+  "bb.tapRotate": "Tryck för att vrida!",
   "rl.choiceA11y": "Val {id}",
   "sa.leverA11y": "START-spak",
 

@@ -157,9 +157,14 @@ export function ShopScreen({
   const stallRight = stallX + stallW;
   const pillW = 44 * s * ASPECT.acornPill;
   const bubbleX = stallRight + 6 * s;
-  const bubbleW = Math.min(230 * s, W - padR - pillW - 8 * s - bubbleX);
+  // 말풍선은 너구리 머리(귀) 위에서 끝나게: 꼬리 끝만 귀 근처까지.
+  // 화면이 낮아 자리가 모자라면 말풍선을 줄인다 (폰마다 배경이 달리 잘려도 안 겹치게)
+  const bubbleBottom = raccoonY + raccoonH * 0.06;
+  const bubbleTop0 = padT + 30 * s; // ← 말풍선 위쪽 위치 (숫자를 키우면 아래로)
+  const bubbleRoomH = Math.max(40 * s, bubbleBottom - padT);
+  const bubbleW = Math.min(230 * s, W - padR - pillW - 8 * s - bubbleX, bubbleRoomH * ASPECT.bubble);
   const bubbleH = bubbleW / ASPECT.bubble;
-  const bubbleY = padT + 30 * s; // ← 말풍선 위아래 위치 (숫자를 키우면 아래로)
+  const bubbleY = Math.max(padT, Math.min(bubbleTop0, bubbleBottom - bubbleH));
   const pickedEntry = shelf.find((e) => entryKey(e) === picked) ?? null;
   const buyW = Math.min(counterBR.x - counterTL.x, 170 * s);
 
@@ -420,8 +425,8 @@ export function ShopScreen({
         <View
           style={{
             position: "absolute",
-            left: bubbleW * 0.07,
-            right: bubbleW * 0.07,
+            left: bubbleW * 0.09,
+            right: bubbleW * 0.1, // 오른쪽 위 별 장식에 글자가 걸리지 않게
             top: bubbleH * 0.14,
             bottom: bubbleH * 0.26,
             alignItems: "center",
@@ -461,7 +466,7 @@ export function ShopScreen({
             <Text
               style={[
                 K.title,
-                { fontSize: bubbleH * 0.22, lineHeight: bubbleH * 0.3 },
+                { fontSize: bubbleH * 0.2, lineHeight: bubbleH * 0.27 },
               ]}
               numberOfLines={2}
               adjustsFontSizeToFit

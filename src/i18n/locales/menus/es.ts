@@ -204,4 +204,9 @@ export const esMenus: MenuDictionary = {
   "item.gearPack": "Mochila de engranajes",
   "item.beanNecklace": "Collar de frijoles",
   "item.beanPouch": "Bolsita de frijoles",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "Estilo de piezas",
+  "col.themeOn": "Activado · toca para apagar",
+  "col.themeOff": "Apagado · toca para encender",
+  "col.themeHint": "¡Decora tus piezas de puzle!",
 };

@@ -204,4 +204,9 @@ export const arMenus: MenuDictionary = {
   "item.gearPack": "حقيبة التروس",
   "item.beanNecklace": "قلادة الفاصوليا",
   "item.beanPouch": "كيس الفاصوليا",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "زينة القطع",
+  "col.themeOn": "مفعّل في اللعبة · المس للإيقاف",
+  "col.themeOff": "متوقف · المس للتشغيل",
+  "col.themeHint": "زيّن قطع اللغز!",
 };

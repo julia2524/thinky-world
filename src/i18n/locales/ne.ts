@@ -93,6 +93,7 @@ export const ne: Dictionary = {
   "bb.fit": "ठ्याक्कै मिल्यो!",
   "bb.fitRound": "ठ्याक्कै मिल्यो! ({round}/{total})",
   "bb.rotateA11y": "छानिएको टुक्रा घुमाउनुहोस्",
+  "bb.tapRotate": "छोऊ, घुमाऊ!",
   "rl.choiceA11y": "विकल्प {id}",
   "sa.leverA11y": "START लिभर",
 

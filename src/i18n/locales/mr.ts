@@ -93,6 +93,7 @@ export const mr: Dictionary = {
   "bb.fit": "अगदी बरोबर बसलं!",
   "bb.fitRound": "अगदी बरोबर बसलं! ({round}/{total})",
   "bb.rotateA11y": "निवडलेला तुकडा फिरवा",
+  "bb.tapRotate": "स्पर्श कर, फिरव!",
   "rl.choiceA11y": "पर्याय {id}",
   "sa.leverA11y": "START लिव्हर",
 

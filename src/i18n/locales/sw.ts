@@ -93,6 +93,7 @@ export const sw: Dictionary = {
   "bb.fit": "Inatoshea kabisa!",
   "bb.fitRound": "Inatoshea kabisa! ({round}/{total})",
   "bb.rotateA11y": "Zungusha kipande ulichochagua",
+  "bb.tapRotate": "Gusa ili kuzungusha!",
   "rl.choiceA11y": "Chaguo {id}",
   "sa.leverA11y": "Mkono wa START",
 

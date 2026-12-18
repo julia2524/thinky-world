@@ -93,6 +93,7 @@ export const ur: Dictionary = {
   "bb.fit": "بالکل فٹ!",
   "bb.fitRound": "بالکل فٹ! ({round}/{total})",
   "bb.rotateA11y": "چنا ہوا ٹکڑا گھمائیں",
+  "bb.tapRotate": "چھوؤ اور گھماؤ!",
   "rl.choiceA11y": "انتخاب {id}",
   "sa.leverA11y": "START لیور",
 

@@ -204,4 +204,9 @@ export const bnMenus: MenuDictionary = {
   "item.gearPack": "গিয়ারের ব্যাগ",
   "item.beanNecklace": "শিমের মালা",
   "item.beanPouch": "শিমের থলে",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "ধাঁধার সাজ",
+  "col.themeOn": "খেলায় চালু · বন্ধ করতে ছোঁও",
+  "col.themeOff": "বন্ধ · চালু করতে ছোঁও",
+  "col.themeHint": "তোমার ধাঁধার টুকরো সাজাও!",
 };

@@ -9,6 +9,7 @@ import { Text } from "../../../components/common/AppText";
 import type { Piece } from "../types/balanceLab.types";
 import { blTheme } from "../theme/balanceLabTheme";
 import { BEAN_IMAGES, blImages } from "../theme/balanceLabAssets";
+import { ANIMAL_BEANS, useTheme } from "../../player/themeArt";
 
 type Props = {
   piece: Piece;
@@ -34,6 +35,9 @@ const SPOTS: Record<number, [number, number][]> = {
 };
 
 function Beans({ weight, size }: { weight: 1 | 2 | 3; size: number }) {
+  // 동물 콩 테마를 켜 두면 테마 그림 (없으면 원래 보석 콩)
+  const animal = useTheme("animalBeans");
+  const bean = (animal ? ANIMAL_BEANS[weight] : undefined) ?? BEAN_IMAGES[weight];
   const r = weight === 1 ? 0.6 : weight === 2 ? 0.4 : 0.37;
   const b = size * r;
   return (
@@ -41,7 +45,7 @@ function Beans({ weight, size }: { weight: 1 | 2 | 3; size: number }) {
       {SPOTS[weight].map(([x, y], i) => (
         <Image
           key={i}
-          source={BEAN_IMAGES[weight]}
+          source={bean}
           resizeMode="contain"
           style={{ position: "absolute", left: x * size - b / 2, top: y * size - b / 2, width: b, height: b }}
         />

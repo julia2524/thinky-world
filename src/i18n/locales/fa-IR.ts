@@ -93,6 +93,7 @@ export const fa_IR: Dictionary = {
   "bb.fit": "درست جا افتاد!",
   "bb.fitRound": "درست جا افتاد! ({round}/{total})",
   "bb.rotateA11y": "چرخاندن تکه‌ی انتخاب‌شده",
+  "bb.tapRotate": "لمس کن تا بچرخد!",
   "rl.choiceA11y": "گزینه‌ی {id}",
   "sa.leverA11y": "اهرم START",
 

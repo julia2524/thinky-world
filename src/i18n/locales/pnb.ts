@@ -94,6 +94,7 @@ export const pnb: Dictionary = {
   "bb.fit": "بالکل ٹھیک آیا!",
   "bb.fitRound": "بالکل ٹھیک آیا! ({round}/{total})",
   "bb.rotateA11y": "چُنیا ٹوٹا گھماؤ",
+  "bb.tapRotate": "چھوہو تے گھماؤ!",
   "rl.choiceA11y": "چوݨ {id}",
   "sa.leverA11y": "START لیور",
 

@@ -204,4 +204,9 @@ export const tlMenus: MenuDictionary = {
   "item.gearPack": "Backpack na may Gear",
   "item.beanNecklace": "Kuwintas na Bitsuwelas",
   "item.beanPouch": "Supot ng Bitsuwelas",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "Ayos ng Piraso",
+  "col.themeOn": "Naka-on sa laro · pindutin para i-off",
+  "col.themeOff": "Naka-off · pindutin para i-on",
+  "col.themeHint": "Palamutian ang mga piraso ng puzzle!",
 };

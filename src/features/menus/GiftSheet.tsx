@@ -30,7 +30,7 @@ const gameName = (id: GameId) => games.find((g) => g.id === id)?.name ?? "";
 export function GiftSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const player = usePlayer();
   const { width: W, height: H } = useWindowDimensions();
-  const s = clamp(Math.min(W / 844, H / 390), 0.75, 1.25);
+  const s = clamp(Math.min(W / 844, H / 390), 0.55, 1.25);
   const [mode, setMode] = useState<Mode>({ kind: "box" });
 
   useEffect(() => {

@@ -204,4 +204,9 @@ export const zh_HantMenus: MenuDictionary = {
   "item.gearPack": "齒輪背包",
   "item.beanNecklace": "豆子項鍊",
   "item.beanPouch": "豆子小布袋",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "拼圖裝扮",
+  "col.themeOn": "遊戲中使用中 · 點一下關閉",
+  "col.themeOff": "已關閉 · 點一下打開",
+  "col.themeHint": "來裝扮拼圖塊吧！",
 };

@@ -93,6 +93,7 @@ export const zh_Hant: Dictionary = {
   "bb.fit": "剛剛好!",
   "bb.fitRound": "剛剛好!（{round}/{total}）",
   "bb.rotateA11y": "旋轉選取的積木",
+  "bb.tapRotate": "點一下就轉！",
   "rl.choiceA11y": "選項 {id}",
   "sa.leverA11y": "START 拉桿",
 

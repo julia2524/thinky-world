@@ -204,4 +204,9 @@ export const mrMenus: MenuDictionary = {
   "item.gearPack": "दात्यांच्या चाकांची पिशवी",
   "item.beanNecklace": "घेवड्याची माळ",
   "item.beanPouch": "घेवड्याची थैली",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "कोडे सजावट",
+  "col.themeOn": "खेळात चालू · बंद करायला स्पर्श करा",
+  "col.themeOff": "बंद · चालू करायला स्पर्श करा",
+  "col.themeHint": "तुझे कोड्याचे तुकडे सजव!",
 };

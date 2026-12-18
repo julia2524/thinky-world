@@ -93,6 +93,7 @@ export const el: Dictionary = {
   "bb.fit": "Ταίριαξε τέλεια!",
   "bb.fitRound": "Ταίριαξε τέλεια! ({round}/{total})",
   "bb.rotateA11y": "Γύρισε το επιλεγμένο κομμάτι",
+  "bb.tapRotate": "Πάτα για να γυρίσει!",
   "rl.choiceA11y": "Επιλογή {id}",
   "sa.leverA11y": "Μοχλός START",
 

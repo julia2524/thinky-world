@@ -61,6 +61,8 @@ export function useBlockBuilderGame({
   const historyRef = useRef<PieceState[][]>([]);
   const [historyLength, setHistoryLength] = useState(0);
   const [selectedId, setSelectedId] = useState<PieceId | null>(null);
+  /** 톡 눌러 돌린 조각 (빙글 애니메이션용, key 가 바뀔 때마다 한 번 돈다) */
+  const [spin, setSpin] = useState<{ id: PieceId; key: number } | null>(null);
   const [solved, setSolved] = useState(false);
 
   const targetSet = useMemo(() => makeTargetSet(puzzle.targetCells), [puzzle]);
@@ -140,11 +142,17 @@ export function useBlockBuilderGame({
     commit(prev);
   }, [commit, solved]);
 
-  /** 보조 회전 버튼: 선택된 조각을 시계 방향 90° (보드 위에서는 들어갈 수 있을 때만) */
-  const rotateSelected = useCallback((): boolean => {
-    if (solved || !selectedId) return false;
-    const cur = piecesRef.current.find((p) => p.id === selectedId);
+  /**
+   * 조각을 톡 누르면: 시계 방향 90°.
+   * 판 위에서는 제자리(또는 한 칸 옆)에 들어가면 그대로, 안 들어가면 돌린 채로 트레이로 돌아간다.
+   * (아이가 눌렀는데 "아무 일도 안 일어나는" 일이 없도록)
+   */
+  const rotatePiece = useCallback((id: PieceId): boolean => {
+    if (solved) return false;
+    const cur = piecesRef.current.find((p) => p.id === id);
     if (!cur) return false;
+    setSelectedId(id);
+    setSpin({ id, key: Date.now() });
     const snapshot = piecesRef.current;
     const newRotation = addRotation(cur.rotation, 1);
     const newCells = rotateCells(getPiece(cur.id).cells, newRotation);
@@ -179,8 +187,16 @@ export function useBlockBuilderGame({
         return true;
       }
     }
-    return false; // 돌리면 들어갈 자리가 없음 → 그대로 둔다
-  }, [commitMove, getCells, occupancyExcluding, selectedId, solved, targetSet]);
+    // 돌리면 판에 들어갈 자리가 없음 → 돌린 채로 트레이로
+    commitMove(snapshot, cur.id, { rotation: newRotation, placement: null }, { rotate: true });
+    return true;
+  }, [commitMove, getCells, occupancyExcluding, solved, targetSet]);
+
+  /** 선택된 조각 돌리기 (예전 회전 버튼용) */
+  const rotateSelected = useCallback(
+    (): boolean => (selectedId ? rotatePiece(selectedId) : false),
+    [rotatePiece, selectedId],
+  );
 
   useEffect(() => {
     onUndoAvailableChange?.(historyLength > 0 && !solved);
@@ -192,6 +208,8 @@ export function useBlockBuilderGame({
     initialPieces: initial,
     selectedId,
     setSelectedId,
+    spin,
+    rotatePiece,
     solved,
     targetSet,
     getCells,

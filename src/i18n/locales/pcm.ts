@@ -93,6 +93,7 @@ export const pcm: Dictionary = {
   "bb.fit": "E fit well-well!",
   "bb.fitRound": "E fit well-well! ({round}/{total})",
   "bb.rotateA11y": "Turn the piece wey you choose",
+  "bb.tapRotate": "Touch am make e turn!",
   "rl.choiceA11y": "Choice {id}",
   "sa.leverA11y": "START lever",
 

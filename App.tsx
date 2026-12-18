@@ -21,6 +21,7 @@ import { loadSettings } from "./src/features/settings/settingsStorage";
 import { settingsAssets } from "./src/features/settings/settingsAssets";
 import { menuPreload } from "./src/features/menus/menuAssets";
 import { preloadSfx } from "./src/services/sfx";
+import { themePreload } from "./src/features/player/themeArt";
 
 export default function App() {
   const [isAssetsReady, setIsAssetsReady] = useState(false);
@@ -64,6 +65,8 @@ export default function App() {
       ...balanceLabAssets,
       ...settingsAssets,
       ...menuPreload,
+      // 퍼즐 테마 그림 (넣은 것만)
+      ...themePreload,
     ];
 
     // 언어별 귀여운 글꼴 (못 불러오면 기본 글꼴로 그대로 진행)

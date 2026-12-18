@@ -13,7 +13,7 @@ import {
   View,
 } from "react-native";
 import { Text } from "../components/common/AppText";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useHudInsets } from "../hooks/useHudInsets";
 
 import { A } from "../constants/assets";
 import { colors, GameId } from "../design-system";
@@ -135,7 +135,7 @@ export function MainWorldScreen({
   const [giftOpen, setGiftOpen] = useState(false);
   // 설정은 보호자 확인(곱셈 문제)을 통과해야 열린다
   const [gateOpen, setGateOpen] = useState(false);
-  const insets = useSafeAreaInsets();
+  const insets = useHudInsets();
   const { width: W, height: H } = useWindowDimensions();
   const [isReady, setIsReady] = useState(false);
 
@@ -182,7 +182,7 @@ export function MainWorldScreen({
   }
 
   // ── 단일 스케일 (기준 844×390) ──
-  const s = clamp(Math.min(W / 844, H / 390), 0.75, 1.25);
+  const s = clamp(Math.min(W / 844, H / 390), 0.55, 1.25);
 
   // ── stage: 높이를 화면에 맞춘 배경 영역 ──
   const bgRatio = ratioOf(A.bg);
@@ -197,8 +197,9 @@ export function MainWorldScreen({
   const padL = insets.left + gap;
   const padR = insets.right + gap;
   // 아래 여백: 가로 화면의 제스처 막대는 가운데에만 있어서, 시스템 여백을 다 쓰지 않고 조금만 (메뉴바·카드는 양 끝)
-  const padB = Math.min(Math.max(insets.bottom, 4), 10) + Math.round(6 * s);
-  const padT = insets.top + Math.round(8 * s);
+  // (제스처 막대는 조금만, 태블릿 버튼·작업 표시줄은 다 피함 → useHudInsets)
+  const padB = Math.max(insets.bottom, 4) + Math.round(6 * s);
+  const padT = insets.top + Math.round(4 * s);
   const safeW = W - padL - padR;
   // 다음 모험: 아직 다 못 깬 게임 중 가장 많이 한 게임 (없으면 처음 게임)
   const nextGame =

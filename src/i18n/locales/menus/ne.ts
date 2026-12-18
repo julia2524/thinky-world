@@ -204,4 +204,9 @@ export const neMenus: MenuDictionary = {
   "item.gearPack": "गियरको झोला",
   "item.beanNecklace": "सिमीको माला",
   "item.beanPouch": "सिमीको थैली",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "पजल सजावट",
+  "col.themeOn": "खेलमा चालु · बन्द गर्न छुनुहोस्",
+  "col.themeOff": "बन्द · चालु गर्न छुनुहोस्",
+  "col.themeHint": "आफ्ना पजलका टुक्रा सजाऊ!",
 };

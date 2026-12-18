@@ -204,4 +204,9 @@ export const nlMenus: MenuDictionary = {
   "item.gearPack": "Tandwielrugzak",
   "item.beanNecklace": "Bonenketting",
   "item.beanPouch": "Bonenbuidel",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "Puzzelstijl",
+  "col.themeOn": "Aan in het spel · tik om uit te zetten",
+  "col.themeOff": "Uit · tik om aan te zetten",
+  "col.themeHint": "Versier je puzzelstukjes!",
 };

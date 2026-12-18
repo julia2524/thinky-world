@@ -204,4 +204,9 @@ export const urMenus: MenuDictionary = {
   "item.gearPack": "گیئر والا بستہ",
   "item.beanNecklace": "پھلیوں کا ہار",
   "item.beanPouch": "پھلیوں کی تھیلی",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "پہیلی کی سجاوٹ",
+  "col.themeOn": "کھیل میں آن · بند کرنے کے لیے چھوئیں",
+  "col.themeOff": "بند · آن کرنے کے لیے چھوئیں",
+  "col.themeHint": "اپنی پہیلی کے ٹکڑے سجاؤ!",
 };

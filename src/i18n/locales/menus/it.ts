@@ -204,4 +204,9 @@ export const itMenus: MenuDictionary = {
   "item.gearPack": "Zaino a ingranaggi",
   "item.beanNecklace": "Collana di fagioli",
   "item.beanPouch": "Sacchetto di fagioli",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "Stile dei pezzi",
+  "col.themeOn": "Attivo · tocca per spegnere",
+  "col.themeOff": "Spento · tocca per accendere",
+  "col.themeHint": "Decora i pezzi del puzzle!",
 };

@@ -204,4 +204,9 @@ export const thMenus: MenuDictionary = {
   "item.gearPack": "กระเป๋าเป้เฟือง",
   "item.beanNecklace": "สร้อยเม็ดถั่ว",
   "item.beanPouch": "ถุงถั่ว",
+  // 컬렉션 퍼즐 꾸미기 탭
+  "slot.theme": "แต่งชิ้นปริศนา",
+  "col.themeOn": "เปิดในเกม · แตะเพื่อปิด",
+  "col.themeOff": "ปิดอยู่ · แตะเพื่อเปิด",
+  "col.themeHint": "มาแต่งชิ้นปริศนากันเถอะ!",
 };

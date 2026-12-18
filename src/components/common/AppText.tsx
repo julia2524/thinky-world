@@ -15,14 +15,22 @@ type Props = TextProps & {
  *
  * 직접 만든 글꼴은 굵기(fontWeight)를 함께 주면 안드로이드에서 기본 글꼴로 돌아가 버려서,
  * 글꼴을 입힐 때는 굵기를 "normal" 로 맞춘다 (글꼴 자체가 이미 굵다).
+ *
+ * 기기 설정의 "글자 크기"는 따르지 않는다 (allowFontScaling=false).
+ * 이 앱은 그림 틀(명패 · 버튼 · 말풍선) 안에 글자를 넣고 화면 크기에 맞춰 함께 키우기 때문에,
+ * 시스템 글자 크기까지 곱해지면 틀 밖으로 넘친다.
  */
-export function Text({ style, fontLang, children, ...rest }: Props) {
+export function Text({ style, fontLang, children, allowFontScaling = false, ...rest }: Props) {
   const lang = useLanguage();
   const family = fontFamilyFor(fontLang ?? lang);
   // 한국어는 낱말 중간에서 줄이 바뀌지 않게 (띄어쓰기에서만 줄바꿈)
   const ko = (fontLang ?? lang) === "ko";
   const body = ko ? keepWords(children) : children;
-  const extra = ko ? ({ lineBreakStrategyIOS: "hangul-word" } as const) : null;
+  const extra = {
+    allowFontScaling,
+    maxFontSizeMultiplier: allowFontScaling ? undefined : 1,
+    ...(ko ? ({ lineBreakStrategyIOS: "hangul-word" } as const) : null),
+  };
   if (!family) return <RNText style={style} {...extra} {...rest}>{body}</RNText>;
   return (
     <RNText style={[style, { fontFamily: family, fontWeight: "normal" }]} {...extra} {...rest}>

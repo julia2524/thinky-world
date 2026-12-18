@@ -93,6 +93,7 @@ export const tr: Dictionary = {
   "bb.fit": "Tam oturdu!",
   "bb.fitRound": "Tam oturdu! ({round}/{total})",
   "bb.rotateA11y": "Seçili parçayı çevir",
+  "bb.tapRotate": "Döndürmek için dokun!",
   "rl.choiceA11y": "Seçenek {id}",
   "sa.leverA11y": "START kolu",
 
