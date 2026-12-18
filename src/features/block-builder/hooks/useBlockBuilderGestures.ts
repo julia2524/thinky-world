@@ -1,5 +1,13 @@
+import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import { Animated, Easing, type GestureResponderEvent } from "react-native";
+import {
+  Animated,
+  Easing,
+  PanResponder,
+  View,
+  type GestureResponderEvent,
+  type PanResponderGestureState,
+} from "react-native";
 
 import type { Cell, PieceId, Rotation } from "../types/blockBuilder.types";
 import { getBounds } from "../logic/cells";
@@ -111,6 +119,26 @@ export function useBlockBuilderGestures({
   const runtime = useRef<Runtime | null>(null);
   /** 손가락이 닿았지만 아직 "톡"인지 "끌기"인지 모르는 상태 */
   const pending = useRef<Pending | null>(null);
+
+  /*
+   * 손가락 위치: locationX/Y 는 "손가락이 닿은 뷰" 기준이라 기기(iOS)에 따라 트레이 등 다른 뷰 기준으로 올 수 있다.
+   * (그러면 트레이를 눌렀는데 판 위 조각이 잡히는 버그) → 화면 기준 pageX/Y 에서 터치 영역의 화면 위치를 빼서 쓴다.
+   */
+  const overlayRef = useRef<React.ComponentRef<typeof View>>(null);
+  const origin = useRef({ x: 0, y: 0 });
+  const measureOverlay = () =>
+    overlayRef.current?.measureInWindow((x: number, y: number) => {
+      if (Number.isFinite(x) && Number.isFinite(y)) origin.current = { x, y };
+    });
+  const onOverlayLayout = () => {
+    measureOverlay();
+    setTimeout(measureOverlay, 600); // 화면 전환 애니메이션이 끝난 뒤 한 번 더
+  };
+  /** 화면 좌표(page) → 이 터치 영역 기준 좌표 */
+  const loc = (t: { pageX: number; pageY: number }) => ({
+    locationX: t.pageX - origin.current.x,
+    locationY: t.pageY - origin.current.y,
+  });
   const pendingFinish = useRef<(() => void) | null>(null);
 
   const pos = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current; // 드래그 뷰 왼쪽 위 (px)
@@ -427,45 +455,35 @@ export function useBlockBuilderGestures({
     gameRef.current.rotatePiece(pieceId);
   };
 
-  /* ───────── 터치 이벤트 ───────── */
+  /* ───────── 터치 이벤트 (PanResponder) ─────────
+   * 손가락 수 · "마지막 손가락을 뗐다"는 PanResponder 가 세어 준다 (iOS · 안드로이드 같게).
+   *  - grant   : 첫 손가락이 닿음
+   *  - move    : 움직임 (두 번째 손가락이 닿으면 numberActiveTouches 가 2)
+   *  - release : 모든 손가락을 뗌
+   *  - terminate : 시스템이 터치를 가져감 (= 취소)
+   */
 
-  const onTouchStart = (e: GestureResponderEvent) => {
+  const twoTouches = (e: GestureResponderEvent) => {
+    const ts = e.nativeEvent.touches;
+    return ts.length >= 2 ? [loc(ts[0]), loc(ts[1])] : null;
+  };
+
+  const onGrant = (e: GestureResponderEvent, g: PanResponderGestureState) => {
+    measureOverlay(); // 다음 터치를 위해 위치를 새로 잼
     if (lockedRef.current || !layoutRef.current) return;
-    const ne = e.nativeEvent;
-    if (pending.current) {
-      // 기다리는 중에 두 번째 손가락 → 집어서 두 손가락 돌리기
-      if (ne.touches.length >= 2) {
-        const r = promotePending();
-        if (r) enterRotate(r, ne.touches);
-      }
-      return;
-    }
     const rt = runtime.current;
-
-    if (rt && rt.mode === "settling") {
-      // 이전 조각이 아직 제자리로 돌아가는 중이면 바로 마무리하고 새 터치를 처리
+    if (rt) {
+      // 이전 조각이 아직 제자리로 가는 중(또는 남아 있음) → 바로 마무리
+      if (rt.mode !== "settling") finishDrag(false);
       pos.stopAnimation();
       lift.stopAnimation();
       scale.stopAnimation();
       finalizeNow();
-    } else if (rt) {
-      if (rt.mode === "drag" && ne.touches.length >= 2)
-        enterRotate(rt, ne.touches);
-      return;
     }
-
-    // 새 드래그는 "첫 번째 손가락"으로만 시작한다 (손바닥/두 번째 손가락 오작동 방지)
-    if (ne.touches.length >= 2) return;
-    const t = ne.changedTouches[0] ?? ne.touches[0];
-    if (!t) return;
-    const g = gameRef.current;
-    const hit = hitTestPieces(
-      layoutRef.current,
-      g.piecesRef.current,
-      g.getCells,
-      t.locationX,
-      t.locationY,
-    );
+    clearPending();
+    const t = loc({ pageX: g.x0, pageY: g.y0 });
+    const gm = gameRef.current;
+    const hit = hitTestPieces(layoutRef.current, gm.piecesRef.current, gm.getCells, t.locationX, t.locationY);
     if (!hit) return;
     // 바로 집지 않고 잠깐 기다린다: 움직이면 끌기, 그냥 떼면 톡(돌리기)
     const pd: Pending = { hit, x: t.locationX, y: t.locationY, at: Date.now(), timer: null };
@@ -475,25 +493,25 @@ export function useBlockBuilderGestures({
     pending.current = pd;
   };
 
-  const onTouchMove = (e: GestureResponderEvent) => {
+  const onMove = (e: GestureResponderEvent, g: PanResponderGestureState) => {
+    const n = g.numberActiveTouches;
     const pd = pending.current;
     if (pd) {
-      const ts = e.nativeEvent.touches;
-      if (ts.length === 0) return;
-      const f = ts[0];
+      const f = loc({ pageX: g.moveX, pageY: g.moveY });
       const far = Math.hypot(f.locationX - pd.x, f.locationY - pd.y) > TAP_SLOP;
-      if (ts.length < 2 && !far) return;
+      if (n < 2 && !far) return;
       const r = promotePending();
-      if (r && ts.length >= 2) enterRotate(r, ts);
+      const two = twoTouches(e);
+      if (r && n >= 2 && two) enterRotate(r, two);
     }
     const rt = runtime.current;
     if (!rt || rt.mode === "settling" || !layoutRef.current) return;
-    const touches = e.nativeEvent.touches;
-    if (touches.length === 0) return;
 
-    if (touches.length >= 2) {
-      if (rt.mode === "drag") enterRotate(rt, touches);
-      const a = angleOf(touches[0], touches[1]);
+    if (n >= 2) {
+      const two = twoTouches(e);
+      if (!two) return;
+      if (rt.mode === "drag") enterRotate(rt, two);
+      const a = angleOf(two[0], two[1]);
       rt.angleAccum += normalizeAngleDelta(a - rt.lastAngle);
       rt.lastAngle = a;
       const { steps, rest } = consumeRotationSteps(rt.angleAccum);
@@ -502,8 +520,13 @@ export function useBlockBuilderGestures({
       return;
     }
 
-    if (rt.mode !== "drag") return;
-    const f = touches[0];
+    const f = loc({ pageX: g.moveX, pageY: g.moveY });
+    if (rt.mode === "rotate") {
+      // 두 손가락 중 하나를 뗌 → 남은 손가락으로 다시 끌기 (집은 지점을 다시 계산)
+      rt.mode = "drag";
+      rt.grab = { x: rt.center.x - f.locationX, y: rt.center.y - f.locationY };
+      return;
+    }
     if (!rt.moved && Math.hypot(f.locationX - rt.down.x, f.locationY - rt.down.y) > TAP_SLOP)
       rt.moved = true;
     rt.center = { x: f.locationX + rt.grab.x, y: f.locationY + rt.grab.y };
@@ -511,20 +534,17 @@ export function useBlockBuilderGestures({
     updateGhost(rt);
   };
 
-  const onTouchEnd = (e: GestureResponderEvent) => {
+  const onRelease = () => {
     const pd = pending.current;
     if (pd) {
       // 움직이지 않고 금방 뗌 → 톡: 돌리기
       clearPending();
-      if (e.nativeEvent.touches.length === 0 && !lockedRef.current) tapRotate(pd.hit.pieceId);
+      if (!lockedRef.current) tapRotate(pd.hit.pieceId);
       return;
     }
     const rt = runtime.current;
     if (!rt || rt.mode === "settling") return;
-    const touches = e.nativeEvent.touches;
-
     if (
-      touches.length === 0 &&
       rt.mode === "drag" &&
       !rt.moved &&
       !rt.twisted &&
@@ -537,28 +557,33 @@ export function useBlockBuilderGestures({
       tapRotate(rt.pieceId);
       return;
     }
-
-    if (touches.length >= 2) return;
-    if (touches.length === 1) {
-      // 손가락 하나가 남음 → 다시 드래그 (남은 손가락 기준으로 집은 지점을 다시 계산)
-      if (rt.mode === "rotate") {
-        rt.mode = "drag";
-        rt.grab = {
-          x: rt.center.x - touches[0].locationX,
-          y: rt.center.y - touches[0].locationY,
-        };
-      }
-      return;
-    }
     finishDrag(false);
   };
 
-  const onTouchCancel = () => {
+  const onTerminate = () => {
     clearPending();
     const rt = runtime.current;
     if (!rt || rt.mode === "settling") return;
     finishDrag(true);
   };
+
+  // PanResponder 는 한 번만 만들고, 안에서는 항상 최신 함수를 부른다
+  const handlersRef = useRef({ onGrant, onMove, onRelease, onTerminate });
+  handlersRef.current = { onGrant, onMove, onRelease, onTerminate };
+  const responder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onStartShouldSetPanResponderCapture: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponderCapture: () => true,
+      onPanResponderTerminationRequest: () => false,
+      onShouldBlockNativeResponder: () => true,
+      onPanResponderGrant: (e, g) => handlersRef.current.onGrant(e, g),
+      onPanResponderMove: (e, g) => handlersRef.current.onMove(e, g),
+      onPanResponderRelease: () => handlersRef.current.onRelease(),
+      onPanResponderTerminate: () => handlersRef.current.onTerminate(),
+    }),
+  ).current;
 
   // 화면을 벗어나거나 잠기면 들고 있던 조각을 정리
   useEffect(() => {
@@ -581,10 +606,9 @@ export function useBlockBuilderGestures({
   );
 
   const touchHandlers = {
-    onTouchStart,
-    onTouchMove,
-    onTouchEnd,
-    onTouchCancel,
+    ref: overlayRef,
+    onLayout: onOverlayLayout,
+    ...responder.panHandlers,
   };
 
   return { touchHandlers, dragView, ghost, anim: { pos, lift, scale } };

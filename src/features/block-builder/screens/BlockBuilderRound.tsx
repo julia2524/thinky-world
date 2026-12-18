@@ -186,23 +186,9 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
 
     /* ───────── 톡 → 빙글 (돌린 조각이 -90° 에서 0° 로 돌아 들어옴) ───────── */
 
-    const spinAnim = useRef(new Animated.Value(0)).current;
-    useEffect(() => {
-      if (!game.spin) return;
-      spinAnim.setValue(-1);
-      Animated.timing(spinAnim, {
-        toValue: 0,
-        duration: 220,
-        easing: Easing.out(Easing.back(1.6)),
-        useNativeDriver: true,
-      }).start();
-    }, [game.spin, spinAnim]);
-    const spinRotate = spinAnim.interpolate({
-      inputRange: [-1, 0],
-      outputRange: ["-90deg", "0deg"],
-    });
-    const spinStyle = (id: string) =>
-      game.spin?.id === id ? { transform: [{ rotate: spinRotate }] } : null;
+    // 조각마다 자기 애니메이션 값을 따로 가진다 (SpinView). 값 하나를 여러 조각이 나눠 쓰면
+    // 새 조각을 돌릴 때 앞 조각에 -90° 가 남아 "앞 조각이 한 번 돌아가 보이는" 버그가 생긴다.
+    const spinKeyOf = (id: string) => (game.spin?.id === id ? game.spin.key : 0);
 
     /* ───────── 1레벨 첫 판: "톡 누르면 빙글!" 손가락 안내 (한 번 돌리면 사라짐) ───────── */
 
@@ -360,10 +346,10 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
             if (dragging) return null;
             const tl = boardPieceTopLeft(layout, p.placement.x, p.placement.y);
             return (
-              <Animated.View
+              <SpinView
                 key={p.id}
-                pointerEvents="none"
-                style={[{ position: "absolute", left: tl.x, top: tl.y }, spinStyle(p.id)]}
+                spinKey={spinKeyOf(p.id)}
+                style={{ position: "absolute", left: tl.x, top: tl.y }}
               >
                 <BlockBuilderPiece
                   cells={cells}
@@ -371,15 +357,15 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
                   colorKey={color}
                   selected={game.selectedId === p.id}
                 />
-              </Animated.View>
+              </SpinView>
             );
           }
           const tl = trayPieceTopLeft(layout, i, b);
           return (
-            <Animated.View
+            <SpinView
               key={p.id}
-              pointerEvents="none"
-              style={[{ position: "absolute", left: tl.x, top: tl.y }, dragging ? null : spinStyle(p.id)]}
+              spinKey={dragging ? 0 : spinKeyOf(p.id)}
+              style={{ position: "absolute", left: tl.x, top: tl.y }}
             >
               <BlockBuilderPiece
                 cells={cells}
@@ -394,7 +380,7 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
                     : undefined
                 }
               />
-            </Animated.View>
+            </SpinView>
           );
         })}
 
@@ -651,6 +637,46 @@ export const BlockBuilderRound = forwardRef<BlockBuilderRoundHandle, Props>(
     );
   },
 );
+
+/**
+ * 톡으로 돌린 조각만 빙글: spinKey 가 바뀔 때마다 -90° → 0° 로 한 번 돈다 (0 이면 그대로).
+ * 조각마다 자기 값을 가지므로 다른 조각에 회전이 남지 않는다.
+ */
+function SpinView({
+  spinKey,
+  style,
+  children,
+}: {
+  spinKey: number;
+  style: object;
+  children: React.ReactNode;
+}) {
+  const v = useRef(new Animated.Value(0)).current;
+  // 처음 그려질 때(트레이 → 판으로 옮겨 그려질 때 등)는 돌지 않는다: 톡으로 key 가 "바뀔 때"만
+  const lastKey = useRef(spinKey);
+  useEffect(() => {
+    if (!spinKey || spinKey === lastKey.current) return;
+    lastKey.current = spinKey;
+    v.setValue(-1);
+    const anim = Animated.timing(v, {
+      toValue: 0,
+      duration: 180,
+      easing: Easing.out(Easing.cubic), // 넘치지 않고 딱 멈춤 (튕김 없음)
+      useNativeDriver: true,
+    });
+    anim.start();
+    return () => {
+      anim.stop();
+      v.setValue(0); // 중간에 끊겨도 비뚤어진 채 남지 않게
+    };
+  }, [spinKey, v]);
+  const rotate = v.interpolate({ inputRange: [-1, 0], outputRange: ["-90deg", "0deg"] });
+  return (
+    <Animated.View pointerEvents="none" style={[style, { transform: [{ rotate }] }]}>
+      {children}
+    </Animated.View>
+  );
+}
 
 const styles = StyleSheet.create({
   dots: { position: "absolute", flexDirection: "row", alignItems: "center" },

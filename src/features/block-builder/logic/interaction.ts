@@ -35,11 +35,12 @@ export function hitTestPieces(
   px: number,
   py: number,
 ): HitResult | null {
-  // 1) 보드 위의 조각
+  // 1) 보드 위의 조각 (보드 판 안을 눌렀을 때만)
   const { gx, gy } = pxToGrid(layout, px, py);
   const cx = Math.floor(gx);
   const cy = Math.floor(gy);
-  for (let i = 0; i < pieces.length; i++) {
+  const inBoard = py < layout.boardPanel.y + layout.boardPanel.h;
+  for (let i = 0; inBoard && i < pieces.length; i++) {
     const p = pieces[i];
     if (!p.placement) continue;
     const cells = getPieceCellsAt(getCells(p), p.placement.x, p.placement.y);
